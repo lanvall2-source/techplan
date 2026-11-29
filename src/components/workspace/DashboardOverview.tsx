@@ -1,0 +1,308 @@
+import React from "react";
+import {
+  Users,
+  Briefcase,
+  AlertTriangle,
+  CheckCircle2,
+  TrendingUp,
+  Sparkles,
+  Calendar,
+  Building,
+  ArrowRight,
+  ShieldAlert,
+  Clock,
+  Layers,
+} from "lucide-react";
+import { useTechPlan } from "@/lib/store/techPlanStore";
+import { calculateFireSupervisionRequirements } from "@/lib/rules/fireSupervision";
+
+interface DashboardProps {
+  onNavigate: (menu: any) => void;
+}
+
+export const DashboardOverview: React.FC<DashboardProps> = ({ onNavigate }) => {
+  const {
+    company,
+    effectiveEmployees,
+    effectiveProjects,
+    effectiveAssignments,
+    scenarios,
+    activeScenarioId,
+    setInspector,
+  } = useTechPlan();
+
+  const totalEmployees = effectiveEmployees.length;
+  const activeEmployeesCount = effectiveEmployees.filter((e) => e.status === "재직").length;
+
+  // 인력 배치 상태 계산 (현재 날짜 기준 투입 중인 직원 수)
+  const today = new Date().toISOString().split("T")[0];
+  const assignedEmpIds = new Set(
+    effectiveAssignments
+      .filter((a) => a.startDate <= today && a.endDate >= today)
+      .map((a) => a.employeeId)
+  );
+
+  const currentlyDeployedCount = assignedEmpIds.size;
+  const availableEngineersCount = Math.max(0, activeEmployeesCount - currentlyDeployedCount);
+  const utilizationRate = activeEmployeesCount > 0
+    ? Math.round((currentlyDeployedCount / activeEmployeesCount) * 100)
+    : 0;
+
+  // 다가오는 60일 내 준공/종료 프로젝트 (가용 인력 전환 예정)
+  const in60Days = new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
+  const expiringAssignments = effectiveAssignments.filter(
+    (a) => a.endDate >= today && a.endDate <= in60Days
+  );
+
+  return (
+    <div className="space-y-6">
+      {/* Top Banner */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-blue-600">
+              기업용 종합 의사결정 현황판
+            </span>
+            {activeScenarioId && (
+              <span className="rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-bold text-purple-700 animate-pulse">
+                가상 시나리오 적용 중
+              </span>
+            )}
+          </div>
+          <h1 className="mt-1 text-xl font-bold text-slate-900">
+            {company.name} 기술인력 & 수주 가동성 현황
+          </h1>
+          <p className="text-xs text-slate-500 mt-1">
+            소방시설공사업법 법정 배치기준 실시간 검토 및 신규 프로젝트 투입 여력 분석
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={() => onNavigate("simulator")}
+            className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-blue-700 transition"
+          >
+            <Sparkles className="size-4" />
+            <span>신규 수주 가능여부 검토하기</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 4 Key KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* KPI 1 */}
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="flex items-center justify-between text-slate-500 text-xs">
+            <span>보유 기술인력</span>
+            <Users className="size-4 text-blue-600" />
+          </div>
+          <div className="mt-2 flex items-baseline gap-2">
+            <span className="text-2xl font-bold text-slate-900">{totalEmployees}명</span>
+            <span className="text-xs text-slate-500">(재직 {activeEmployeesCount}명)</span>
+          </div>
+          <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500 border-t border-slate-100 pt-2">
+            <span>특급: {effectiveEmployees.filter((e) => e.grades.some((g) => g.grade === "특급")).length}명</span>
+            <span>고급: {effectiveEmployees.filter((e) => e.grades.some((g) => g.grade === "고급")).length}명</span>
+            <span>중/초급: {effectiveEmployees.filter((e) => e.grades.some((g) => g.grade === "중급" || g.grade === "초급")).length}명</span>
+          </div>
+        </div>
+
+        {/* KPI 2 */}
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="flex items-center justify-between text-slate-500 text-xs">
+            <span>현재 인력 가동률</span>
+            <TrendingUp className="size-4 text-emerald-600" />
+          </div>
+          <div className="mt-2 flex items-baseline gap-2">
+            <span className="text-2xl font-bold text-slate-900">{utilizationRate}%</span>
+            <span className="text-xs text-emerald-600 font-semibold">
+              투입 {currentlyDeployedCount}명
+            </span>
+          </div>
+          <div className="mt-2 w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+            <div
+              className="bg-blue-600 h-1.5 rounded-full transition-all duration-500"
+              style={{ width: `${Math.min(100, utilizationRate)}%` }}
+            ></div>
+          </div>
+        </div>
+
+        {/* KPI 3 */}
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="flex items-center justify-between text-slate-500 text-xs">
+            <span>즉시 가용 기술인력</span>
+            <CheckCircle2 className="size-4 text-indigo-600" />
+          </div>
+          <div className="mt-2 flex items-baseline gap-2">
+            <span className="text-2xl font-bold text-indigo-600">{availableEngineersCount}명</span>
+            <span className="text-xs text-slate-500">대기 / 전환 가능</span>
+          </div>
+          <p className="mt-2 text-[11px] text-slate-500 border-t border-slate-100 pt-2">
+            신규 수주 시 즉시 배치 후보로 투입 가능한 인력
+          </p>
+        </div>
+
+        {/* KPI 4 */}
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="flex items-center justify-between text-slate-500 text-xs">
+            <span>진행 / 예정 프로젝트</span>
+            <Briefcase className="size-4 text-amber-600" />
+          </div>
+          <div className="mt-2 flex items-baseline gap-2">
+            <span className="text-2xl font-bold text-slate-900">
+              {effectiveProjects.filter((p) => p.status === "실제수행중" || p.status === "계약예정").length}건
+            </span>
+            <span className="text-xs text-slate-500">
+              (검토 2건)
+            </span>
+          </div>
+          <p className="mt-2 text-[11px] text-slate-500 border-t border-slate-100 pt-2">
+            상주 {effectiveProjects.filter((p) => calculateFireSupervisionRequirements(p).supervisionType === "상주감리").length}건 · 일반감리 {effectiveProjects.filter((p) => calculateFireSupervisionRequirements(p).supervisionType === "일반감리").length}건
+          </p>
+        </div>
+      </div>
+
+      {/* Main Grid: Projects & Upcoming Expirations */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left 2 Cols: Active Projects with Statutory Requirement Badges */}
+        <div className="lg:col-span-2 rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">수행 프로젝트 법정 배치기준 및 현황</h2>
+              <p className="text-xs text-slate-500 mt-0.5">각 사업장별 법정 책임감리원 등급 충족 여부</p>
+            </div>
+            <button
+              onClick={() => onNavigate("projects")}
+              className="flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700"
+            >
+              <span>전체보기</span>
+              <ArrowRight className="size-3.5" />
+            </button>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 bg-slate-50/75 text-slate-600">
+                  <th className="py-2.5 px-3 font-semibold">프로젝트명</th>
+                  <th className="py-2.5 px-3 font-semibold">연면적 / 규모</th>
+                  <th className="py-2.5 px-3 font-semibold">법정 감리종류</th>
+                  <th className="py-2.5 px-3 font-semibold">필요 최소등급</th>
+                  <th className="py-2.5 px-3 font-semibold">배치 인원</th>
+                  <th className="py-2.5 px-3 font-semibold text-right">상태</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {effectiveProjects.slice(0, 6).map((proj) => {
+                  const req = calculateFireSupervisionRequirements(proj);
+                  const asns = effectiveAssignments.filter((a) => a.projectId === proj.id);
+
+                  return (
+                    <tr
+                      key={proj.id}
+                      onClick={() => setInspector({ type: "project", id: proj.id })}
+                      className="hover:bg-slate-50 cursor-pointer transition"
+                    >
+                      <td className="py-2.5 px-3 font-medium text-slate-900">
+                        {proj.name}
+                      </td>
+                      <td className="py-2.5 px-3 text-slate-600">
+                        {proj.grossFloorArea.toLocaleString()} ㎡ ({proj.floorsAbove}F/{proj.floorsBelow}B)
+                      </td>
+                      <td className="py-2.5 px-3">
+                        <span
+                          className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${
+                            req.supervisionType === "상주감리"
+                              ? "bg-red-50 text-red-700 border border-red-200"
+                              : "bg-blue-50 text-blue-700 border border-blue-200"
+                          }`}
+                        >
+                          {req.supervisionType}
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-3">
+                        <span className="font-semibold text-slate-800">
+                          {req.chiefMinGrade} 이상
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-3 text-slate-700">
+                        {asns.length}명 투입
+                      </td>
+                      <td className="py-2.5 px-3 text-right">
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                            proj.status === "실제수행중"
+                              ? "bg-emerald-100 text-emerald-800"
+                              : "bg-amber-100 text-amber-800"
+                          }`}
+                        >
+                          {proj.status}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Right 1 Col: Upcoming Assignment Releases (가용 예정 인력) */}
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+              <Clock className="size-4 text-blue-600" />
+              <span>종료 임박 (신규 투입 가능)</span>
+            </h2>
+            <span className="text-xs text-slate-500">향후 60일 내</span>
+          </div>
+
+          <p className="text-xs text-slate-500">
+            기존 사업 준공에 따라 다음 분기 신규 수주에 투입할 수 있는 고급/특급 핵심 인력입니다.
+          </p>
+
+          <div className="space-y-2.5">
+            {expiringAssignments.length > 0 ? (
+              expiringAssignments.map((a) => {
+                const emp = effectiveEmployees.find((e) => e.id === a.employeeId);
+                const proj = effectiveProjects.find((p) => p.id === a.projectId);
+
+                return (
+                  <div
+                    key={a.id}
+                    onClick={() => setInspector({ type: "employee", id: a.employeeId })}
+                    className="rounded-lg border border-slate-200 p-3 hover:border-blue-300 hover:bg-blue-50/30 cursor-pointer transition"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-slate-900 text-xs">
+                        {emp?.name} ({emp?.grades[0]?.grade || "감리원"})
+                      </span>
+                      <span className="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                        {a.endDate} 종료
+                      </span>
+                    </div>
+                    <div className="mt-1 text-[11px] text-slate-500 truncate">
+                      현재 수행: {proj?.name}
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <div className="rounded-lg border border-dashed border-slate-200 p-6 text-center text-xs text-slate-400">
+                60일 내 종료 예정인 배치가 없습니다.
+              </div>
+            )}
+          </div>
+
+          {/* Quick link to timeline */}
+          <button
+            onClick={() => onNavigate("timeline")}
+            className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition"
+          >
+            배치 간트 타임라인 전체 보기
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};

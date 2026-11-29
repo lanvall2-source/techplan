@@ -1,0 +1,446 @@
+import React, { createContext, useContext, useState, useEffect, useMemo } from "react";
+import {
+  Company,
+  Employee,
+  Project,
+  Assignment,
+  Scenario,
+  ScenarioChange,
+  FinancialEstimate,
+} from "@/types";
+import {
+  DEMO_COMPANY,
+  DEMO_EMPLOYEES,
+  DEMO_PROJECTS,
+  DEMO_ASSIGNMENTS,
+} from "@/lib/data/demoCompany";
+
+interface InspectorSelection {
+  type: "employee" | "project" | "assignment" | "rule" | "simulation";
+  id: string;
+  data?: any;
+}
+
+interface TechPlanContextType {
+  isDemoMode: boolean;
+  setIsDemoMode: (val: boolean) => void;
+  resetToDemo: () => void;
+
+  company: Company;
+  updateCompany: (company: Partial<Company>) => void;
+
+  // Base Data
+  employees: Employee[];
+  projects: Project[];
+  assignments: Assignment[];
+
+  // Effective Data (reflecting active scenario changes)
+  effectiveEmployees: Employee[];
+  effectiveProjects: Project[];
+  effectiveAssignments: Assignment[];
+
+  // Data Mutators
+  updateEmployee: (id: string, updates: Partial<Employee>) => void;
+  addEmployee: (emp: Employee) => void;
+  deleteEmployee: (id: string) => void;
+
+  updateProject: (id: string, updates: Partial<Project>) => void;
+  addProject: (proj: Project) => void;
+  deleteProject: (id: string) => void;
+
+  addAssignment: (assignment: Assignment) => void;
+  updateAssignment: (id: string, updates: Partial<Assignment>) => void;
+  deleteAssignment: (id: string) => void;
+
+  // Scenarios
+  scenarios: Scenario[];
+  activeScenarioId: string | null;
+  setActiveScenarioId: (id: string | null) => void;
+  createScenario: (name: string, description: string) => Scenario;
+  addChangeToScenario: (scenarioId: string, change: Omit<ScenarioChange, "id">) => void;
+  deleteScenario: (scenarioId: string) => void;
+
+  // Inspector Panel State
+  inspector: InspectorSelection | null;
+  setInspector: (sel: InspectorSelection | null) => void;
+
+  // Financial Calculator
+  calculateFinancialEstimate: (
+    project: Project,
+    assignedEmployeeIds: string[]
+  ) => FinancialEstimate;
+}
+
+const TechPlanContext = createContext<TechPlanContextType | null>(null);
+
+const STORAGE_KEYS = {
+  MODE: "techplan_mode_v1",
+  COMPANY: "techplan_company_v1",
+  EMPLOYEES: "techplan_employees_v1",
+  PROJECTS: "techplan_projects_v1",
+  ASSIGNMENTS: "techplan_assignments_v1",
+  SCENARIOS: "techplan_scenarios_v1",
+};
+
+export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
+  const [isDemoMode, setIsDemoMode] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.MODE);
+      return saved !== null ? JSON.parse(saved) : true;
+    } catch {
+      return true;
+    }
+  });
+
+  const [company, setCompany] = useState<Company>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.COMPANY);
+      return saved ? JSON.parse(saved) : DEMO_COMPANY;
+    } catch {
+      return DEMO_COMPANY;
+    }
+  });
+
+  const [employees, setEmployees] = useState<Employee[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.EMPLOYEES);
+      return saved ? JSON.parse(saved) : DEMO_EMPLOYEES;
+    } catch {
+      return DEMO_EMPLOYEES;
+    }
+  });
+
+  const [projects, setProjects] = useState<Project[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.PROJECTS);
+      return saved ? JSON.parse(saved) : DEMO_PROJECTS;
+    } catch {
+      return DEMO_PROJECTS;
+    }
+  });
+
+  const [assignments, setAssignments] = useState<Assignment[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.ASSIGNMENTS);
+      return saved ? JSON.parse(saved) : DEMO_ASSIGNMENTS;
+    } catch {
+      return DEMO_ASSIGNMENTS;
+    }
+  });
+
+  const [scenarios, setScenarios] = useState<Scenario[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.SCENARIOS);
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    // 기본 가상 시나리오 예시 제공
+    return [
+      {
+        id: "SCN-001",
+        name: "송민재 부장 퇴사 시 리스크 분석",
+        description: "판교 R&D센터 상주 책임감리원 퇴사 시 후속 결손 및 법정 자격 위기 점검",
+        createdAt: "2026-11-27",
+        changes: [
+          {
+            id: "CHG-001",
+            type: "EMPLOYEE_RESIGN",
+            targetId: "EMP-012",
+            payload: { resignationDate: "2026-06-30" },
+            description: "송민재 부장 2026년 6월 30일부 퇴사 처리",
+          },
+        ],
+      },
+      {
+        id: "SCN-002",
+        name: "마포 DMC 타워 3개월 공기 연장 시뮬레이션",
+        description: "마포 복합 오피스타워 준공이 10월에서 익년 1월로 연장될 때 후속 수주 영향 검토",
+        createdAt: "2026-11-27",
+        changes: [
+          {
+            id: "CHG-002",
+            type: "PROJECT_EXTEND",
+            targetId: "PJ-01",
+            payload: { extendedMonths: 3, newEndDate: "2027-01-31" },
+            description: "마포 DMC 복합 오피스타워 종료일 2026-10-31 -> 2027-01-31 연장",
+          },
+        ],
+      },
+    ];
+  });
+
+  const [activeScenarioId, setActiveScenarioId] = useState<string | null>(null);
+  const [inspector, setInspector] = useState<InspectorSelection | null>(null);
+
+  // Persistence
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.MODE, JSON.stringify(isDemoMode));
+      localStorage.setItem(STORAGE_KEYS.COMPANY, JSON.stringify(company));
+      localStorage.setItem(STORAGE_KEYS.EMPLOYEES, JSON.stringify(employees));
+      localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(projects));
+      localStorage.setItem(STORAGE_KEYS.ASSIGNMENTS, JSON.stringify(assignments));
+      localStorage.setItem(STORAGE_KEYS.SCENARIOS, JSON.stringify(scenarios));
+    } catch (err) {
+      console.warn("LocalStorage save error:", err);
+    }
+  }, [isDemoMode, company, employees, projects, assignments, scenarios]);
+
+  const resetToDemo = () => {
+    setCompany(DEMO_COMPANY);
+    setEmployees(DEMO_EMPLOYEES);
+    setProjects(DEMO_PROJECTS);
+    setAssignments(DEMO_ASSIGNMENTS);
+    setActiveScenarioId(null);
+    setIsDemoMode(true);
+    setInspector(null);
+  };
+
+  // Derive Effective Data based on Active Scenario (Non-destructive)
+  const activeScenario = useMemo(() => {
+    if (!activeScenarioId) return null;
+    return scenarios.find((s) => s.id === activeScenarioId) || null;
+  }, [scenarios, activeScenarioId]);
+
+  const { effectiveEmployees, effectiveProjects, effectiveAssignments } = useMemo(() => {
+    if (!activeScenario) {
+      return {
+        effectiveEmployees: employees,
+        effectiveProjects: projects,
+        effectiveAssignments: assignments,
+      };
+    }
+
+    let effEmp = [...employees];
+    let effProj = [...projects];
+    let effAsn = [...assignments];
+
+    for (const change of activeScenario.changes) {
+      if (change.type === "EMPLOYEE_RESIGN") {
+        effEmp = effEmp.map((e) =>
+          e.id === change.targetId
+            ? {
+                ...e,
+                status: "퇴사",
+                resignationDate: change.payload.resignationDate,
+                notes: `${e.notes || ""} [가상 시나리오: 퇴사]`,
+              }
+            : e
+        );
+      } else if (change.type === "PROJECT_EXTEND") {
+        effProj = effProj.map((p) =>
+          p.id === change.targetId
+            ? {
+                ...p,
+                expectedEndDate: change.payload.newEndDate,
+                name: `${p.name} (연장 +${change.payload.extendedMonths}개월)`,
+              }
+            : p
+        );
+        // 연장된 프로젝트의 배치 기간도 자동 연장
+        effAsn = effAsn.map((a) =>
+          a.projectId === change.targetId
+            ? { ...a, endDate: change.payload.newEndDate }
+            : a
+        );
+      } else if (change.type === "EMPLOYEE_HIRE") {
+        const newCandidate = change.payload.employee as Employee;
+        if (newCandidate) {
+          effEmp.push({ ...newCandidate, status: "가상채용후보" });
+        }
+      } else if (change.type === "PROJECT_ADD") {
+        const newProj = change.payload.project as Project;
+        if (newProj) {
+          effProj.push({ ...newProj, status: "가상시뮬레이션" });
+        }
+      }
+    }
+
+    return {
+      effectiveEmployees: effEmp,
+      effectiveProjects: effProj,
+      effectiveAssignments: effAsn,
+    };
+  }, [employees, projects, assignments, activeScenario]);
+
+  // Mutators
+  const updateCompany = (updates: Partial<Company>) => {
+    setCompany((prev) => ({ ...prev, ...updates }));
+  };
+
+  const updateEmployee = (id: string, updates: Partial<Employee>) => {
+    setEmployees((prev) =>
+      prev.map((e) => (e.id === id ? { ...e, ...updates } : e))
+    );
+  };
+
+  const addEmployee = (emp: Employee) => {
+    setEmployees((prev) => [emp, ...prev]);
+  };
+
+  const deleteEmployee = (id: string) => {
+    setEmployees((prev) => prev.filter((e) => e.id !== id));
+    setAssignments((prev) => prev.filter((a) => a.employeeId !== id));
+  };
+
+  const updateProject = (id: string, updates: Partial<Project>) => {
+    setProjects((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, ...updates } : p))
+    );
+  };
+
+  const addProject = (proj: Project) => {
+    setProjects((prev) => [proj, ...prev]);
+  };
+
+  const deleteProject = (id: string) => {
+    setProjects((prev) => prev.filter((p) => p.id !== id));
+    setAssignments((prev) => prev.filter((a) => a.projectId !== id));
+  };
+
+  const addAssignment = (asn: Assignment) => {
+    setAssignments((prev) => [asn, ...prev]);
+  };
+
+  const updateAssignment = (id: string, updates: Partial<Assignment>) => {
+    setAssignments((prev) =>
+      prev.map((a) => (a.id === id ? { ...a, ...updates } : a))
+    );
+  };
+
+  const deleteAssignment = (id: string) => {
+    setAssignments((prev) => prev.filter((a) => a.id !== id));
+  };
+
+  const createScenario = (name: string, description: string): Scenario => {
+    const newScn: Scenario = {
+      id: `SCN-${Date.now().toString().slice(-4)}`,
+      name,
+      description,
+      createdAt: new Date().toISOString().split("T")[0],
+      changes: [],
+    };
+    setScenarios((prev) => [newScn, ...prev]);
+    setActiveScenarioId(newScn.id);
+    return newScn;
+  };
+
+  const addChangeToScenario = (
+    scenarioId: string,
+    change: Omit<ScenarioChange, "id">
+  ) => {
+    const fullChange: ScenarioChange = {
+      ...change,
+      id: `CHG-${Date.now().toString().slice(-4)}`,
+    };
+    setScenarios((prev) =>
+      prev.map((s) =>
+        s.id === scenarioId ? { ...s, changes: [...s.changes, fullChange] } : s
+      )
+    );
+  };
+
+  const deleteScenario = (scenarioId: string) => {
+    setScenarios((prev) => prev.filter((s) => s.id !== scenarioId));
+    if (activeScenarioId === scenarioId) {
+      setActiveScenarioId(null);
+    }
+  };
+
+  // Financial Estimate Function
+  const calculateFinancialEstimate = (
+    project: Project,
+    assignedEmployeeIds: string[]
+  ): FinancialEstimate => {
+    const start = new Date(project.startDate).getTime();
+    const end = new Date(project.expectedEndDate).getTime();
+    const totalDays = Math.max(1, Math.round((end - start) / (1000 * 60 * 60 * 24)));
+    const months = Math.max(0.5, Math.round((totalDays / 30.4) * 10) / 10);
+
+    const breakdown: FinancialEstimate["costBreakdown"] = [];
+    let directLaborTotal = 0;
+    let overheadTotal = 0;
+
+    for (const empId of assignedEmployeeIds) {
+      const emp = effectiveEmployees.find((e) => e.id === empId);
+      if (!emp) continue;
+      const salary = emp.monthlySalary || 5000000;
+      const overheadRate = emp.overheadRate || 1.3;
+      const subtotalDirect = Math.round(salary * months);
+      const subtotalOverhead = Math.round(salary * (overheadRate - 1) * months);
+
+      directLaborTotal += subtotalDirect;
+      overheadTotal += subtotalOverhead;
+
+      breakdown.push({
+        employeeId: emp.id,
+        employeeName: emp.name,
+        months,
+        monthlyCost: salary,
+        subtotal: subtotalDirect,
+      });
+    }
+
+    const totalCost = directLaborTotal + overheadTotal;
+    const revenue = project.contractAmount || 0;
+    const grossProfit = revenue - totalCost;
+    const profitMargin = revenue > 0 ? Math.round((grossProfit / revenue) * 1000) / 10 : 0;
+
+    return {
+      contractRevenue: revenue,
+      directLaborCost: directLaborTotal,
+      overheadLaborCost: overheadTotal,
+      totalCost,
+      grossProfit,
+      profitMargin,
+      costBreakdown: breakdown,
+    };
+  };
+
+  return (
+    <TechPlanContext.Provider
+      value={{
+        isDemoMode,
+        setIsDemoMode,
+        resetToDemo,
+        company,
+        updateCompany,
+        employees,
+        projects,
+        assignments,
+        effectiveEmployees,
+        effectiveProjects,
+        effectiveAssignments,
+        updateEmployee,
+        addEmployee,
+        deleteEmployee,
+        updateProject,
+        addProject,
+        deleteProject,
+        addAssignment,
+        updateAssignment,
+        deleteAssignment,
+        scenarios,
+        activeScenarioId,
+        setActiveScenarioId,
+        createScenario,
+        addChangeToScenario,
+        deleteScenario,
+        inspector,
+        setInspector,
+        calculateFinancialEstimate,
+      }}
+    >
+      {children}
+    </TechPlanContext.Provider>
+  );
+};
+
+export function useTechPlan() {
+  const context = useContext(TechPlanContext);
+  if (!context) {
+    throw new Error("useTechPlan must be used within a TechPlanProvider");
+  }
+  return context;
+}
