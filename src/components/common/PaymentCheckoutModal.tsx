@@ -37,12 +37,18 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
 
   const [paymentMethodTab, setPaymentMethodTab] = useState<"card" | "tax_invoice">("card");
   const [selectedPgMethod, setSelectedPgMethod] = useState<"card" | "kakaopay" | "tosspay" | "naverpay">("card");
-  const [taxEmail, setTaxEmail] = useState(
-    currentUser?.subscription?.taxInvoiceEmail || currentUser?.email || "billing@company.com"
-  );
-  const [bizNumber, setBizNumber] = useState(company.businessNumber || "123-45-67890");
-  const [ceoName, setCeoName] = useState(company.ceoName || "김대표");
-  const [companyName, setCompanyName] = useState(company.name || "(주)한울소방엔지니어링");
+  // Start completely blank - no dummy/example prefill
+  const [companyName, setCompanyName] = useState("");
+  const [bizNumber, setBizNumber] = useState("");
+  const [ceoName, setCeoName] = useState("");
+  const [taxEmail, setTaxEmail] = useState("");
+
+  const [formErrors, setFormErrors] = useState<{
+    companyName?: string;
+    bizNumber?: string;
+    ceoName?: string;
+    taxEmail?: string;
+  }>({});
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
@@ -53,6 +59,12 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
     if (isOpen) {
       setIsCompleted(false);
       setIsProcessing(false);
+      setFormErrors({});
+      // Keep inputs completely blank on opening
+      setCompanyName("");
+      setBizNumber("");
+      setCeoName("");
+      setTaxEmail("");
     }
   }, [isOpen, planTier, billingCycle]);
 
@@ -160,9 +172,60 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
     }
   };
 
+  const handleBizNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value.replace(/[^0-9]/g, "").slice(0, 10);
+    let formatted = raw;
+    if (raw.length > 5) {
+      formatted = `${raw.slice(0, 3)}-${raw.slice(3, 5)}-${raw.slice(5)}`;
+    } else if (raw.length > 3) {
+      formatted = `${raw.slice(0, 3)}-${raw.slice(3)}`;
+    }
+    setBizNumber(formatted);
+    if (formErrors.bizNumber) {
+      setFormErrors((prev) => ({ ...prev, bizNumber: undefined }));
+    }
+  };
+
+  const validateForm = () => {
+    const errors: {
+      companyName?: string;
+      bizNumber?: string;
+      ceoName?: string;
+      taxEmail?: string;
+    } = {};
+
+    if (!companyName.trim()) {
+      errors.companyName = "상호(법인명)을 입력해주세요.";
+    }
+
+    const cleanBiz = bizNumber.replace(/[^0-9]/g, "");
+    if (!bizNumber.trim()) {
+      errors.bizNumber = "사업자등록번호를 입력해주세요.";
+    } else if (cleanBiz.length !== 10) {
+      errors.bizNumber = "사업자등록번호 10자리를 정확히 입력해주세요.";
+    }
+
+    if (!ceoName.trim()) {
+      errors.ceoName = "대표자 성명을 입력해주세요.";
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!taxEmail.trim()) {
+      errors.taxEmail = "전자세금계산서 수신 이메일을 입력해주세요.";
+    } else if (!emailRegex.test(taxEmail.trim())) {
+      errors.taxEmail = "올바른 이메일 형식(예: tax@company.com)을 입력해주세요.";
+    }
+
+    setFormErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
   // B2B Tax Invoice & Bank Transfer Submit
   const handleTaxInvoiceSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!validateForm()) {
+      return;
+    }
     setIsProcessing(true);
 
     setTimeout(() => {
@@ -170,10 +233,10 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
       const details = {
         paymentType: "tax_invoice",
         invoiceNo: `INV-${Date.now().toString().slice(-8)}`,
-        companyName,
-        bizNumber,
-        ceoName,
-        taxEmail,
+        companyName: companyName.trim(),
+        bizNumber: bizNumber.trim(),
+        ceoName: ceoName.trim(),
+        taxEmail: taxEmail.trim(),
         amount: totalAmount,
         supplyAmount,
         vatAmount,
@@ -329,7 +392,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
 
             {/* TAB 2: B2B Tax Invoice & Bank Transfer */}
             {paymentMethodTab === "tax_invoice" && (
-              <form onSubmit={handleTaxInvoiceSubmit} className="space-y-4">
+              <form onSubmit={handleTaxInvoiceSubmit} noValidate className="space-y-4">
                 <div className="rounded-lg bg-emerald-50 p-3 border border-emerald-200 text-xs text-emerald-900 space-y-1">
                   <div className="flex items-center gap-1.5 font-bold text-emerald-950">
                     <ShieldCheck className="size-4 text-emerald-600" />
@@ -340,49 +403,114 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
                   </p>
                 </div>
 
-                {/* Form Inputs */}
+                {/* Form Inputs (Completely blank by default, required validation) */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div>
-                    <label className="block font-semibold text-slate-700 mb-1">상호(법인명) *</label>
+                    <label className="block font-semibold text-slate-700 mb-1">
+                      상호(법인명) <span className="text-rose-500">*</span>
+                    </label>
                     <input
                       type="text"
-                      required
                       value={companyName}
-                      onChange={(e) => setCompanyName(e.target.value)}
-                      className="w-full rounded-md border border-slate-300 p-2 text-xs focus:border-blue-500"
+                      placeholder="(주)회사명 또는 상호명 입력"
+                      onChange={(e) => {
+                        setCompanyName(e.target.value);
+                        if (formErrors.companyName) {
+                          setFormErrors((prev) => ({ ...prev, companyName: undefined }));
+                        }
+                      }}
+                      className={`w-full rounded-md border p-2 text-xs transition focus:outline-hidden ${
+                        formErrors.companyName
+                          ? "border-rose-400 bg-rose-50/20 focus:border-rose-500"
+                          : "border-slate-300 focus:border-blue-500"
+                      }`}
                     />
+                    {formErrors.companyName && (
+                      <p className="mt-1 text-[11px] text-rose-500 font-medium flex items-center gap-1">
+                        <AlertCircle className="size-3 shrink-0" />
+                        <span>{formErrors.companyName}</span>
+                      </p>
+                    )}
                   </div>
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">사업자등록번호 *</label>
-                    <input
-                      type="text"
-                      required
-                      value={bizNumber}
-                      onChange={(e) => setBizNumber(e.target.value)}
-                      className="w-full rounded-md border border-slate-300 p-2 text-xs font-mono focus:border-blue-500"
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">대표자 성명 *</label>
-                    <input
-                      type="text"
-                      required
-                      value={ceoName}
-                      onChange={(e) => setCeoName(e.target.value)}
-                      className="w-full rounded-md border border-slate-300 p-2 text-xs focus:border-blue-500"
-                    />
-                  </div>
+
                   <div>
                     <label className="block font-semibold text-slate-700 mb-1">
-                      전자세금계산서 수신 이메일 *
+                      사업자등록번호 <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={bizNumber}
+                      placeholder="000-00-00000 (숫자 10자리)"
+                      maxLength={12}
+                      onChange={handleBizNumberChange}
+                      className={`w-full rounded-md border p-2 text-xs font-mono transition focus:outline-hidden ${
+                        formErrors.bizNumber
+                          ? "border-rose-400 bg-rose-50/20 focus:border-rose-500"
+                          : "border-slate-300 focus:border-blue-500"
+                      }`}
+                    />
+                    {formErrors.bizNumber && (
+                      <p className="mt-1 text-[11px] text-rose-500 font-medium flex items-center gap-1">
+                        <AlertCircle className="size-3 shrink-0" />
+                        <span>{formErrors.bizNumber}</span>
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">
+                      대표자 성명 <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={ceoName}
+                      placeholder="대표자 성명 입력"
+                      onChange={(e) => {
+                        setCeoName(e.target.value);
+                        if (formErrors.ceoName) {
+                          setFormErrors((prev) => ({ ...prev, ceoName: undefined }));
+                        }
+                      }}
+                      className={`w-full rounded-md border p-2 text-xs transition focus:outline-hidden ${
+                        formErrors.ceoName
+                          ? "border-rose-400 bg-rose-50/20 focus:border-rose-500"
+                          : "border-slate-300 focus:border-blue-500"
+                      }`}
+                    />
+                    {formErrors.ceoName && (
+                      <p className="mt-1 text-[11px] text-rose-500 font-medium flex items-center gap-1">
+                        <AlertCircle className="size-3 shrink-0" />
+                        <span>{formErrors.ceoName}</span>
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">
+                      전자세금계산서 수신 이메일 <span className="text-rose-500">*</span>
                     </label>
                     <input
                       type="email"
-                      required
                       value={taxEmail}
-                      onChange={(e) => setTaxEmail(e.target.value)}
-                      className="w-full rounded-md border border-slate-300 p-2 text-xs font-mono focus:border-blue-500"
+                      placeholder="tax@company.com"
+                      onChange={(e) => {
+                        setTaxEmail(e.target.value);
+                        if (formErrors.taxEmail) {
+                          setFormErrors((prev) => ({ ...prev, taxEmail: undefined }));
+                        }
+                      }}
+                      className={`w-full rounded-md border p-2 text-xs font-mono transition focus:outline-hidden ${
+                        formErrors.taxEmail
+                          ? "border-rose-400 bg-rose-50/20 focus:border-rose-500"
+                          : "border-slate-300 focus:border-blue-500"
+                      }`}
                     />
+                    {formErrors.taxEmail && (
+                      <p className="mt-1 text-[11px] text-rose-500 font-medium flex items-center gap-1">
+                        <AlertCircle className="size-3 shrink-0" />
+                        <span>{formErrors.taxEmail}</span>
+                      </p>
+                    )}
                   </div>
                 </div>
 

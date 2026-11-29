@@ -42,9 +42,11 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [targetPlanTier, setTargetPlanTier] = useState<PlanTier>("professional");
   const [taxInvoiceEmail, setTaxInvoiceEmail] = useState(
-    currentUser?.subscription?.taxInvoiceEmail || currentUser?.email || ""
+    currentUser?.subscription?.taxInvoiceEmail || (currentUser?.email?.includes("demo") ? "" : currentUser?.email || "")
   );
-  const [bizNumber, setBizNumber] = useState(company.businessNumber || "123-45-67890");
+  const [bizNumber, setBizNumber] = useState(
+    company.businessNumber === "120-88-92817" ? "" : company.businessNumber || ""
+  );
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const sub = currentUser?.subscription || {
@@ -499,7 +501,7 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
                 type="text"
                 value={bizNumber}
                 onChange={(e) => setBizNumber(e.target.value)}
-                placeholder="123-45-67890"
+                placeholder="000-00-00000 (숫자 10자리)"
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-800 font-mono focus:border-blue-500 focus:outline-hidden"
               />
             </div>
@@ -512,7 +514,7 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
                 type="email"
                 value={taxInvoiceEmail}
                 onChange={(e) => setTaxInvoiceEmail(e.target.value)}
-                placeholder="accounting@company.com"
+                placeholder="tax@company.com"
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-800 focus:border-blue-500 focus:outline-hidden"
               />
               <p className="mt-1 text-[11px] text-slate-500">
