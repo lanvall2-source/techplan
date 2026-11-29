@@ -146,7 +146,13 @@ export const LandingPage: React.FC<LandingProps> = ({ onEnterWorkspace }) => {
                 <label className="block font-semibold text-slate-700 mb-1">건축물 용도</label>
                 <select
                   value={calcBuilding}
-                  onChange={(e) => setCalcBuilding(e.target.value as any)}
+                  onChange={(e) => {
+                    const nextVal = e.target.value as any;
+                    setCalcBuilding(nextVal);
+                    if (nextVal === "아파트" && calcHouseholds === 0) {
+                      setCalcHouseholds(600);
+                    }
+                  }}
                   className="w-full rounded-md border border-slate-300 bg-white p-2 text-xs"
                 >
                   <option value="일반건축물">일반건축물 (오피스, 상가 등)</option>

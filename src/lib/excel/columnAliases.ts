@@ -25,7 +25,7 @@ export const EMPLOYEE_COLUMNS: ColumnMappingDefinition[] = [
     field: "grade",
     label: "감리원 기술등급",
     required: true,
-    aliases: ["등급", "기술등급", "감리원등급", "감리등급", "보유등급", "소방감리등급"],
+    aliases: ["등급", "기술등급", "감리원등급", "감리등급", "보유등급", "소방감리등급", "기술자격등급", "기술자등급"],
     type: "grade",
   },
   {

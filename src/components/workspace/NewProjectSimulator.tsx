@@ -119,7 +119,10 @@ export const NewProjectSimulator: React.FC = () => {
       let tier: "1순위" | "2순위" | "배치불가" = "배치불가";
       let statusDesc = "";
 
-      if (!qualCheck.isEligible) {
+      if (emp.status === "휴직" || emp.status === "퇴사") {
+        tier = "배치불가";
+        statusDesc = `${emp.status} 상태 (배치 불가)`;
+      } else if (!qualCheck.isEligible) {
         tier = "배치불가";
         statusDesc = `자격 미달 (필요: ${legalReq.chiefMinGrade} 이상 / 보유: ${qualCheck.matchedGrade || "없음"})`;
       } else if (legalReq.supervisionType === "상주감리" && hasResidentOverlap) {
@@ -548,7 +551,7 @@ export const NewProjectSimulator: React.FC = () => {
                                 : "bg-slate-100 text-slate-500"
                             }`}
                           >
-                            {c.tier}
+                            {c.tier === "배치불가" ? "배치불가" : `${idx + 1}위 (${c.tier})`}
                           </span>
                         </td>
 

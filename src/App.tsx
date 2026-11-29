@@ -1,8 +1,9 @@
-import React, { useState } from "react";
-import { TechPlanProvider, useTechPlan } from "@/lib/store/techPlanStore";
+import React, { useState, useEffect } from "react";
+import { TechPlanProvider } from "@/lib/store/techPlanStore";
 import { Header } from "@/components/layout/Header";
 import { Sidebar, SidebarMenuId } from "@/components/layout/Sidebar";
 import { InspectorPanel } from "@/components/layout/InspectorPanel";
+import { initGA4, trackPageView } from "@/lib/ga4";
 
 // Workspace Views
 import { DashboardOverview } from "@/components/workspace/DashboardOverview";
@@ -25,6 +26,14 @@ const WorkspaceContent: React.FC<{
 }> = ({ currentView, setCurrentView }) => {
   const [activeMenu, setActiveMenu] = useState<SidebarMenuId>("dashboard");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  useEffect(() => {
+    initGA4();
+  }, []);
+
+  useEffect(() => {
+    trackPageView(`/${currentView}${currentView === "workspace" ? "/" + activeMenu : ""}`);
+  }, [currentView, activeMenu]);
 
   if (currentView === "landing") {
     return (

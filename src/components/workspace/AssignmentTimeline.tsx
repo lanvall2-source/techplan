@@ -328,7 +328,9 @@ export const AssignmentTimeline: React.FC = () => {
                     </div>
 
                     {/* Right Timeline Canvas */}
-                    <div className="relative flex flex-1 items-center h-16 border-r border-slate-100">
+                    <div className={`relative flex flex-1 items-center border-r border-slate-100 ${
+                      asns.length > 1 ? "h-22" : "h-16"
+                    }`}>
                       {/* Month Grid Guidelines */}
                       <div className="absolute inset-0 flex pointer-events-none">
                         {months.map((m) => (
@@ -345,7 +347,7 @@ export const AssignmentTimeline: React.FC = () => {
                           배치된 프로젝트 없음 (가용 인력)
                         </div>
                       ) : (
-                        asns.map((asn) => {
+                        asns.map((asn, aIdx) => {
                           const proj = effectiveProjects.find((p) => p.id === asn.projectId);
                           const req = proj ? calculateFireSupervisionRequirements(proj) : null;
                           const isResident = req?.supervisionType === "상주감리";
@@ -367,6 +369,10 @@ export const AssignmentTimeline: React.FC = () => {
                             ((clampedEnd - clampedStart) / windowTotalDuration) * 100
                           );
 
+                          const isMulti = asns.length > 1;
+                          const topPos = isMulti ? (aIdx % 2 === 0 ? "top-1.5" : "top-11") : "top-2.5";
+                          const barHeight = isMulti ? "h-8" : "h-10";
+
                           return (
                             <div
                               key={asn.id}
@@ -375,7 +381,7 @@ export const AssignmentTimeline: React.FC = () => {
                                 width: `${widthPct}%`,
                               }}
                               onClick={() => setInspector({ type: "assignment", id: asn.id })}
-                              className={`absolute top-2.5 h-10 rounded-md border p-1 text-[10px] shadow-xs cursor-pointer transition hover:brightness-95 flex flex-col justify-center overflow-hidden z-10 ${
+                              className={`absolute ${topPos} ${barHeight} rounded-md border p-1 text-[10px] shadow-xs cursor-pointer transition hover:brightness-95 flex flex-col justify-center overflow-hidden z-10 ${
                                 isResident
                                   ? "bg-purple-50 border-purple-300 text-purple-900"
                                   : "bg-blue-50 border-blue-300 text-blue-900"
