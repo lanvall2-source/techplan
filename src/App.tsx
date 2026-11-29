@@ -177,7 +177,16 @@ const WorkspaceContent: React.FC<{
 };
 
 export const App: React.FC = () => {
-  const [currentView, setCurrentView] = useState<"landing" | "workspace">("workspace");
+  const [currentView, setCurrentView] = useState<"landing" | "workspace">(() => {
+    try {
+      const savedUser = localStorage.getItem("techplan_current_user_v1");
+      if (savedUser) {
+        const u = JSON.parse(savedUser);
+        if (!u.isDemoUser) return "workspace";
+      }
+    } catch {}
+    return "landing";
+  });
 
   return (
     <TechPlanProvider>
