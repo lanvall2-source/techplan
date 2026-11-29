@@ -459,9 +459,9 @@ export const PersonnelGrid: React.FC = () => {
                       </td>
 
                       <td className="px-3 py-2.5">
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1.5 whitespace-nowrap">
                           <span
-                            className={`rounded px-2.5 py-1 text-xs font-bold ${
+                            className={`rounded px-2.5 py-1 text-xs font-bold whitespace-nowrap ${
                               fireGrade === "특급"
                                 ? "bg-purple-100 text-purple-800 border border-purple-200"
                                 : fireGrade === "고급"
@@ -476,7 +476,7 @@ export const PersonnelGrid: React.FC = () => {
                             {fireGrade === "-" ? "미등록" : `${fireGrade}감리원`}
                           </span>
                           {emp.grades.some((g) => g.field === "통합") && (
-                            <span className="text-xs text-slate-700 font-semibold bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
+                            <span className="text-xs text-slate-700 font-semibold bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200 whitespace-nowrap">
                               통합
                             </span>
                           )}
@@ -491,7 +491,7 @@ export const PersonnelGrid: React.FC = () => {
                             emp.qualifications.map((q) => (
                               <span
                                 key={q.id}
-                                className="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700 border border-slate-200"
+                                className="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700 border border-slate-200 whitespace-nowrap"
                               >
                                 {q.name}
                               </span>
@@ -500,27 +500,27 @@ export const PersonnelGrid: React.FC = () => {
                         </div>
                       </td>
 
-                      <td className="px-3 py-2.5">
+                      <td className="px-3 py-2.5 whitespace-nowrap">
                         {activeAsns.length === 0 ? (
-                          <span className="inline-flex items-center gap-1.5 rounded bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 border border-slate-200">
+                          <span className="inline-flex items-center gap-1.5 rounded bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 border border-slate-200 whitespace-nowrap">
                             <span className="size-2 rounded-full bg-slate-400" />
                             대기 (배치가능)
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 rounded bg-blue-100 px-2.5 py-1 text-xs font-semibold text-blue-900 border border-blue-200">
+                          <span className="inline-flex items-center gap-1.5 rounded bg-blue-100 px-2.5 py-1 text-xs font-semibold text-blue-900 border border-blue-200 whitespace-nowrap">
                             <span className="size-2 rounded-full bg-blue-600" />
                             {activeAsns.length}개 현장 투입중
                           </span>
                         )}
                       </td>
 
-                      <td className="px-3 py-2.5 text-right font-mono font-bold text-slate-900 text-xs">
+                      <td className="px-3 py-2.5 text-right font-mono font-bold text-slate-900 text-xs whitespace-nowrap">
                         {emp.monthlySalary.toLocaleString()}원
                       </td>
 
-                      <td className="px-3 py-2.5 text-center">
+                      <td className="px-3 py-2.5 text-center whitespace-nowrap">
                         <span
-                          className={`inline-block rounded-full px-2.5 py-1 text-xs font-bold ${
+                          className={`inline-block rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap ${
                             emp.status === "재직"
                               ? "bg-emerald-50 text-emerald-800 border border-emerald-300"
                               : emp.status === "휴직"

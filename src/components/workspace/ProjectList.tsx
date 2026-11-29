@@ -310,10 +310,10 @@ export const ProjectList: React.FC = () => {
                       className="hover:bg-slate-50/80 transition-colors cursor-pointer"
                       onClick={() => setInspector({ type: "project", id: p.id })}
                     >
-                      <td className="px-3 py-2.5 font-mono">
+                      <td className="px-3 py-2.5 font-mono whitespace-nowrap">
                         <div className="font-semibold text-slate-900">{p.code}</div>
                         <span
-                          className={`mt-0.5 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                          className={`mt-0.5 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${
                             p.status === "실제수행중"
                               ? "bg-emerald-50 text-emerald-800 border border-emerald-300"
                               : p.status === "계약예정"
@@ -337,15 +337,15 @@ export const ProjectList: React.FC = () => {
                       </td>
 
                       <td className="px-3 py-2.5">
-                        <div className="font-medium text-slate-900 text-xs">
+                        <div className="font-medium text-slate-900 text-xs whitespace-nowrap">
                           {p.buildingType} · {p.grossFloorArea.toLocaleString()}㎡
                         </div>
-                        <div className="text-xs text-slate-600 flex items-center gap-1.5 font-medium">
+                        <div className="text-xs text-slate-600 flex items-center gap-1.5 font-medium whitespace-nowrap">
                           <span>
                             지상{p.floorsAbove}층 / 지하{p.floorsBelow}층
                           </span>
                           {(p.hasSmokeControl || p.hasWaterSpray) && (
-                            <span className="rounded bg-rose-50 px-1.5 py-0.5 text-xs text-rose-800 border border-rose-200 font-semibold">
+                            <span className="rounded bg-rose-50 px-1.5 py-0.5 text-xs text-rose-800 border border-rose-200 font-semibold whitespace-nowrap">
                               특수소화설비
                             </span>
                           )}
@@ -353,9 +353,9 @@ export const ProjectList: React.FC = () => {
                       </td>
 
                       <td className="px-3 py-2.5">
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1.5 whitespace-nowrap">
                           <span
-                            className={`rounded px-2 py-0.5 text-xs font-bold ${
+                            className={`rounded px-2 py-0.5 text-xs font-bold whitespace-nowrap ${
                               p.legalReq.supervisionType === "상주감리"
                                 ? "bg-purple-100 text-purple-800 border border-purple-200"
                                 : "bg-slate-100 text-slate-800 border border-slate-200"
@@ -363,12 +363,12 @@ export const ProjectList: React.FC = () => {
                           >
                             {p.legalReq.supervisionType}
                           </span>
-                          <span className="font-bold text-slate-900 text-xs">
+                          <span className="font-bold text-slate-900 text-xs whitespace-nowrap">
                             책임: {p.legalReq.chiefMinGrade} 이상
                           </span>
                         </div>
                         {p.legalReq.assistantCount > 0 && (
-                          <div className="text-xs text-slate-600 font-medium mt-0.5">
+                          <div className="text-xs text-slate-600 font-medium mt-0.5 whitespace-nowrap">
                             보조: {p.legalReq.assistantMinGrade} {p.legalReq.assistantCount}인 필수
                           </div>
                         )}
