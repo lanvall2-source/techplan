@@ -59,7 +59,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   collapsed,
   setCollapsed,
 }) => {
-  const { effectiveEmployees, effectiveProjects, currentUser } = useTechPlan();
+  const { effectiveEmployees, effectiveProjects, currentUser, licenses } = useTechPlan();
 
   const menuGroups: MenuGroup[] = [
     {
@@ -96,7 +96,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       items: [
         { id: "excel", label: "엑셀 연동 센터", icon: FileSpreadsheet, ready: true },
         { id: "legal", label: "법령센터 (소방감리)", icon: BookOpen, ready: true },
-        { id: "licenses", label: "면허 관리", icon: Award, ready: false, badge: "준비중" },
+        { id: "licenses", label: "면허 관리", icon: Award, ready: true, count: licenses.length },
         {
           id: "billing",
           label: "구독 및 요금제",

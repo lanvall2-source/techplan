@@ -17,14 +17,17 @@ import {
   X,
   Trash2,
   ExternalLink,
+  Printer,
 } from "lucide-react";
 import { useTechPlan } from "@/lib/store/techPlanStore";
 import { Project, ProjectStatus, TechnicalGrade } from "@/types";
 import { calculateFireSupervisionRequirements } from "@/lib/rules/fireSupervision";
 import { exportProjectsToExcel } from "@/lib/excel/exporter";
+import { LegalReportModal } from "@/components/common/LegalReportModal";
 
 export const ProjectList: React.FC = () => {
   const {
+    company,
     effectiveProjects,
     effectiveEmployees,
     effectiveAssignments,
@@ -32,6 +35,8 @@ export const ProjectList: React.FC = () => {
     deleteProject,
     setInspector,
   } = useTechPlan();
+
+  const [printingProject, setPrintingProject] = useState<Project | null>(null);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
@@ -439,16 +444,26 @@ export const ProjectList: React.FC = () => {
                         className="px-3 py-2.5 text-center"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <button
-                          onClick={() => {
-                            if (confirm(`'${p.name}' 프로젝트를 삭제하시겠습니까?`)) {
-                              deleteProject(p.id);
-                            }
-                          }}
-                          className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                        >
-                          <Trash2 className="size-3.5" />
-                        </button>
+                        <div className="flex items-center justify-center gap-1">
+                          <button
+                            onClick={() => setPrintingProject(p)}
+                            title="법정 감리원 배치 검토의견서 인쇄 / PDF"
+                            className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-blue-600 transition"
+                          >
+                            <Printer className="size-3.5" />
+                          </button>
+                          <button
+                            onClick={() => {
+                              if (confirm(`'${p.name}' 프로젝트를 삭제하시겠습니까?`)) {
+                                deleteProject(p.id);
+                              }
+                            }}
+                            title="프로젝트 삭제"
+                            className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition"
+                          >
+                            <Trash2 className="size-3.5" />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -728,6 +743,29 @@ export const ProjectList: React.FC = () => {
             </form>
           </div>
         </div>
+      )}
+
+      {/* Printable Legal Report Modal */}
+      {printingProject && (
+        <LegalReportModal
+          isOpen={!!printingProject}
+          onClose={() => setPrintingProject(null)}
+          project={printingProject}
+          assignedEngineers={effectiveAssignments
+            .filter((a) => a.projectId === printingProject.id)
+            .map((a) => {
+              const emp = effectiveEmployees.find((e) => e.id === a.employeeId);
+              return {
+                employee: emp!,
+                role: a.role,
+                startDate: a.startDate,
+                endDate: a.endDate,
+                participationRate: a.participationRate,
+              };
+            })
+            .filter((a) => a.employee)}
+          company={company}
+        />
       )}
     </div>
   );

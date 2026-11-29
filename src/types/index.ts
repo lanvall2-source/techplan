@@ -41,14 +41,26 @@ export interface Company {
   isDemo: boolean;
 }
 
-// 2. 회사 면허
+// 2. 회사 면허 및 등록기준
+export interface LicenseRequirement {
+  name: string;
+  field?: EngineeringField;
+  minGrade?: TechnicalGrade | "소방기술사";
+  requiredCount: number;
+}
+
 export interface CompanyLicense {
   id: string;
   companyId: string;
   industry: IndustryType;
-  licenseNumber: string;
+  name: string; // e.g. "전문소방공사감리업"
+  licenseNumber: string; // e.g. "서울-2016-042호"
+  registeredAuthority: string; // e.g. "서울특별시 소방재난본부"
   issueDate: string;
-  status: "정상" | "갱신필요" | "정지";
+  expiryDate?: string;
+  status: "정상" | "갱신필요" | "정지" | "보완필요";
+  requirements: LicenseRequirement[];
+  statutoryBasis: string; // e.g. "소방시설공사업법 제4조 및 동법 시행령 제2조 [별표 1]"
 }
 
 // 3. 자격증

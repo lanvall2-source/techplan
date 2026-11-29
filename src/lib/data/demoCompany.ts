@@ -1,4 +1,4 @@
-import { Company, Employee, Project, Assignment } from "@/types";
+import { Company, Employee, Project, Assignment, CompanyLicense } from "@/types";
 
 export const DEMO_COMPANY: Company = {
   id: "comp-demo-01",
@@ -792,5 +792,104 @@ export const DEMO_ASSIGNMENTS: Assignment[] = [
     type: "실제확정",
     participationRate: 20,
     notes: "일반감리 중복배치 (합계 11,000㎡ < 100,000㎡ 법정 충족)",
+  },
+];
+
+export const DEMO_LICENSES: CompanyLicense[] = [
+  {
+    id: "LIC-001",
+    companyId: "comp-demo-01",
+    industry: "소방감리",
+    name: "전문소방공사감리업 (기계+전기 통합)",
+    licenseNumber: "서울-제2016-042호",
+    registeredAuthority: "서울특별시 소방재난본부",
+    issueDate: "2016-04-15",
+    expiryDate: "2028-04-14",
+    status: "정상",
+    statutoryBasis: "소방시설공사업법 제4조 및 동법 시행령 제2조 [별표 1]",
+    requirements: [
+      {
+        name: "주된 기술인력 (소방기술사)",
+        minGrade: "소방기술사",
+        field: "통합",
+        requiredCount: 1,
+      },
+      {
+        name: "기계분야 주력 (고급감리원 이상)",
+        minGrade: "고급",
+        field: "기계",
+        requiredCount: 1,
+      },
+      {
+        name: "기계분야 보조 (초급감리원 이상)",
+        minGrade: "초급",
+        field: "기계",
+        requiredCount: 1,
+      },
+      {
+        name: "전기분야 주력 (고급감리원 이상)",
+        minGrade: "고급",
+        field: "전기",
+        requiredCount: 1,
+      },
+      {
+        name: "전기분야 보조 (초급감리원 이상)",
+        minGrade: "초급",
+        field: "전기",
+        requiredCount: 1,
+      },
+    ],
+  },
+  {
+    id: "LIC-002",
+    companyId: "comp-demo-01",
+    industry: "소방감리",
+    name: "일반소방공사감리업 (기계분야)",
+    licenseNumber: "서울-제2018-091호",
+    registeredAuthority: "서울특별시 소방재난본부",
+    issueDate: "2018-06-10",
+    expiryDate: "2027-06-09",
+    status: "정상",
+    statutoryBasis: "소방시설공사업법 시행령 [별표 1] 일반감리업(기계)",
+    requirements: [
+      {
+        name: "주된 기술인력 (기계 고급 이상)",
+        minGrade: "고급",
+        field: "기계",
+        requiredCount: 1,
+      },
+      {
+        name: "보조 기술인력 (기계 초급 이상)",
+        minGrade: "초급",
+        field: "기계",
+        requiredCount: 1,
+      },
+    ],
+  },
+  {
+    id: "LIC-003",
+    companyId: "comp-demo-01",
+    industry: "소방감리",
+    name: "일반소방공사감리업 (전기분야)",
+    licenseNumber: "서울-제2018-092호",
+    registeredAuthority: "서울특별시 소방재난본부",
+    issueDate: "2018-06-10",
+    expiryDate: "2027-06-09",
+    status: "정상",
+    statutoryBasis: "소방시설공사업법 시행령 [별표 1] 일반감리업(전기)",
+    requirements: [
+      {
+        name: "주된 기술인력 (전기 고급 이상)",
+        minGrade: "고급",
+        field: "전기",
+        requiredCount: 1,
+      },
+      {
+        name: "보조 기술인력 (전기 초급 이상)",
+        minGrade: "초급",
+        field: "전기",
+        requiredCount: 1,
+      },
+    ],
   },
 ];

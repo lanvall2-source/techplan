@@ -14,9 +14,12 @@ import {
   PlusCircle,
   HelpCircle,
   ShieldCheck,
+  Printer,
+  Check,
 } from "lucide-react";
 import { useTechPlan } from "@/lib/store/techPlanStore";
 import { Project, TechnicalGrade, Employee } from "@/types";
+import { LegalReportModal } from "@/components/common/LegalReportModal";
 import {
   calculateFireSupervisionRequirements,
   evaluateEmployeeQualification,
@@ -25,6 +28,7 @@ import {
 
 export const NewProjectSimulator: React.FC = () => {
   const {
+    company,
     effectiveEmployees,
     effectiveProjects,
     effectiveAssignments,
@@ -32,6 +36,9 @@ export const NewProjectSimulator: React.FC = () => {
     addAssignment,
     setInspector,
   } = useTechPlan();
+
+  const [isReportOpen, setIsReportOpen] = useState(false);
+  const [adoptToast, setAdoptToast] = useState<string | null>(null);
 
   // Virtual Project Input State
   const [buildingType, setBuildingType] = useState<"아파트" | "일반건축물" | "공장및창고" | "특수시설">("일반건축물");
@@ -210,7 +217,8 @@ export const NewProjectSimulator: React.FC = () => {
       addAssignment(newAsn);
     }
 
-    alert(`'${projectName}' 프로젝트가 계약예정으로 등록되었습니다!`);
+    setAdoptToast(`'${projectName}' 프로젝트가 계약예정으로 등록되고 ${activeCandidate.emp.name} 감리원이 배치되었습니다.`);
+    setTimeout(() => setAdoptToast(null), 4000);
   };
 
   return (
@@ -461,13 +469,24 @@ export const NewProjectSimulator: React.FC = () => {
                   </div>
                 </div>
 
-                <button
-                  onClick={handleAdoptProject}
-                  className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 shadow-xs transition"
-                >
-                  <PlusCircle className="size-4" />
-                  <span>이 후보로 수주 확정 등록</span>
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setIsReportOpen(true)}
+                    className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-2xs transition"
+                    title="소방공사 감리원 법정 배치 사전 검토의견서 A4 공문서 출력"
+                  >
+                    <Printer className="size-3.5 text-slate-500" />
+                    <span>법정 검토의견서 인쇄</span>
+                  </button>
+
+                  <button
+                    onClick={handleAdoptProject}
+                    className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 shadow-xs transition"
+                  >
+                    <PlusCircle className="size-4" />
+                    <span>이 후보로 수주 확정 등록</span>
+                  </button>
+                </div>
               </div>
 
               {/* 3 Metrics */}
@@ -616,6 +635,53 @@ export const NewProjectSimulator: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Toast Notification */}
+      {adoptToast && (
+        <div className="fixed top-5 right-5 z-50 flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 text-xs font-semibold text-white shadow-lg animate-in fade-in slide-in-from-top-2">
+          <Check className="size-4" />
+          <span>{adoptToast}</span>
+        </div>
+      )}
+
+      {/* Printable Legal Report Modal */}
+      {activeCandidate && (
+        <LegalReportModal
+          isOpen={isReportOpen}
+          onClose={() => setIsReportOpen(false)}
+          project={{
+            id: "SIM-REPORT",
+            code: "PJ-2027-SIM",
+            name: projectName,
+            industry: "소방감리",
+            status: "계약예정",
+            buildingType,
+            grossFloorArea,
+            floorsAbove,
+            floorsBelow,
+            householdCount,
+            hasSmokeControl,
+            hasWaterSpray,
+            hasUndergroundConduit,
+            constructionCost: contractAmount * 15,
+            contractAmount,
+            startDate,
+            expectedEndDate: endDate,
+            clientName: "(주)신규개발사",
+          }}
+          assignedEngineers={[
+            {
+              employee: activeCandidate.emp,
+              role: "책임감리원",
+              startDate,
+              endDate,
+              participationRate: 100,
+              concurrentProjectsCount: activeCandidate.overlappingAsns.length,
+            },
+          ]}
+          company={company}
+        />
+      )}
     </div>
   );
 };

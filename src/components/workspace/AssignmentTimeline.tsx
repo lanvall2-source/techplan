@@ -13,13 +13,16 @@ import {
   Scale,
   X,
   Clock,
+  Download,
 } from "lucide-react";
 import { useTechPlan } from "@/lib/store/techPlanStore";
 import { Assignment, Employee, Project, TechnicalGrade } from "@/types";
 import { calculateFireSupervisionRequirements } from "@/lib/rules/fireSupervision";
+import { exportCompanyDataToExcel } from "@/lib/excel/exporter";
 
 export const AssignmentTimeline: React.FC = () => {
   const {
+    company,
     effectiveEmployees,
     effectiveProjects,
     effectiveAssignments,
@@ -230,6 +233,22 @@ export const AssignmentTimeline: React.FC = () => {
             <option value="중급">중급 감리원</option>
             <option value="초급">초급 감리원</option>
           </select>
+
+          <button
+            onClick={() =>
+              exportCompanyDataToExcel(
+                company.name,
+                effectiveEmployees,
+                effectiveProjects,
+                effectiveAssignments
+              )
+            }
+            className="flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 transition"
+            title="현재 인력, 프로젝트, 배치 현황 엑셀 다운로드"
+          >
+            <Download className="size-3.5 text-slate-500" />
+            <span>배치 엑셀 다운로드</span>
+          </button>
 
           <button
             onClick={() => {

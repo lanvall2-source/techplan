@@ -12,12 +12,14 @@ import {
   PlanTier,
   BillingCycle,
   SubscriptionInfo,
+  CompanyLicense,
 } from "@/types";
 import {
   DEMO_COMPANY,
   DEMO_EMPLOYEES,
   DEMO_PROJECTS,
   DEMO_ASSIGNMENTS,
+  DEMO_LICENSES,
 } from "@/lib/data/demoCompany";
 
 interface InspectorSelection {
@@ -89,6 +91,12 @@ interface TechPlanContextType {
   addChangeToScenario: (scenarioId: string, change: Omit<ScenarioChange, "id">) => void;
   deleteScenario: (scenarioId: string) => void;
 
+  // Licenses
+  licenses: CompanyLicense[];
+  addLicense: (lic: CompanyLicense) => void;
+  updateLicense: (id: string, updates: Partial<CompanyLicense>) => void;
+  deleteLicense: (id: string) => void;
+
   // Inspector Panel State
   inspector: InspectorSelection | null;
   setInspector: (sel: InspectorSelection | null) => void;
@@ -141,6 +149,7 @@ const STORAGE_KEYS = {
   PROJECTS: "techplan_projects_v1",
   ASSIGNMENTS: "techplan_assignments_v1",
   SCENARIOS: "techplan_scenarios_v1",
+  LICENSES: "techplan_licenses_v1",
   CURRENT_USER: "techplan_current_user_v1",
   ACCOUNTS: "techplan_accounts_v1",
 };
@@ -217,6 +226,15 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   });
 
+  const [licenses, setLicenses] = useState<CompanyLicense[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.LICENSES);
+      return saved ? JSON.parse(saved) : DEMO_LICENSES;
+    } catch {
+      return DEMO_LICENSES;
+    }
+  });
+
   const [scenarios, setScenarios] = useState<Scenario[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.SCENARIOS);
@@ -269,10 +287,11 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
       localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(projects));
       localStorage.setItem(STORAGE_KEYS.ASSIGNMENTS, JSON.stringify(assignments));
       localStorage.setItem(STORAGE_KEYS.SCENARIOS, JSON.stringify(scenarios));
+      localStorage.setItem(STORAGE_KEYS.LICENSES, JSON.stringify(licenses));
     } catch (err) {
       console.warn("LocalStorage save error:", err);
     }
-  }, [isDemoMode, company, employees, projects, assignments, scenarios]);
+  }, [isDemoMode, company, employees, projects, assignments, scenarios, licenses]);
 
   const resetToDemo = () => {
     try {
@@ -282,6 +301,7 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
       localStorage.removeItem(STORAGE_KEYS.PROJECTS);
       localStorage.removeItem(STORAGE_KEYS.ASSIGNMENTS);
       localStorage.removeItem(STORAGE_KEYS.SCENARIOS);
+      localStorage.removeItem(STORAGE_KEYS.LICENSES);
     } catch (err) {
       console.warn("Storage clear error:", err);
     }
@@ -290,6 +310,7 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
     setEmployees(DEMO_EMPLOYEES);
     setProjects(DEMO_PROJECTS);
     setAssignments(DEMO_ASSIGNMENTS);
+    setLicenses(DEMO_LICENSES);
     setActiveScenarioId(null);
     setIsDemoMode(true);
     setInspector(null);
@@ -421,6 +442,7 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
     setEmployees(DEMO_EMPLOYEES);
     setProjects(DEMO_PROJECTS);
     setAssignments(DEMO_ASSIGNMENTS);
+    setLicenses(DEMO_LICENSES);
     setIsAuthModalOpen(false);
 
     try {
@@ -430,6 +452,7 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
       localStorage.setItem(STORAGE_KEYS.EMPLOYEES, JSON.stringify(DEMO_EMPLOYEES));
       localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(DEMO_PROJECTS));
       localStorage.setItem(STORAGE_KEYS.ASSIGNMENTS, JSON.stringify(DEMO_ASSIGNMENTS));
+      localStorage.setItem(STORAGE_KEYS.LICENSES, JSON.stringify(DEMO_LICENSES));
     } catch (e) {}
   };
 
@@ -603,6 +626,18 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
     setAssignments((prev) => prev.filter((a) => a.id !== id));
   };
 
+  const addLicense = (lic: CompanyLicense) => {
+    setLicenses((prev) => [...prev, lic]);
+  };
+
+  const updateLicense = (id: string, updates: Partial<CompanyLicense>) => {
+    setLicenses((prev) => prev.map((l) => (l.id === id ? { ...l, ...updates } : l)));
+  };
+
+  const deleteLicense = (id: string) => {
+    setLicenses((prev) => prev.filter((l) => l.id !== id));
+  };
+
   const createScenario = (name: string, description: string): Scenario => {
     const newScn: Scenario = {
       id: `SCN-${Date.now().toString().slice(-4)}`,
@@ -729,6 +764,10 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
         createScenario,
         addChangeToScenario,
         deleteScenario,
+        licenses,
+        addLicense,
+        updateLicense,
+        deleteLicense,
         inspector,
         setInspector,
         calculateFinancialEstimate,
