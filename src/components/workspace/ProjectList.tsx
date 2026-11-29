@@ -18,12 +18,14 @@ import {
   Trash2,
   ExternalLink,
   Printer,
+  FileCheck,
 } from "lucide-react";
 import { useTechPlan } from "@/lib/store/techPlanStore";
 import { Project, ProjectStatus, TechnicalGrade } from "@/types";
 import { calculateFireSupervisionRequirements } from "@/lib/rules/fireSupervision";
 import { exportProjectsToExcel } from "@/lib/excel/exporter";
 import { LegalReportModal } from "@/components/common/LegalReportModal";
+import { StatutoryFilingModal } from "@/components/common/StatutoryFilingModal";
 
 export const ProjectList: React.FC = () => {
   const {
@@ -31,12 +33,14 @@ export const ProjectList: React.FC = () => {
     effectiveProjects,
     effectiveEmployees,
     effectiveAssignments,
+    licenses,
     addProject,
     deleteProject,
     setInspector,
   } = useTechPlan();
 
   const [printingProject, setPrintingProject] = useState<Project | null>(null);
+  const [filingProject, setFilingProject] = useState<Project | null>(null);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
@@ -453,6 +457,13 @@ export const ProjectList: React.FC = () => {
                             <Printer className="size-3.5" />
                           </button>
                           <button
+                            onClick={() => setFilingProject(p)}
+                            title="소방시설협회(KFSIA) 배치(변경)통보서 법정 서식 출력"
+                            className="rounded p-1 text-slate-500 hover:bg-blue-50 hover:text-blue-700 transition"
+                          >
+                            <FileCheck className="size-3.5" />
+                          </button>
+                          <button
                             onClick={() => {
                               if (confirm(`'${p.name}' 프로젝트를 삭제하시겠습니까?`)) {
                                 deleteProject(p.id);
@@ -765,6 +776,30 @@ export const ProjectList: React.FC = () => {
             })
             .filter((a) => a.employee)}
           company={company}
+        />
+      )}
+
+      {/* Official Statutory Filing Modal (별지 제24호 서식) */}
+      {filingProject && (
+        <StatutoryFilingModal
+          isOpen={!!filingProject}
+          onClose={() => setFilingProject(null)}
+          project={filingProject}
+          assignedEngineers={effectiveAssignments
+            .filter((a) => a.projectId === filingProject.id)
+            .map((a) => {
+              const emp = effectiveEmployees.find((e) => e.id === a.employeeId);
+              return {
+                employee: emp!,
+                role: a.role,
+                startDate: a.startDate,
+                endDate: a.endDate,
+                participationRate: a.participationRate,
+              };
+            })
+            .filter((a) => a.employee)}
+          company={company}
+          license={licenses[0]}
         />
       )}
     </div>

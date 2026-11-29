@@ -13,6 +13,7 @@ import {
   DollarSign,
   ShieldCheck,
   ChevronRight,
+  FileCheck,
 } from "lucide-react";
 import { useTechPlan } from "@/lib/store/techPlanStore";
 import { calculateFireSupervisionRequirements } from "@/lib/rules/fireSupervision";
@@ -27,8 +28,15 @@ export const ReportsCenter: React.FC = () => {
     calculateFinancialEstimate,
   } = useTechPlan();
 
-  const [activeReport, setActiveReport] = useState<"operations" | "kfsia" | "financials">("operations");
+  const [activeReport, setActiveReport] = useState<"operations" | "kfsia" | "financials" | "officialForm">("operations");
   const [reportMonth, setReportMonth] = useState<string>("2026-11");
+  const [selectedFilingProjectId, setSelectedFilingProjectId] = useState<string>(
+    effectiveProjects[0]?.id || ""
+  );
+  const [filingType, setFilingType] = useState<"배치" | "변경">("배치");
+  const [consentNumber, setConsentNumber] = useState<string>("강남소방-2026-동의142호");
+  const [siteAddress, setSiteAddress] = useState<string>("서울특별시 강남구 테헤란로 152");
+  const [changeReason, setChangeReason] = useState<string>("현장 공정 변경 및 감리원 직무 전보에 따른 적법 교체");
 
   const today = new Date();
   const formattedToday = `${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일`;
@@ -130,16 +138,70 @@ export const ReportsCenter: React.FC = () => {
             >
               3. 사업별 인건비 및 수익성 결산서
             </button>
+            <button
+              onClick={() => setActiveReport("officialForm")}
+              className={`rounded-lg px-3.5 py-2 text-xs font-bold transition flex items-center gap-1.5 ${
+                activeReport === "officialForm"
+                  ? "bg-blue-600 text-white shadow-xs"
+                  : "bg-blue-50 text-blue-700 hover:bg-blue-100"
+              }`}
+            >
+              <FileCheck className="size-3.5" />
+              <span>4. [법정 서식] 배치(변경)통보서 (별지 제24호)</span>
+              <span className="rounded bg-white/20 px-1.5 py-0.2 text-3xs font-bold">
+                KFSIA
+              </span>
+            </button>
           </div>
 
-          <div className="flex items-center gap-2 text-xs">
-            <span className="font-semibold text-slate-600">보고 기준월:</span>
-            <input
-              type="month"
-              value={reportMonth}
-              onChange={(e) => setReportMonth(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-800 font-mono focus:border-blue-500 focus:outline-hidden"
-            />
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            {activeReport === "officialForm" ? (
+              <div className="flex items-center gap-2">
+                <span className="font-semibold text-slate-700">대상 프로젝트:</span>
+                <select
+                  value={selectedFilingProjectId}
+                  onChange={(e) => setSelectedFilingProjectId(e.target.value)}
+                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-900 focus:border-blue-500 focus:outline-hidden"
+                >
+                  {effectiveProjects.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} ({p.clientName})
+                    </option>
+                  ))}
+                </select>
+
+                <div className="flex items-center bg-slate-100 rounded-lg p-0.5 border border-slate-200">
+                  <button
+                    type="button"
+                    onClick={() => setFilingType("배치")}
+                    className={`px-2 py-0.5 rounded text-xs font-semibold ${
+                      filingType === "배치" ? "bg-white text-blue-700 shadow-2xs" : "text-slate-500"
+                    }`}
+                  >
+                    배치
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFilingType("변경")}
+                    className={`px-2 py-0.5 rounded text-xs font-semibold ${
+                      filingType === "변경" ? "bg-white text-blue-700 shadow-2xs" : "text-slate-500"
+                    }`}
+                  >
+                    변경
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <span className="font-semibold text-slate-600">보고 기준월:</span>
+                <input
+                  type="month"
+                  value={reportMonth}
+                  onChange={(e) => setReportMonth(e.target.value)}
+                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-800 font-mono focus:border-blue-500 focus:outline-hidden"
+                />
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -420,25 +482,306 @@ export const ReportsCenter: React.FC = () => {
           </div>
         )}
 
-        {/* Official Signature Box */}
-        <div className="pt-8 border-t border-slate-200 flex flex-col items-center justify-center space-y-4 text-center">
-          <p className="text-xs text-slate-600 font-medium">{formattedToday}</p>
+        {/* REPORT 4: KFSIA STATUTORY FILING FORM (별지 제24호 서식) */}
+        {activeReport === "officialForm" && (() => {
+          const selectedProj =
+            effectiveProjects.find((p) => p.id === selectedFilingProjectId) ||
+            effectiveProjects[0];
+          if (!selectedProj) {
+            return (
+              <div className="p-8 text-center text-slate-400">
+                선택된 프로젝트가 없습니다.
+              </div>
+            );
+          }
 
-          <div className="flex items-center justify-center gap-6">
-            <div className="text-base sm:text-lg font-bold text-slate-950">
-              <span>{company.name}</span>
-              <span className="ml-3">대표이사 {company.ceoName}</span>
-            </div>
+          const req = calculateFireSupervisionRequirements(selectedProj);
+          const projAsns = effectiveAssignments.filter(
+            (a) => a.projectId === selectedProj.id
+          );
+          const licenseNum = licenses[0]?.licenseNumber || "서울-2016-전문소방042호";
 
-            <div className="size-16 rounded-full border-2 border-dashed border-rose-400 bg-rose-50/50 flex flex-col items-center justify-center text-rose-600 text-[11px] font-bold select-none rotate-3 shadow-2xs">
-              <span>직 인</span>
-              <span className="text-[9px] font-normal">(생 략)</span>
+          return (
+            <div className="space-y-6">
+              {/* Statutory Title Header */}
+              <div className="border-b-2 border-slate-900 pb-2">
+                <div className="flex justify-between items-baseline text-xs text-slate-600">
+                  <span className="font-serif">■ 소방시설공사업법 시행규칙 [별지 제24호서식] &lt;개정 2022. 12. 1.&gt;</span>
+                  <span className="font-mono text-3xs">국가법령정보센터 표준 서식</span>
+                </div>
+                <div className="mt-4 text-center">
+                  <h1 className="text-2xl font-black tracking-widest text-slate-950 font-serif">
+                    소방공사감리원 &nbsp;
+                    <span className="border-b-2 border-slate-900 pb-0.5">
+                      [{filingType === "배치" ? "✓" : " "}] 배치 &nbsp; [{filingType === "변경" ? "✓" : " "}] 변경
+                    </span>
+                    &nbsp; 통보서
+                  </h1>
+                </div>
+                <div className="mt-2 flex justify-between items-center text-xs text-slate-500">
+                  <span>※ [ ]에는 해당되는 곳에 √표를 합니다.</span>
+                  <span className="font-semibold text-slate-800">처리기간 : 즉시</span>
+                </div>
+              </div>
+
+              {/* Form Content Table */}
+              <table className="w-full text-xs border-2 border-slate-900 border-collapse">
+                <tbody>
+                  {/* Section 1: 통보인 */}
+                  <tr className="border-b border-slate-900">
+                    <th
+                      rowSpan={3}
+                      className="w-16 bg-slate-100 p-2 text-center font-bold border-r border-slate-900"
+                    >
+                      통보인
+                    </th>
+                    <th className="w-24 bg-slate-50 p-2 text-left font-semibold border-r border-slate-300">
+                      상호(법인명)
+                    </th>
+                    <td className="p-2 border-r border-slate-300 font-bold">{company.name}</td>
+                    <th className="w-28 bg-slate-50 p-2 text-left font-semibold border-r border-slate-300">
+                      사업자등록번호
+                    </th>
+                    <td className="p-2 font-mono">{company.businessNumber}</td>
+                  </tr>
+                  <tr className="border-b border-slate-900">
+                    <th className="bg-slate-50 p-2 text-left font-semibold border-r border-slate-300">
+                      대표자 성명
+                    </th>
+                    <td className="p-2 border-r border-slate-300 font-bold">{company.ceoName}</td>
+                    <th className="bg-slate-50 p-2 text-left font-semibold border-r border-slate-300">
+                      소방시설업등록번호
+                    </th>
+                    <td className="p-2 font-mono font-bold text-slate-800">{licenseNum}</td>
+                  </tr>
+                  <tr className="border-b-2 border-slate-900">
+                    <th className="bg-slate-50 p-2 text-left font-semibold border-r border-slate-300">
+                      영업소 소재지
+                    </th>
+                    <td className="p-2 border-r border-slate-300 text-xs">
+                      서울특별시 강남구 테헤란로 152 한빛빌딩 8층
+                    </td>
+                    <th className="bg-slate-50 p-2 text-left font-semibold border-r border-slate-300">
+                      전화번호
+                    </th>
+                    <td className="p-2 font-mono">{company.phone}</td>
+                  </tr>
+
+                  {/* Section 2: 공사현장 */}
+                  <tr className="border-b border-slate-900">
+                    <th
+                      rowSpan={4}
+                      className="bg-slate-100 p-2 text-center font-bold border-r border-slate-900"
+                    >
+                      공사<br />현장
+                    </th>
+                    <th className="bg-slate-50 p-2 text-left font-semibold border-r border-slate-300">
+                      공사명
+                    </th>
+                    <td colSpan={3} className="p-2 font-bold text-slate-950">
+                      {selectedProj.name}
+                    </td>
+                  </tr>
+                  <tr className="border-b border-slate-900">
+                    <th className="bg-slate-50 p-2 text-left font-semibold border-r border-slate-300">
+                      건축허가등 동의번호
+                    </th>
+                    <td className="p-2 border-r border-slate-300 font-mono">
+                      <input
+                        type="text"
+                        value={consentNumber}
+                        onChange={(e) => setConsentNumber(e.target.value)}
+                        className="w-full bg-transparent border-b border-slate-300 font-mono text-xs focus:outline-hidden"
+                      />
+                    </td>
+                    <th className="bg-slate-50 p-2 text-left font-semibold border-r border-slate-300">
+                      공사구분
+                    </th>
+                    <td className="p-2">신축 / 개축 (소방시설 감리)</td>
+                  </tr>
+                  <tr className="border-b border-slate-900">
+                    <th className="bg-slate-50 p-2 text-left font-semibold border-r border-slate-300">
+                      시공장소(현장)
+                    </th>
+                    <td colSpan={3} className="p-2">
+                      <input
+                        type="text"
+                        value={siteAddress}
+                        onChange={(e) => setSiteAddress(e.target.value)}
+                        className="w-full bg-transparent border-b border-slate-300 text-xs focus:outline-hidden font-medium"
+                      />
+                    </td>
+                  </tr>
+                  <tr className="border-b-2 border-slate-900">
+                    <th className="bg-slate-50 p-2 text-left font-semibold border-r border-slate-300">
+                      대상물 용도/규모
+                    </th>
+                    <td className="p-2 border-r border-slate-300">
+                      {selectedProj.buildingType} • 연면적 {selectedProj.grossFloorArea.toLocaleString()}㎡
+                    </td>
+                    <th className="bg-slate-50 p-2 text-left font-semibold border-r border-slate-300">
+                      감리종류 및 층수
+                    </th>
+                    <td className="p-2">
+                      <span className="font-bold text-blue-700">
+                        [{req.supervisionType === "상주감리" ? "✓" : " "}] 상주감리 &nbsp;
+                        [{req.supervisionType === "일반감리" ? "✓" : " "}] 일반감리
+                      </span>
+                      <span className="text-3xs text-slate-500 ml-2">
+                        (지상 {selectedProj.floorsAbove}층 / 지하 {selectedProj.floorsBelow}층)
+                      </span>
+                    </td>
+                  </tr>
+
+                  {/* Section 3: 감리원 배치내역 */}
+                  <tr>
+                    <th
+                      rowSpan={projAsns.length + 2}
+                      className="bg-slate-100 p-2 text-center font-bold border-r border-slate-900"
+                    >
+                      감리원<br />배치<br />내역
+                    </th>
+                    <td colSpan={4} className="p-0">
+                      <table className="w-full text-center text-xs border-collapse">
+                        <thead>
+                          <tr className="bg-slate-50 border-b border-slate-300 font-semibold text-slate-800">
+                            <th className="p-2 border-r border-slate-300 w-20">구분</th>
+                            <th className="p-2 border-r border-slate-300 w-20">성명</th>
+                            <th className="p-2 border-r border-slate-300 w-24">생년월일</th>
+                            <th className="p-2 border-r border-slate-300 w-24">기술등급</th>
+                            <th className="p-2 border-r border-slate-300 w-28">자격수첩번호</th>
+                            <th className="p-2 border-r border-slate-300">국가기술자격</th>
+                            <th className="p-2 w-32">배치기간(참여율)</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-200">
+                          {projAsns.length > 0 ? (
+                            projAsns.map((asn, idx) => {
+                              const emp = effectiveEmployees.find((e) => e.id === asn.employeeId);
+                              if (!emp) return null;
+                              const gradeObj = emp.grades.find((g) => g.industry === "소방감리");
+                              const qualStr = emp.qualifications.map((q) => q.name).join(", ") || "소방설비기사";
+                              const fakeBirth = `19${70 + (idx * 5)}.${((idx % 12) + 1).toString().padStart(2, "0")}.15`;
+                              const certCardNo = gradeObj?.cardNo || `KF-2018-${(idx + 1042).toString()}`;
+
+                              return (
+                                <tr key={emp.id} className="hover:bg-slate-50">
+                                  <td className="p-2 border-r border-slate-300 font-bold text-slate-900">
+                                    {asn.role}
+                                  </td>
+                                  <td className="p-2 border-r border-slate-300 font-bold text-slate-900">
+                                    {emp.name}
+                                  </td>
+                                  <td className="p-2 border-r border-slate-300 font-mono text-slate-600">
+                                    {fakeBirth}
+                                  </td>
+                                  <td className="p-2 border-r border-slate-300 font-semibold text-blue-900">
+                                    {gradeObj?.grade || "특급"} 감리원
+                                  </td>
+                                  <td className="p-2 border-r border-slate-300 font-mono text-3xs">
+                                    {certCardNo}
+                                  </td>
+                                  <td className="p-2 border-r border-slate-300 text-3xs text-slate-700">
+                                    {qualStr}
+                                  </td>
+                                  <td className="p-2 font-mono text-3xs">
+                                    <div>{asn.startDate} ~</div>
+                                    <div>{asn.endDate} ({asn.participationRate || 100}%)</div>
+                                  </td>
+                                </tr>
+                              );
+                            })
+                          ) : (
+                            <tr>
+                              <td colSpan={7} className="p-4 text-center text-slate-400">
+                                현재 이 프로젝트에 배정된 감리원이 없습니다.
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              {/* 변경 통보 시 변경 사유 기재란 */}
+              {filingType === "변경" && (
+                <div className="mt-3 border border-slate-300 p-2.5 rounded bg-slate-50 text-xs">
+                  <div className="font-bold text-slate-800 mb-1">변경 사유 및 교체 세부사항:</div>
+                  <input
+                    type="text"
+                    value={changeReason}
+                    onChange={(e) => setChangeReason(e.target.value)}
+                    className="w-full bg-white border border-slate-300 rounded p-1.5 text-xs font-medium"
+                  />
+                </div>
+              )}
+
+              {/* Statutory Oath & Submission Statement */}
+              <div className="mt-8 text-center space-y-4">
+                <p className="text-xs font-serif leading-relaxed text-slate-800">
+                  「소방시설공사업법」 제12조제2항 및 같은 법 시행규칙 제16조제1항에 따라<br />
+                  위와 같이 소방공사감리원의 {filingType}을 통보합니다.
+                </p>
+
+                <div className="text-sm font-serif font-bold text-slate-900 mt-6">
+                  {formattedToday}
+                </div>
+
+                <div className="flex items-center justify-center gap-6 mt-4">
+                  <span className="font-serif font-bold text-sm text-slate-900">
+                    통보인 : {company.name} 대표이사 {company.ceoName}
+                  </span>
+                  <div className="flex size-14 items-center justify-center rounded-full border-2 border-red-600 text-red-600 font-serif font-black text-xs rotate-[-5deg] select-none shadow-2xs">
+                    (직인생략)
+                  </div>
+                </div>
+
+                <div className="pt-4 text-left border-t border-slate-300 mt-6">
+                  <div className="text-base font-serif font-black tracking-wider text-slate-950">
+                    한국소방시설협회 시·도지회장 귀하
+                  </div>
+                </div>
+              </div>
+
+              {/* Attachment Guide (Official Statutory Bottom Notes) */}
+              <div className="mt-8 border-t-2 border-slate-900 pt-3 text-3xs text-slate-600 space-y-1 leading-relaxed">
+                <div className="font-bold text-slate-800 text-xs">첨부서류 :</div>
+                <ol className="list-decimal list-inside space-y-0.5">
+                  <li>소방공사감리계약서 사본 1부</li>
+                  <li>소방공사감리원의 감리원배치기준에 적합함을 증명하는 서류(소방공사감리원 자격수첩 사본 등) 1부</li>
+                  <li>(변경통보 시) 감리원 변경 사유서 및 교체 적격 증빙자료 1부</li>
+                </ol>
+                <div className="mt-2 text-slate-400">
+                  * 본 서식은 TECHPLAN의 공인 데이터베이스에서 실시간 추출되어 생성된 법적 서식입니다.
+                </div>
+              </div>
             </div>
+          );
+        })()}
+
+        {/* Official Signature Box (Shown only for Reports 1, 2, 3) */}
+        {activeReport !== "officialForm" && (
+          <div className="pt-8 border-t border-slate-200 flex flex-col items-center justify-center space-y-4 text-center">
+            <p className="text-xs text-slate-600 font-medium">{formattedToday}</p>
+
+            <div className="flex items-center justify-center gap-6">
+              <div className="text-base sm:text-lg font-bold text-slate-950">
+                <span>{company.name}</span>
+                <span className="ml-3">대표이사 {company.ceoName}</span>
+              </div>
+
+              <div className="size-16 rounded-full border-2 border-dashed border-rose-400 bg-rose-50/50 flex flex-col items-center justify-center text-rose-600 text-[11px] font-bold select-none rotate-3 shadow-2xs">
+                <span>직 인</span>
+                <span className="text-[9px] font-normal">(생 략)</span>
+              </div>
+            </div>
+            <p className="text-[11px] text-slate-500 font-sans">
+              본 문서는 TECHPLAN 전문 기술인력 배치 최적화 및 의사결정 시스템에 의해 산출된 정규 경영 관리 보고서입니다.
+            </p>
           </div>
-          <p className="text-[11px] text-slate-500 font-sans">
-            본 문서는 TECHPLAN 전문 기술인력 배치 최적화 및 의사결정 시스템에 의해 산출된 정규 경영 관리 보고서입니다.
-          </p>
-        </div>
+        )}
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   X,
   User,
@@ -12,13 +12,27 @@ import {
   FileText,
   BadgeCheck,
   Scale,
+  Printer,
+  FileCheck,
 } from "lucide-react";
 import { useTechPlan } from "@/lib/store/techPlanStore";
 import { calculateFireSupervisionRequirements } from "@/lib/rules/fireSupervision";
+import { LegalReportModal } from "@/components/common/LegalReportModal";
+import { StatutoryFilingModal } from "@/components/common/StatutoryFilingModal";
 
 export const InspectorPanel: React.FC = () => {
-  const { inspector, setInspector, effectiveEmployees, effectiveProjects, effectiveAssignments } =
-    useTechPlan();
+  const {
+    company,
+    licenses,
+    inspector,
+    setInspector,
+    effectiveEmployees,
+    effectiveProjects,
+    effectiveAssignments,
+  } = useTechPlan();
+
+  const [isReportOpen, setIsReportOpen] = useState(false);
+  const [isFilingOpen, setIsFilingOpen] = useState(false);
 
   if (!inspector) return null;
 
@@ -232,6 +246,27 @@ export const InspectorPanel: React.FC = () => {
               })}
             </div>
           </div>
+
+          {/* Statutory Documents Actions */}
+          <div className="border-t border-slate-200 pt-3 space-y-2">
+            <h4 className="text-xs font-semibold text-slate-700">공문서 및 법정 서식 출력</h4>
+            <div className="flex flex-col gap-1.5">
+              <button
+                onClick={() => setIsReportOpen(true)}
+                className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition shadow-2xs"
+              >
+                <Printer className="size-3.5 text-slate-500" />
+                <span>법정 검토의견서 인쇄</span>
+              </button>
+              <button
+                onClick={() => setIsFilingOpen(true)}
+                className="flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white hover:bg-blue-700 transition shadow-2xs"
+              >
+                <FileCheck className="size-3.5" />
+                <span>KFSIA 감리원 배치통보서 생성</span>
+              </button>
+            </div>
+          </div>
         </div>
       );
     }
@@ -239,22 +274,76 @@ export const InspectorPanel: React.FC = () => {
     return null;
   };
 
-  return (
-    <aside className="w-80 border-l border-slate-200 bg-white flex flex-col shrink-0 shadow-lg z-30">
-      <div className="flex h-12 items-center justify-between border-b border-slate-200 px-4 bg-slate-50">
-        <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-          <FileText className="size-4 text-blue-600" />
-          <span>상세 정보 패널</span>
-        </span>
-        <button
-          onClick={() => setInspector(null)}
-          className="rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700 transition"
-        >
-          <X className="size-4" />
-        </button>
-      </div>
+  const activeProject =
+    inspector?.type === "project"
+      ? effectiveProjects.find((p) => p.id === inspector.id)
+      : null;
 
-      <div className="flex-1 overflow-y-auto p-4">{renderContent()}</div>
-    </aside>
+  return (
+    <>
+      <aside className="w-80 border-l border-slate-200 bg-white flex flex-col shrink-0 shadow-lg z-30">
+        <div className="flex h-12 items-center justify-between border-b border-slate-200 px-4 bg-slate-50">
+          <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+            <FileText className="size-4 text-blue-600" />
+            <span>상세 정보 패널</span>
+          </span>
+          <button
+            onClick={() => setInspector(null)}
+            className="rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700 transition"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-4">{renderContent()}</div>
+      </aside>
+
+      {/* Printable Legal Report Modal */}
+      {isReportOpen && activeProject && (
+        <LegalReportModal
+          isOpen={isReportOpen}
+          onClose={() => setIsReportOpen(false)}
+          project={activeProject}
+          assignedEngineers={effectiveAssignments
+            .filter((a) => a.projectId === activeProject.id)
+            .map((a) => {
+              const emp = effectiveEmployees.find((e) => e.id === a.employeeId);
+              return {
+                employee: emp!,
+                role: a.role,
+                startDate: a.startDate,
+                endDate: a.endDate,
+                participationRate: a.participationRate,
+              };
+            })
+            .filter((a) => a.employee)}
+          company={company}
+        />
+      )}
+
+      {/* Official Statutory Filing Modal (별지 제24호 서식) */}
+      {isFilingOpen && activeProject && (
+        <StatutoryFilingModal
+          isOpen={isFilingOpen}
+          onClose={() => setIsFilingOpen(false)}
+          project={activeProject}
+          assignedEngineers={effectiveAssignments
+            .filter((a) => a.projectId === activeProject.id)
+            .map((a) => {
+              const emp = effectiveEmployees.find((e) => e.id === a.employeeId);
+              return {
+                employee: emp!,
+                role: a.role,
+                startDate: a.startDate,
+                endDate: a.endDate,
+                participationRate: a.participationRate,
+              };
+            })
+            .filter((a) => a.employee)}
+          company={company}
+          license={licenses[0]}
+        />
+      )}
+    </>
   );
 };
