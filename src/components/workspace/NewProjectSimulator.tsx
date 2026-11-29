@@ -16,6 +16,10 @@ import {
   ShieldCheck,
   Printer,
   Check,
+  Layers,
+  CheckSquare,
+  Square,
+  Zap,
 } from "lucide-react";
 import { useTechPlan } from "@/lib/store/techPlanStore";
 import { Project, TechnicalGrade, Employee } from "@/types";
@@ -25,6 +29,100 @@ import {
   evaluateEmployeeQualification,
   calculateCandidateCostAndProfit,
 } from "@/lib/rules/fireSupervision";
+
+interface PortfolioCandidate {
+  id: string;
+  name: string;
+  buildingType: "아파트" | "일반건축물" | "공장및창고" | "특수시설";
+  grossFloorArea: number;
+  floorsAbove: number;
+  floorsBelow: number;
+  householdCount: number;
+  hasSmokeControl: boolean;
+  hasWaterSpray: boolean;
+  hasUndergroundConduit: boolean;
+  contractAmount: number;
+  startDate: string;
+  endDate: string;
+  clientName: string;
+  requiredGrade: TechnicalGrade;
+  supervisionType: "상주감리" | "일반감리";
+}
+
+const PORTFOLIO_PRESETS: PortfolioCandidate[] = [
+  {
+    id: "PORT-01",
+    name: "세종 스마트 물류복합센터 신축 소방감리",
+    buildingType: "공장및창고",
+    grossFloorArea: 35000,
+    floorsAbove: 6,
+    floorsBelow: 2,
+    householdCount: 0,
+    hasSmokeControl: true,
+    hasWaterSpray: true,
+    hasUndergroundConduit: false,
+    contractAmount: 320000000, // 3.2억
+    startDate: "2027-01-01",
+    endDate: "2027-08-31",
+    clientName: "(주)세종로지스틱스",
+    requiredGrade: "특급",
+    supervisionType: "상주감리",
+  },
+  {
+    id: "PORT-02",
+    name: "송도 바이오 메디컬 R&D 연구센터",
+    buildingType: "일반건축물",
+    grossFloorArea: 28000,
+    floorsAbove: 14,
+    floorsBelow: 3,
+    householdCount: 0,
+    hasSmokeControl: true,
+    hasWaterSpray: false,
+    hasUndergroundConduit: false,
+    contractAmount: 380000000, // 3.8억
+    startDate: "2027-02-01",
+    endDate: "2027-11-30",
+    clientName: "인천바이오파마(주)",
+    requiredGrade: "고급",
+    supervisionType: "상주감리",
+  },
+  {
+    id: "PORT-03",
+    name: "마곡 IT 융합 지식산업센터",
+    buildingType: "일반건축물",
+    grossFloorArea: 18000,
+    floorsAbove: 10,
+    floorsBelow: 2,
+    householdCount: 0,
+    hasSmokeControl: false,
+    hasWaterSpray: false,
+    hasUndergroundConduit: false,
+    contractAmount: 240000000, // 2.4억
+    startDate: "2027-03-01",
+    endDate: "2027-08-31",
+    clientName: "(주)마곡디지털씨앤디",
+    requiredGrade: "고급",
+    supervisionType: "상주감리",
+  },
+  {
+    id: "PORT-04",
+    name: "동탄 테크노밸리 제2타워 신축",
+    buildingType: "일반건축물",
+    grossFloorArea: 9500,
+    floorsAbove: 8,
+    floorsBelow: 1,
+    householdCount: 0,
+    hasSmokeControl: false,
+    hasWaterSpray: false,
+    hasUndergroundConduit: false,
+    contractAmount: 150000000, // 1.5억
+    startDate: "2027-04-01",
+    endDate: "2027-08-31",
+    clientName: "화성동탄개발(유)",
+    requiredGrade: "중급",
+    supervisionType: "일반감리",
+  },
+];
 
 export const NewProjectSimulator: React.FC = () => {
   const {
@@ -37,10 +135,11 @@ export const NewProjectSimulator: React.FC = () => {
     setInspector,
   } = useTechPlan();
 
+  const [activeTab, setActiveTab] = useState<"single" | "portfolio">("single");
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [adoptToast, setAdoptToast] = useState<string | null>(null);
 
-  // Virtual Project Input State
+  // --- Single Project Simulation State ---
   const [buildingType, setBuildingType] = useState<"아파트" | "일반건축물" | "공장및창고" | "특수시설">("일반건축물");
   const [grossFloorArea, setGrossFloorArea] = useState<number>(35000);
   const [floorsAbove, setFloorsAbove] = useState<number>(18);
@@ -56,6 +155,217 @@ export const NewProjectSimulator: React.FC = () => {
 
   // Selected candidate for deployment
   const [selectedChiefId, setSelectedChiefId] = useState<string | null>(null);
+
+  // --- Portfolio Simulation State ---
+  const [selectedPortfolioIds, setSelectedPortfolioIds] = useState<string[]>([
+    "PORT-01",
+    "PORT-02",
+    "PORT-03",
+  ]);
+
+  // Portfolio Analysis & Optimization
+  const portfolioAnalysis = useMemo(() => {
+    const selectedList = PORTFOLIO_PRESETS.filter((p) =>
+      selectedPortfolioIds.includes(p.id)
+    );
+
+    const totalRevenue = selectedList.reduce((sum, p) => sum + p.contractAmount, 0);
+
+    // Grade requirements breakdown
+    const reqBreakdown: Record<TechnicalGrade, number> = {
+      특급: 0,
+      고급: 0,
+      중급: 0,
+      초급: 0,
+    };
+    selectedList.forEach((p) => {
+      reqBreakdown[p.requiredGrade] = (reqBreakdown[p.requiredGrade] || 0) + 1;
+    });
+
+    // Simulate Engineer Matching for each project in portfolio
+    // Sort projects: 특급 required first, then 고급, then 중급
+    const sortedProjects = [...selectedList].sort((a, b) => {
+      const gOrder = { 특급: 1, 고급: 2, 중급: 3, 초급: 4 };
+      return gOrder[a.requiredGrade] - gOrder[b.requiredGrade];
+    });
+
+    const assignedEmpIds = new Set<string>();
+    const projectAssignments: Array<{
+      project: PortfolioCandidate;
+      assignedEngineer: Employee | null;
+      isHiringNeeded: boolean;
+      monthlyCost: number;
+      durationMonths: number;
+      totalCost: number;
+      profit: number;
+    }> = [];
+
+    let totalDirectCost = 0;
+
+    sortedProjects.forEach((proj) => {
+      const s = new Date(proj.startDate);
+      const e = new Date(proj.endDate);
+      const duration = Math.max(
+        1,
+        (e.getFullYear() - s.getFullYear()) * 12 + (e.getMonth() - s.getMonth()) + 1
+      );
+
+      // Find best available employee matching grade requirement
+      const candidate = effectiveEmployees.find((emp) => {
+        if (assignedEmpIds.has(emp.id)) return false;
+        if (emp.status === "휴직" || emp.status === "퇴사") return false;
+
+        // Check grade qualification using official legal engine
+        const qual = evaluateEmployeeQualification(
+          emp,
+          {
+            projectId: proj.id,
+            supervisionType: proj.supervisionType,
+            chiefMinGrade: proj.requiredGrade,
+            chiefCount: 1,
+            assistantCount: 0,
+            appliedRuleId: "PORT",
+            statutoryBasis: "",
+          },
+          "책임감리원"
+        );
+        if (!qual.isEligible) return false;
+
+        // Check existing real assignments overlap if resident
+        if (proj.supervisionType === "상주감리") {
+          const simStart = s.getTime();
+          const simEnd = e.getTime();
+          const hasResidentConflict = effectiveAssignments.some((asn) => {
+            if (asn.employeeId !== emp.id) return false;
+            const aStart = new Date(asn.startDate).getTime();
+            const aEnd = new Date(asn.endDate).getTime();
+            if (Math.max(simStart, aStart) <= Math.min(simEnd, aEnd)) {
+              const op = effectiveProjects.find((p) => p.id === asn.projectId);
+              if (op) {
+                const req = calculateFireSupervisionRequirements(op);
+                return req.supervisionType === "상주감리";
+              }
+            }
+            return false;
+          });
+          if (hasResidentConflict) return false;
+        }
+
+        return true;
+      });
+
+      if (candidate) {
+        assignedEmpIds.add(candidate.id);
+        const monthly = candidate.monthlySalary;
+        const total = Math.round(monthly * duration * 1.15); // direct + direct expenses
+        const profit = proj.contractAmount - total;
+        totalDirectCost += total;
+        projectAssignments.push({
+          project: proj,
+          assignedEngineer: candidate,
+          isHiringNeeded: false,
+          monthlyCost: monthly,
+          durationMonths: duration,
+          totalCost: total,
+          profit,
+        });
+      } else {
+        // Need to hire external
+        const marketSalary =
+          proj.requiredGrade === "특급"
+            ? 7500000
+            : proj.requiredGrade === "고급"
+            ? 6500000
+            : 5500000;
+        const total = Math.round(marketSalary * duration * 1.15);
+        const profit = proj.contractAmount - total;
+        totalDirectCost += total;
+        projectAssignments.push({
+          project: proj,
+          assignedEngineer: null,
+          isHiringNeeded: true,
+          monthlyCost: marketSalary,
+          durationMonths: duration,
+          totalCost: total,
+          profit,
+        });
+      }
+    });
+
+    const overheadCost = Math.round(totalDirectCost * 0.12); // 12% overhead
+    const totalExpenditure = totalDirectCost + overheadCost;
+    const grossProfit = totalRevenue - totalExpenditure;
+    const profitMargin = totalRevenue > 0 ? Math.round((grossProfit / totalRevenue) * 1000) / 10 : 0;
+    const hiringNeededCount = projectAssignments.filter((p) => p.isHiringNeeded).length;
+
+    return {
+      selectedCount: selectedList.length,
+      totalRevenue,
+      totalExpenditure,
+      grossProfit,
+      profitMargin,
+      hiringNeededCount,
+      projectAssignments,
+      reqBreakdown,
+      allInternalCovered: hiringNeededCount === 0 && selectedList.length > 0,
+    };
+  }, [selectedPortfolioIds, effectiveEmployees, effectiveProjects, effectiveAssignments]);
+
+  const togglePortfolioProject = (id: string) => {
+    setSelectedPortfolioIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleAdoptPortfolio = () => {
+    if (portfolioAnalysis.projectAssignments.length === 0) return;
+
+    portfolioAnalysis.projectAssignments.forEach((item, idx) => {
+      const p = item.project;
+      const newProjId = `PRJ-PORT-${Date.now()}-${idx}`;
+      const newProject: Project = {
+        id: newProjId,
+        code: `PJ-2027-PORT${idx + 1}`,
+        name: p.name,
+        industry: "소방감리",
+        status: "계약예정",
+        buildingType: p.buildingType,
+        grossFloorArea: p.grossFloorArea,
+        floorsAbove: p.floorsAbove,
+        floorsBelow: p.floorsBelow,
+        householdCount: p.householdCount,
+        hasSmokeControl: p.hasSmokeControl,
+        hasWaterSpray: p.hasWaterSpray,
+        hasUndergroundConduit: p.hasUndergroundConduit,
+        constructionCost: p.contractAmount * 15,
+        contractAmount: p.contractAmount,
+        startDate: p.startDate,
+        expectedEndDate: p.endDate,
+        clientName: p.clientName,
+      };
+
+      addProject(newProject);
+
+      if (item.assignedEngineer) {
+        addAssignment({
+          id: `ASN-PORT-${Date.now()}-${idx}`,
+          projectId: newProjId,
+          employeeId: item.assignedEngineer.id,
+          role: "책임감리원",
+          field: "통합",
+          startDate: p.startDate,
+          endDate: p.endDate,
+          type: "예정배치",
+          participationRate: 100,
+        });
+      }
+    });
+
+    setAdoptToast(
+      `선택한 ${portfolioAnalysis.selectedCount}개 프로젝트가 계약예정으로 일괄 등록되었습니다.`
+    );
+    setTimeout(() => setAdoptToast(null), 4000);
+  };
 
   // 1. Calculate Statutory Legal Requirements
   const legalReq = useMemo(() => {
@@ -240,13 +550,44 @@ export const NewProjectSimulator: React.FC = () => {
               신규 프로젝트 입찰 및 수주 타당성 즉시 검토
             </h2>
             <p className="mt-0.5 text-xs text-slate-500">
-              신규 사업 건축 스펙을 입력하면 법정 감리원 배치기준을 자동 산출하고, 사내 기술인력 중 최적 후보 추천 및 예상 영업이익을 즉시 시뮬레이션합니다.
+              신규 사업 건축 스펙을 입력하면 법정 감리원 배치기준을 자동 산출하고, 사내 기술인력 중 최적 후보 추천, 상주 중복 규제 검증 및 포트폴리오 영업이익을 즉시 시뮬레이션합니다.
             </p>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      {/* Mode Switcher Tabs */}
+      <div className="flex border-b border-slate-200 gap-2">
+        <button
+          onClick={() => setActiveTab("single")}
+          className={`pb-2.5 px-4 text-xs font-bold border-b-2 flex items-center gap-1.5 transition ${
+            activeTab === "single"
+              ? "border-blue-600 text-blue-700"
+              : "border-transparent text-slate-500 hover:text-slate-800"
+          }`}
+        >
+          <Building2 className="size-3.5" />
+          <span>단일 프로젝트 정밀 검토 및 즉시 수주</span>
+        </button>
+        <button
+          onClick={() => setActiveTab("portfolio")}
+          className={`pb-2.5 px-4 text-xs font-bold border-b-2 flex items-center gap-1.5 transition ${
+            activeTab === "portfolio"
+              ? "border-blue-600 text-blue-700"
+              : "border-transparent text-slate-500 hover:text-slate-800"
+          }`}
+        >
+          <Layers className="size-3.5" />
+          <span>다중 사업 수주 조합 비교 (포트폴리오 최적화)</span>
+          <span className="rounded bg-blue-100 px-1.5 py-0.5 text-3xs font-bold text-blue-700">
+            PRO
+          </span>
+        </button>
+      </div>
+
+      {/* TAB 1: Single Project Simulation */}
+      {activeTab === "single" && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left Column: Virtual Project Input (5 Cols) */}
         <div className="lg:col-span-5 space-y-4">
           <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
@@ -635,6 +976,324 @@ export const NewProjectSimulator: React.FC = () => {
           </div>
         </div>
       </div>
+      )}
+
+      {/* TAB 2: Multi-Project Portfolio Optimization */}
+      {activeTab === "portfolio" && (
+        <div className="space-y-5">
+          {/* Portfolio KPI Summary Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+              <div className="text-3xs font-semibold text-slate-500 uppercase tracking-wider">
+                선택 조합 총 수주금액
+              </div>
+              <div className="mt-1 text-xl font-bold font-mono text-slate-900">
+                {(portfolioAnalysis.totalRevenue / 100000000).toFixed(2)} 억원
+              </div>
+              <div className="mt-0.5 text-3xs text-slate-400 font-mono">
+                {portfolioAnalysis.totalRevenue.toLocaleString()} 원 ({portfolioAnalysis.selectedCount}건 합산)
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+              <div className="text-3xs font-semibold text-slate-500 uppercase tracking-wider">
+                예상 총지출 (직접비+제경비)
+              </div>
+              <div className="mt-1 text-xl font-bold font-mono text-slate-800">
+                {(portfolioAnalysis.totalExpenditure / 100000000).toFixed(2)} 억원
+              </div>
+              <div className="mt-0.5 text-3xs text-slate-400 font-mono">
+                직접인건비 및 간접비 12% 산정
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 shadow-xs">
+              <div className="text-3xs font-bold text-emerald-800 uppercase tracking-wider">
+                예상 포트폴리오 영업총이익
+              </div>
+              <div className="mt-1 text-xl font-bold font-mono text-emerald-700">
+                {(portfolioAnalysis.grossProfit / 100000000).toFixed(2)} 억원
+              </div>
+              <div className="mt-0.5 text-3xs font-bold text-emerald-800">
+                수익률 {portfolioAnalysis.profitMargin}% 달성
+              </div>
+            </div>
+
+            <div
+              className={`rounded-xl border p-4 shadow-xs ${
+                portfolioAnalysis.allInternalCovered
+                  ? "border-blue-200 bg-blue-50/70"
+                  : "border-amber-200 bg-amber-50/70"
+              }`}
+            >
+              <div className="text-3xs font-bold text-slate-700 uppercase tracking-wider">
+                사내 인력 충당 & 법적 리스크
+              </div>
+              <div
+                className={`mt-1 text-base font-bold ${
+                  portfolioAnalysis.allInternalCovered ? "text-blue-900" : "text-amber-900"
+                }`}
+              >
+                {portfolioAnalysis.allInternalCovered
+                  ? "사내 100% 충당 가능"
+                  : `외부 영입 ${portfolioAnalysis.hiringNeededCount}명 필요`}
+              </div>
+              <div className="mt-0.5 text-3xs text-slate-600">
+                {portfolioAnalysis.allInternalCovered
+                  ? "추가 채용비용 0원 • 상주 중복 위반 0건"
+                  : "기술인력 초과로 신규 경력직 채용 권장"}
+              </div>
+            </div>
+          </div>
+
+          {/* Prospective Project Selection Matrix */}
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
+                  <Zap className="size-4 text-blue-600" />
+                  <span>수주 후보 프로젝트 조합 선택 (동시 입찰 검토군)</span>
+                </h3>
+                <p className="mt-0.5 text-3xs text-slate-500">
+                  원하는 프로젝트를 체크하여 실시간으로 인력 배분 최적화와 합산 손익을 시뮬레이션하십시오.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 text-xs">
+                <button
+                  onClick={() => setSelectedPortfolioIds(PORTFOLIO_PRESETS.map((p) => p.id))}
+                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-slate-700 font-medium hover:bg-slate-50 transition"
+                >
+                  전체 선택
+                </button>
+                <button
+                  onClick={() => setSelectedPortfolioIds(["PORT-01", "PORT-02", "PORT-04"])}
+                  className="rounded-lg bg-blue-50 border border-blue-200 px-2.5 py-1 text-blue-700 font-bold hover:bg-blue-100 transition flex items-center gap-1"
+                >
+                  <Sparkles className="size-3" />
+                  <span>최적 추천 조합 (사내 100% 충당)</span>
+                </button>
+                <button
+                  onClick={() => setSelectedPortfolioIds([])}
+                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-slate-500 hover:bg-slate-50 transition"
+                >
+                  선택 해제
+                </button>
+              </div>
+            </div>
+
+            {/* Candidate Project Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+              {PORTFOLIO_PRESETS.map((p) => {
+                const isSelected = selectedPortfolioIds.includes(p.id);
+                return (
+                  <div
+                    key={p.id}
+                    onClick={() => togglePortfolioProject(p.id)}
+                    className={`cursor-pointer rounded-xl border p-3.5 transition flex flex-col justify-between ${
+                      isSelected
+                        ? "border-blue-500 bg-blue-50/30 shadow-2xs"
+                        : "border-slate-200 bg-white opacity-70 hover:opacity-100"
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="font-mono text-3xs text-slate-400">{p.id}</span>
+                        <div className="text-blue-600">
+                          {isSelected ? (
+                            <CheckSquare className="size-4" />
+                          ) : (
+                            <Square className="size-4 text-slate-300" />
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="mt-1 font-bold text-slate-900 text-xs line-clamp-2">
+                        {p.name}
+                      </div>
+                      <div className="text-3xs text-slate-500 mt-0.5">{p.clientName}</div>
+
+                      <div className="mt-2.5 flex flex-wrap gap-1">
+                        <span className="rounded bg-blue-100 px-1.5 py-0.5 text-3xs font-bold text-blue-700">
+                          {p.supervisionType}
+                        </span>
+                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-3xs font-bold text-slate-700">
+                          {p.requiredGrade} 이상
+                        </span>
+                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-3xs text-slate-600">
+                          {p.buildingType}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 border-t border-slate-100 pt-2 flex items-center justify-between text-xs">
+                      <span className="text-3xs text-slate-400 font-mono">
+                        {p.startDate.slice(5)} ~ {p.endDate.slice(5)}
+                      </span>
+                      <span className="font-bold font-mono text-slate-900">
+                        {(p.contractAmount / 100000000).toFixed(1)} 억원
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Allocation & Financial Simulation Breakdown Table */}
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
+                <Users className="size-4 text-blue-600" />
+                <span>시뮬레이션 인력 배치 및 사업별 손익 명세</span>
+              </h3>
+              <div className="text-3xs text-slate-500">
+                * 상주감리는 법률에 따라 타 공사현장 동시 중복 배치가 전면 금지됩니다.
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[#14283F] text-slate-200 font-semibold text-3xs uppercase">
+                  <tr>
+                    <th className="px-3.5 py-2.5">사업명 / 발주처</th>
+                    <th className="px-3.5 py-2.5">법정 기준</th>
+                    <th className="px-3.5 py-2.5">자동 배정 기술인</th>
+                    <th className="px-3.5 py-2.5 text-right">월 급여 / 기간</th>
+                    <th className="px-3.5 py-2.5 text-right">예상 투입원가</th>
+                    <th className="px-3.5 py-2.5 text-right">예상 이익 (마진율)</th>
+                    <th className="px-3.5 py-2.5 text-center">배치 적법성</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {portfolioAnalysis.projectAssignments.map((item) => {
+                    const p = item.project;
+                    const margin = Math.round((item.profit / p.contractAmount) * 100);
+                    return (
+                      <tr key={p.id} className="hover:bg-slate-50 transition">
+                        <td className="px-3.5 py-3">
+                          <div className="font-bold text-slate-900">{p.name}</div>
+                          <div className="text-3xs text-slate-500 mt-0.5">
+                            {p.clientName} • {(p.contractAmount / 100000000).toFixed(1)}억원
+                          </div>
+                        </td>
+
+                        <td className="px-3.5 py-3">
+                          <div className="flex items-center gap-1">
+                            <span className="rounded bg-blue-100 px-1.5 py-0.5 text-3xs font-bold text-blue-700">
+                              {p.supervisionType}
+                            </span>
+                            <span className="rounded bg-slate-100 px-1.5 py-0.5 text-3xs font-bold text-slate-700">
+                              {p.requiredGrade}
+                            </span>
+                          </div>
+                        </td>
+
+                        <td className="px-3.5 py-3">
+                          {item.assignedEngineer ? (
+                            <div>
+                              <div className="font-bold text-slate-900 flex items-center gap-1.5">
+                                <Award className="size-3.5 text-amber-500" />
+                                <span>{item.assignedEngineer.name}</span>
+                                <span className="rounded bg-slate-100 px-1 py-0.2 text-3xs font-bold text-slate-600">
+                                  {item.assignedEngineer.grades.find((g) => g.industry === "소방감리")?.grade || "전문가"}
+                                </span>
+                              </div>
+                              <div className="text-3xs text-emerald-700 font-semibold mt-0.5">
+                                사내 가용 인력 매칭 성공
+                              </div>
+                            </div>
+                          ) : (
+                            <div>
+                              <div className="font-bold text-rose-600 flex items-center gap-1">
+                                <AlertTriangle className="size-3.5" />
+                                <span>외부 경력직 채용 필요</span>
+                              </div>
+                              <div className="text-3xs text-slate-500 mt-0.5">
+                                필요: {p.requiredGrade} 기술인
+                              </div>
+                            </div>
+                          )}
+                        </td>
+
+                        <td className="px-3.5 py-3 text-right font-mono text-slate-700">
+                          <div>{(item.monthlyCost / 10000).toFixed(0)}만원 / 월</div>
+                          <div className="text-3xs text-slate-400">{item.durationMonths}개월</div>
+                        </td>
+
+                        <td className="px-3.5 py-3 text-right font-mono font-bold text-slate-800">
+                          {(item.totalCost / 100000000).toFixed(2)} 억원
+                        </td>
+
+                        <td className="px-3.5 py-3 text-right font-mono">
+                          <div className="font-bold text-emerald-700">
+                            {(item.profit / 100000000).toFixed(2)} 억원
+                          </div>
+                          <div className="text-3xs text-emerald-800 font-bold">{margin}%</div>
+                        </td>
+
+                        <td className="px-3.5 py-3 text-center">
+                          {item.assignedEngineer ? (
+                            <span className="inline-flex items-center gap-1 text-emerald-700 font-bold text-3xs rounded-full bg-emerald-50 px-2.5 py-1 border border-emerald-200">
+                              <CheckCircle2 className="size-3" />
+                              적법 배치
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 text-amber-700 font-bold text-3xs rounded-full bg-amber-50 px-2.5 py-1 border border-amber-200">
+                              <AlertTriangle className="size-3" />
+                              인력 수급 필요
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Advisory Recommendation Box */}
+            <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-4 space-y-2">
+              <div className="flex items-center gap-1.5 font-bold text-blue-900 text-xs">
+                <Sparkles className="size-3.5 text-blue-600" />
+                <span>수주 포트폴리오 전략 의사결정 자문 리포트</span>
+              </div>
+              <ul className="text-xs text-slate-700 space-y-1 list-disc list-inside leading-relaxed">
+                <li>
+                  <strong>포트폴리오 적법성:</strong> 세종 물류복합센터와 송도 바이오센터는 상주감리 대상이므로 독립된 책임감리원이 각각 지정되어 동시 배속 위반(시행령 별표 2) 리스크가 없습니다.
+                </li>
+                <li>
+                  <strong>동탄 테크노밸리 시너지:</strong> 동탄 현장은 일반감리(비상주)이므로 타 프로젝트와 겸임 배치(최대 5개소 허용)가 가능하여 회사 고정비 대비 이익 기여도가 매우 높습니다.
+                </li>
+                {portfolioAnalysis.allInternalCovered ? (
+                  <li className="text-emerald-800 font-semibold">
+                    <strong>추천 의사결정:</strong> 현재 선택된 조합은 사내 보유 전문 기술인력만으로 100% 충당 가능하며, 추가 채용비용 없이 {portfolioAnalysis.profitMargin}%의 최고 마진을 달성할 수 있어 수주 추진을 강력 추천합니다.
+                  </li>
+                ) : (
+                  <li className="text-amber-800 font-semibold">
+                    <strong>채용 전략:</strong> 4개 사업 전체를 동시 수주할 경우 특급 기술인 1인 추가 영입이 필요합니다. 입찰 전 헤드헌팅 또는 협회 기술인 구인 등록을 병행하십시오.
+                  </li>
+                )}
+              </ul>
+            </div>
+
+            {/* Batch Project Adoption Action Button */}
+            <div className="flex items-center justify-between border-t border-slate-100 pt-3">
+              <div className="text-xs text-slate-500">
+                선택한 {portfolioAnalysis.selectedCount}개 프로젝트와 최적 추천 감리원을 작업공간 프로젝트 목록에 즉시 등록합니다.
+              </div>
+              <button
+                onClick={handleAdoptPortfolio}
+                disabled={portfolioAnalysis.selectedCount === 0}
+                className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-2xs hover:bg-blue-700 disabled:bg-slate-400 transition"
+              >
+                <PlusCircle className="size-4" />
+                <span>선택한 포트폴리오 ({portfolioAnalysis.selectedCount}건) 일괄 수주 확정 등록</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Toast Notification */}
       {adoptToast && (

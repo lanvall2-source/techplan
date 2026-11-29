@@ -12,6 +12,7 @@ import {
   TrendingUp,
   Settings,
   CreditCard,
+  FileText,
   ChevronLeft,
   ChevronRight,
   HelpCircle,
@@ -25,10 +26,11 @@ export type SidebarMenuId =
   | "timeline"
   | "simulator"
   | "scenarios"
+  | "financials"
+  | "reports"
   | "excel"
   | "legal"
   | "licenses"
-  | "financials"
   | "billing"
   | "settings";
 
@@ -89,6 +91,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         { id: "simulator", label: "신규 수주 검토", icon: Sparkles, ready: true, badge: "법정기준" },
         { id: "scenarios", label: "가상 시뮬레이션", icon: GitBranch, ready: true, badge: "스냅샷" },
         { id: "financials", label: "수익성 분석", icon: TrendingUp, ready: true },
+        { id: "reports", label: "경영 및 법정 보고서", icon: FileText, ready: true, badge: "A4공문" },
       ],
     },
     {

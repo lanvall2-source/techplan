@@ -14,6 +14,7 @@ import { AssignmentTimeline } from "@/components/workspace/AssignmentTimeline";
 import { NewProjectSimulator } from "@/components/workspace/NewProjectSimulator";
 import { ScenarioSimulator } from "@/components/workspace/ScenarioSimulator";
 import { FinancialAnalytics } from "@/components/workspace/FinancialAnalytics";
+import { ReportsCenter } from "@/components/workspace/ReportsCenter";
 import { ExcelCenter } from "@/components/workspace/ExcelCenter";
 import { LegalCenter } from "@/components/workspace/LegalCenter";
 import { SettingsCenter } from "@/components/workspace/SettingsCenter";
@@ -128,6 +129,8 @@ const WorkspaceContent: React.FC<{
         return <ScenarioSimulator />;
       case "financials":
         return <FinancialAnalytics />;
+      case "reports":
+        return <ReportsCenter />;
       case "excel":
         return <ExcelCenter />;
       case "legal":
