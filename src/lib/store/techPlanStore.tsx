@@ -56,6 +56,7 @@ interface TechPlanContextType {
   isDemoMode: boolean;
   setIsDemoMode: (val: boolean) => void;
   resetToDemo: () => void;
+  loadSampleData: () => void;
   restoreFromBackup: (backup: {
     company?: Company;
     employees?: Employee[];
@@ -322,6 +323,23 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
     setActiveScenarioId(null);
     setIsDemoMode(true);
     setInspector(null);
+  };
+
+  const loadSampleData = () => {
+    setEmployees(DEMO_EMPLOYEES);
+    setProjects(DEMO_PROJECTS);
+    setAssignments(DEMO_ASSIGNMENTS);
+    setLicenses(DEMO_LICENSES);
+    setActiveScenarioId(null);
+    try {
+      localStorage.setItem(STORAGE_KEYS.EMPLOYEES, JSON.stringify(DEMO_EMPLOYEES));
+      localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(DEMO_PROJECTS));
+      localStorage.setItem(STORAGE_KEYS.ASSIGNMENTS, JSON.stringify(DEMO_ASSIGNMENTS));
+      localStorage.setItem(STORAGE_KEYS.LICENSES, JSON.stringify(DEMO_LICENSES));
+      localStorage.setItem(STORAGE_KEYS.SCENARIOS, JSON.stringify([]));
+    } catch (e) {
+      console.warn("Storage save error", e);
+    }
   };
 
   const signup = (data: {
@@ -795,6 +813,7 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
         isDemoMode,
         setIsDemoMode,
         resetToDemo,
+        loadSampleData,
         restoreFromBackup,
         company,
         updateCompany,

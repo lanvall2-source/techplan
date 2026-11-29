@@ -133,6 +133,7 @@ export const NewProjectSimulator: React.FC = () => {
     addProject,
     addAssignment,
     setInspector,
+    loadSampleData,
   } = useTechPlan();
 
   const [activeTab, setActiveTab] = useState<"single" | "portfolio">("single");
@@ -791,8 +792,34 @@ export const NewProjectSimulator: React.FC = () => {
 
         {/* Right Column: Candidate Matching & Financial Simulation (7 Cols) */}
         <div className="lg:col-span-7 space-y-4">
-          {/* Financial Summary Card of selected/top candidate */}
-          {activeCandidate && (
+          {effectiveEmployees.length === 0 ? (
+            <div className="rounded-xl border border-slate-200 bg-white p-10 text-center shadow-xs space-y-4">
+              <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                <Users className="size-7" />
+              </div>
+              <div className="space-y-1.5">
+                <h4 className="text-base font-bold text-slate-800">
+                  등록된 사내 감리 기술인이 없습니다
+                </h4>
+                <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+                  신규 사업 수주 타당성 및 적합 감리원 배치를 시뮬레이션하기 위해 기술인력이 필요합니다.
+                  표준 엔지니어링 샘플 데이터를 불러와 즉시 수주 시뮬레이터와 포트폴리오 최적화를 체험해보세요.
+                </p>
+              </div>
+              <div className="flex items-center justify-center gap-3 pt-2">
+                <button
+                  onClick={loadSampleData}
+                  className="rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-blue-500 transition shadow-xs flex items-center gap-2"
+                >
+                  <Sparkles className="size-4" />
+                  <span>표준 엔지니어링 샘플 데이터 불러오기</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              {/* Financial Summary Card of selected/top candidate */}
+              {activeCandidate && (
             <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
@@ -974,6 +1001,8 @@ export const NewProjectSimulator: React.FC = () => {
               </table>
             </div>
           </div>
+            </>
+          )}
         </div>
       </div>
       )}

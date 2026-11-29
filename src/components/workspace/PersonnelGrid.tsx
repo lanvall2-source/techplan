@@ -34,6 +34,7 @@ export const PersonnelGrid: React.FC = () => {
     deleteEmployee,
     setInspector,
     resetToDemo,
+    loadSampleData,
   } = useTechPlan();
 
   const [printingCertEmp, setPrintingCertEmp] = useState<Employee | null>(null);
@@ -441,10 +442,10 @@ export const PersonnelGrid: React.FC = () => {
                             + 신규 기술인 직접 등록
                           </button>
                           <button
-                            onClick={resetToDemo}
+                            onClick={loadSampleData}
                             className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
                           >
-                            가상 예시 데이터 불러오기
+                            표준 엔지니어링 샘플 데이터 불러오기
                           </button>
                         </div>
                       )}

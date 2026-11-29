@@ -37,6 +37,7 @@ export const ProjectList: React.FC = () => {
     addProject,
     deleteProject,
     setInspector,
+    loadSampleData,
   } = useTechPlan();
 
   const [printingProject, setPrintingProject] = useState<Project | null>(null);
@@ -326,7 +327,13 @@ export const ProjectList: React.FC = () => {
                             onClick={() => setIsAddModalOpen(true)}
                             className="rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-500 transition shadow-xs"
                           >
-                            + 신규 프로젝트 등록
+                            + 신규 프로젝트 직접 등록
+                          </button>
+                          <button
+                            onClick={loadSampleData}
+                            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+                          >
+                            표준 엔지니어링 샘플 데이터 불러오기
                           </button>
                         </div>
                       )}

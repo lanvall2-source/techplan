@@ -32,6 +32,7 @@ export const DashboardOverview: React.FC<DashboardProps> = ({ onNavigate }) => {
     scenarios,
     activeScenarioId,
     setInspector,
+    loadSampleData,
   } = useTechPlan();
 
   const totalEmployees = effectiveEmployees.length;
@@ -106,6 +107,41 @@ export const DashboardOverview: React.FC<DashboardProps> = ({ onNavigate }) => {
           </button>
         </div>
       </div>
+
+      {/* Onboarding Welcome Card for Fresh Accounts */}
+      {totalEmployees === 0 && effectiveProjects.length === 0 && (
+        <div className="rounded-xl border border-blue-200 bg-gradient-to-r from-blue-50 via-indigo-50/50 to-white p-6 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <span className="rounded bg-blue-600 px-2 py-0.5 text-3xs font-bold text-white uppercase tracking-wider">
+                신규 기업 등록 환영
+              </span>
+              <span className="text-xs font-bold text-blue-900">
+                {company.name} 전용 워크스페이스가 준비되었습니다
+              </span>
+            </div>
+            <p className="text-xs text-slate-600 leading-relaxed max-w-2xl">
+              사내 기술인력과 현장을 직접 등록하여 배치 및 법정 신고를 관리하시거나,
+              TECHPLAN의 특급 알고리즘과 수주 시뮬레이터를 즉시 체험해보실 수 있도록 표준 엔지니어링 샘플 데이터를 불러올 수 있습니다.
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              onClick={() => onNavigate("personnel")}
+              className="rounded-lg bg-white border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition shadow-2xs"
+            >
+              + 기술인력 직접 등록
+            </button>
+            <button
+              onClick={loadSampleData}
+              className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-500 transition shadow-xs flex items-center gap-1.5"
+            >
+              <Sparkles className="size-3.5" />
+              <span>표준 샘플 데이터 불러오기</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* 4 Key KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
