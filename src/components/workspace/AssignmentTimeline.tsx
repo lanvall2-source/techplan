@@ -253,13 +253,13 @@ export const AssignmentTimeline: React.FC = () => {
             <div className="flex border-b border-slate-300 bg-[#14283F] text-slate-200 text-xs font-semibold">
               <div className="w-[260px] shrink-0 border-r border-slate-700 px-3 py-2.5 flex items-center justify-between">
                 <span>기술인력 (사번 / 성명 / 등급)</span>
-                <span className="text-[10px] text-slate-400">총 {filteredEmployees.length}명</span>
+                <span className="text-xs text-slate-300 font-medium">총 {filteredEmployees.length}명</span>
               </div>
               <div className="flex flex-1">
                 {months.map((m) => (
                   <div
                     key={m.key}
-                    className="flex-1 border-r border-slate-700 py-2.5 text-center font-mono text-[11px]"
+                    className="flex-1 border-r border-slate-700 py-2.5 text-center font-mono text-xs font-semibold"
                   >
                     {m.label}
                   </div>
@@ -287,13 +287,13 @@ export const AssignmentTimeline: React.FC = () => {
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-semibold text-slate-900 text-xs">{emp.name}</span>
-                          <span className="text-[11px] text-slate-500 font-mono">
+                          <span className="font-semibold text-slate-900 text-sm">{emp.name}</span>
+                          <span className="text-xs text-slate-600 font-mono font-medium">
                             {emp.position}
                           </span>
                         </div>
                         <span
-                          className={`rounded px-1.5 py-0.2 text-[10px] font-bold ${
+                          className={`rounded px-2 py-0.5 text-xs font-bold ${
                             fireGrade === "특급"
                               ? "bg-purple-100 text-purple-700"
                               : fireGrade === "고급"
@@ -309,18 +309,18 @@ export const AssignmentTimeline: React.FC = () => {
                         </span>
                       </div>
 
-                      <div className="mt-1 flex items-center justify-between text-[11px] text-slate-500">
+                      <div className="mt-1 flex items-center justify-between text-xs text-slate-600 font-medium">
                         <span>{emp.department}</span>
                         {conflicts.length > 0 && (
                           <span
-                            className={`flex items-center gap-0.5 rounded px-1 text-[10px] font-bold ${
+                            className={`flex items-center gap-0.5 rounded px-1.5 py-0.5 text-xs font-bold ${
                               hasIllegalConflict
-                                ? "bg-rose-100 text-rose-700 animate-pulse"
-                                : "bg-amber-100 text-amber-700"
+                                ? "bg-rose-100 text-rose-700 animate-pulse border border-rose-300"
+                                : "bg-amber-100 text-amber-800 border border-amber-300"
                             }`}
                             title={conflicts.map((c) => c.reason).join(" / ")}
                           >
-                            <AlertTriangle className="size-2.5" />
+                            <AlertTriangle className="size-3" />
                             {hasIllegalConflict ? "상주중복위법" : "복수배치"}
                           </span>
                         )}
@@ -343,7 +343,7 @@ export const AssignmentTimeline: React.FC = () => {
 
                       {/* Assignment Bars */}
                       {asns.length === 0 ? (
-                        <div className="text-[11px] text-slate-300 italic px-3">
+                        <div className="text-xs text-slate-400 italic font-medium px-3">
                           배치된 프로젝트 없음 (가용 인력)
                         </div>
                       ) : (
@@ -381,7 +381,7 @@ export const AssignmentTimeline: React.FC = () => {
                                 width: `${widthPct}%`,
                               }}
                               onClick={() => setInspector({ type: "assignment", id: asn.id })}
-                              className={`absolute ${topPos} ${barHeight} rounded-md border p-1 text-[10px] shadow-xs cursor-pointer transition hover:brightness-95 flex flex-col justify-center overflow-hidden z-10 ${
+                              className={`absolute ${topPos} ${barHeight} rounded-md border p-1 text-xs shadow-xs cursor-pointer transition hover:brightness-95 flex flex-col justify-center overflow-hidden z-10 ${
                                 isResident
                                   ? "bg-purple-50 border-purple-300 text-purple-900"
                                   : "bg-blue-50 border-blue-300 text-blue-900"
@@ -390,11 +390,11 @@ export const AssignmentTimeline: React.FC = () => {
                             >
                               <div className="flex items-center justify-between font-bold truncate">
                                 <span className="truncate">{proj?.name || "프로젝트"}</span>
-                                <span className="text-[9px] font-mono shrink-0 ml-1 opacity-75">
+                                <span className="text-xs font-mono font-bold shrink-0 ml-1">
                                   {isResident ? "상주" : "일반"}
                                 </span>
                               </div>
-                              <div className="flex items-center gap-1 text-[9px] opacity-80 truncate">
+                              <div className="flex items-center gap-1 text-xs font-medium truncate text-slate-700">
                                 <span>{asn.role}</span>
                                 <span>·</span>
                                 <span className="font-mono">
@@ -430,7 +430,7 @@ export const AssignmentTimeline: React.FC = () => {
               <span>상주감리 타 현장 중복 시 위법 경고</span>
             </div>
           </div>
-          <div className="text-[11px] text-slate-400">
+          <div className="text-xs text-slate-600 font-medium">
             소방시설공사업법 제12조 및 동법 시행령 별표 2 준수
           </div>
         </div>

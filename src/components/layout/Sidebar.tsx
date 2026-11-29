@@ -13,8 +13,9 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
-  FolderOpen,
+  HelpCircle,
 } from "lucide-react";
+import { useTechPlan } from "@/lib/store/techPlanStore";
 
 export type SidebarMenuId =
   | "dashboard"
@@ -56,13 +57,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
   collapsed,
   setCollapsed,
 }) => {
+  const { effectiveEmployees, effectiveProjects } = useTechPlan();
+
   const menuGroups: MenuGroup[] = [
     {
       group: "핵심 관리",
       items: [
         { id: "dashboard", label: "종합현황", icon: LayoutDashboard, ready: true },
-        { id: "personnel", label: "기술인력 관리", icon: Users, ready: true, count: 15 },
-        { id: "projects", label: "프로젝트 관리", icon: Briefcase, ready: true, count: 8 },
+        {
+          id: "personnel",
+          label: "기술인력 관리",
+          icon: Users,
+          ready: true,
+          count: effectiveEmployees.length,
+        },
+        {
+          id: "projects",
+          label: "프로젝트 관리",
+          icon: Briefcase,
+          ready: true,
+          count: effectiveProjects.length,
+        },
         { id: "timeline", label: "배치 타임라인", icon: CalendarDays, ready: true },
       ],
     },
@@ -87,20 +102,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <aside
-      className={`relative flex flex-col border-r border-slate-200 bg-white transition-all duration-200 select-none ${
-        collapsed ? "w-16" : "w-60"
+      className={`relative flex flex-col border-r border-slate-200 bg-white transition-all duration-200 select-none shadow-xs ${
+        collapsed ? "w-18" : "w-64"
       }`}
     >
       {/* Group Lists */}
-      <div className="flex-1 overflow-y-auto py-3 px-2 space-y-5">
+      <div className="flex-1 overflow-y-auto py-4 px-2.5 space-y-6">
         {menuGroups.map((grp) => (
           <div key={grp.group}>
             {!collapsed && (
-              <div className="px-2.5 mb-1.5 text-[11px] font-semibold tracking-wider text-slate-600 uppercase">
+              <div className="px-3 mb-2 text-xs font-bold tracking-wider text-slate-500 uppercase">
                 {grp.group}
               </div>
             )}
-            <div className="space-y-0.5">
+            <div className="space-y-1">
               {grp.items.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeMenu === item.id;
@@ -114,36 +129,36 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     }}
                     title={collapsed ? item.label : undefined}
                     disabled={!isReady}
-                    className={`group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition ${
+                    className={`group flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
                       isActive
-                        ? "bg-blue-50 text-blue-700 font-semibold shadow-xs"
+                        ? "bg-blue-50 text-blue-700 font-bold shadow-xs border border-blue-200/50"
                         : isReady
-                        ? "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                        : "text-slate-500 cursor-not-allowed opacity-80"
+                        ? "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+                        : "text-slate-400 cursor-not-allowed opacity-75"
                     } ${collapsed ? "justify-center px-0" : ""}`}
                   >
                     <Icon
-                      className={`size-4 shrink-0 transition ${
+                      className={`size-4.5 shrink-0 transition ${
                         isActive
                           ? "text-blue-600"
                           : isReady
                           ? "text-slate-500 group-hover:text-slate-700"
-                          : "text-slate-500"
+                          : "text-slate-400"
                       }`}
                     />
 
                     {!collapsed && (
                       <div className="flex flex-1 items-center justify-between overflow-hidden">
                         <span className="truncate">{item.label}</span>
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-1.5">
                           {item.count !== undefined && (
-                            <span className="rounded bg-slate-100 px-1.5 py-0.2 text-[10px] text-slate-500 font-medium">
+                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600 font-semibold border border-slate-200">
                               {item.count}
                             </span>
                           )}
                           {item.badge && (
                             <span
-                              className={`rounded px-1.5 py-0.2 text-[10px] font-medium ${
+                              className={`rounded px-2 py-0.5 text-xs font-semibold ${
                                 item.ready
                                   ? "bg-blue-100 text-blue-700"
                                   : "bg-slate-100 text-slate-500"
@@ -164,10 +179,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Collapse Toggle Footer */}
-      <div className="border-t border-slate-200 p-2">
+      <div className="border-t border-slate-200 p-2.5 bg-slate-50/50">
         <button
           onClick={() => setCollapsed(!collapsed)}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-slate-50 py-1.5 text-xs text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition"
+          className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition shadow-xs"
         >
           {collapsed ? (
             <ChevronRight className="size-4" />

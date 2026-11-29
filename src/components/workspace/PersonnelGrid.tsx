@@ -226,7 +226,7 @@ export const PersonnelGrid: React.FC = () => {
               {specialCount + highCount}
               <span className="text-sm font-medium text-slate-500 ml-1">명</span>
             </span>
-            <span className="text-[11px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded font-medium">
+            <span className="text-xs text-amber-800 bg-amber-50 px-2 py-0.5 rounded font-semibold border border-amber-200">
               특급 {specialCount} · 고급 {highCount}
             </span>
           </div>
@@ -341,8 +341,8 @@ export const PersonnelGrid: React.FC = () => {
       {/* High Density Table */}
       <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-2xs">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-slate-600">
-            <thead className="bg-[#14283F] text-slate-200 border-b border-slate-300 uppercase tracking-wider font-semibold text-[11px]">
+          <table className="w-full text-left text-xs text-slate-700">
+            <thead className="bg-[#14283F] text-slate-200 border-b border-slate-300 uppercase tracking-wider font-semibold text-xs">
               <tr>
                 <th className="w-10 px-3 py-2.5 text-center">
                   <input
@@ -451,47 +451,47 @@ export const PersonnelGrid: React.FC = () => {
                         {emp.empNo}
                       </td>
 
-                      <td className="px-3 py-2">
-                        <div className="font-semibold text-slate-900">{emp.name}</div>
-                        <div className="text-[11px] text-slate-500">
+                      <td className="px-3 py-2.5">
+                        <div className="font-semibold text-slate-900 text-sm">{emp.name}</div>
+                        <div className="text-xs text-slate-600 font-medium">
                           {emp.department} · {emp.position}
                         </div>
                       </td>
 
-                      <td className="px-3 py-2">
+                      <td className="px-3 py-2.5">
                         <div className="flex items-center gap-1.5">
                           <span
-                            className={`rounded px-2 py-0.5 text-[11px] font-bold ${
+                            className={`rounded px-2.5 py-1 text-xs font-bold ${
                               fireGrade === "특급"
-                                ? "bg-purple-100 text-purple-700 border border-purple-200"
+                                ? "bg-purple-100 text-purple-800 border border-purple-200"
                                 : fireGrade === "고급"
-                                ? "bg-blue-100 text-blue-700 border border-blue-200"
+                                ? "bg-blue-100 text-blue-800 border border-blue-200"
                                 : fireGrade === "중급"
-                                ? "bg-emerald-100 text-emerald-700 border border-emerald-200"
+                                ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
                                 : fireGrade === "초급"
-                                ? "bg-slate-100 text-slate-700 border border-slate-200"
-                                : "text-slate-400"
+                                ? "bg-slate-100 text-slate-800 border border-slate-200"
+                                : "text-slate-500"
                             }`}
                           >
                             {fireGrade === "-" ? "미등록" : `${fireGrade}감리원`}
                           </span>
                           {emp.grades.some((g) => g.field === "통합") && (
-                            <span className="text-[10px] text-slate-500 font-medium bg-slate-100 px-1 rounded">
+                            <span className="text-xs text-slate-700 font-semibold bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
                               통합
                             </span>
                           )}
                         </div>
                       </td>
 
-                      <td className="px-3 py-2">
+                      <td className="px-3 py-2.5">
                         <div className="flex flex-wrap gap-1 max-w-[200px]">
                           {emp.qualifications.length === 0 ? (
-                            <span className="text-[11px] text-slate-400">-</span>
+                            <span className="text-xs text-slate-500 font-medium">-</span>
                           ) : (
                             emp.qualifications.map((q) => (
                               <span
                                 key={q.id}
-                                className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-700"
+                                className="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700 border border-slate-200"
                               >
                                 {q.name}
                               </span>
@@ -500,34 +500,34 @@ export const PersonnelGrid: React.FC = () => {
                         </div>
                       </td>
 
-                      <td className="px-3 py-2">
+                      <td className="px-3 py-2.5">
                         {activeAsns.length === 0 ? (
-                          <span className="inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-                            <span className="size-1.5 rounded-full bg-slate-400" />
+                          <span className="inline-flex items-center gap-1.5 rounded bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 border border-slate-200">
+                            <span className="size-2 rounded-full bg-slate-400" />
                             대기 (배치가능)
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded bg-blue-100 px-2 py-0.5 text-[11px] font-medium text-blue-800">
-                            <span className="size-1.5 rounded-full bg-blue-600" />
+                          <span className="inline-flex items-center gap-1.5 rounded bg-blue-100 px-2.5 py-1 text-xs font-semibold text-blue-900 border border-blue-200">
+                            <span className="size-2 rounded-full bg-blue-600" />
                             {activeAsns.length}개 현장 투입중
                           </span>
                         )}
                       </td>
 
-                      <td className="px-3 py-2 text-right font-mono font-medium text-slate-800">
+                      <td className="px-3 py-2.5 text-right font-mono font-bold text-slate-900 text-xs">
                         {emp.monthlySalary.toLocaleString()}원
                       </td>
 
-                      <td className="px-3 py-2 text-center">
+                      <td className="px-3 py-2.5 text-center">
                         <span
-                          className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                          className={`inline-block rounded-full px-2.5 py-1 text-xs font-bold ${
                             emp.status === "재직"
-                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                              ? "bg-emerald-50 text-emerald-800 border border-emerald-300"
                               : emp.status === "휴직"
-                              ? "bg-amber-50 text-amber-700 border border-amber-200"
+                              ? "bg-amber-50 text-amber-800 border border-amber-300"
                               : emp.status === "가상채용후보"
-                              ? "bg-purple-50 text-purple-700 border border-purple-200"
-                              : "bg-rose-50 text-rose-700 border border-rose-200"
+                              ? "bg-purple-50 text-purple-800 border border-purple-300"
+                              : "bg-rose-50 text-rose-800 border border-rose-300"
                           }`}
                         >
                           {emp.status}

@@ -172,7 +172,7 @@ export const ExcelCenter: React.FC = () => {
               <span className="text-xs font-bold text-slate-800">
                 {uploadedFile ? uploadedFile.name : "클릭하여 엑셀 파일 선택"}
               </span>
-              <span className="text-[11px] text-slate-400 mt-1">
+              <span className="text-xs text-slate-500 font-medium mt-1">
                 .xlsx, .xls, .csv 형식 지원
               </span>
               <input
@@ -272,7 +272,7 @@ export const ExcelCenter: React.FC = () => {
                       <AlertTriangle className="size-4 text-rose-600" />
                       <span>{importPreview.invalid.length}건의 행에서 필수값 누락/오류가 발견되어 제외됩니다.</span>
                     </div>
-                    <ul className="list-disc pl-5 text-[11px] space-y-0.5">
+                    <ul className="list-disc pl-5 text-xs text-rose-800 space-y-0.5">
                       {importPreview.invalid.slice(0, 3).map((item, idx) => (
                         <li key={idx}>
                           {item.errors.join(", ")}
@@ -284,8 +284,8 @@ export const ExcelCenter: React.FC = () => {
 
                 {/* Valid Preview Table */}
                 <div className="max-h-[320px] overflow-y-auto rounded-lg border border-slate-200">
-                  <table className="w-full text-left text-xs text-slate-600">
-                    <thead className="bg-[#14283F] text-slate-200 sticky top-0 text-[11px] uppercase">
+                  <table className="w-full text-left text-xs text-slate-700">
+                    <thead className="bg-[#14283F] text-slate-200 sticky top-0 text-xs uppercase font-semibold">
                       <tr>
                         {targetType === "employee" ? (
                           <>

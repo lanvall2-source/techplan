@@ -92,8 +92,8 @@ export const LegalCenter: React.FC = () => {
             </h3>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs text-slate-600">
-                <thead className="bg-[#14283F] text-slate-200 uppercase font-semibold text-[11px]">
+              <table className="w-full text-left text-xs text-slate-700">
+                <thead className="bg-[#14283F] text-slate-200 uppercase font-semibold text-xs">
                   <tr>
                     <th className="px-3.5 py-2.5">구분</th>
                     <th className="px-3.5 py-2.5">대상 특정소방대상물 규모 및 조건</th>
@@ -104,7 +104,7 @@ export const LegalCenter: React.FC = () => {
                   <tr className="bg-purple-50/40">
                     <td className="px-3.5 py-3 font-bold text-purple-900">
                       상주감리
-                      <div className="text-[10px] text-purple-600 font-normal">법정 전담상주</div>
+                      <div className="text-xs text-purple-700 font-semibold">법정 전담상주</div>
                     </td>
                     <td className="px-3.5 py-3 text-slate-800 space-y-1">
                       <div>• <strong>연면적 30,000㎡ 이상</strong>인 특정소방대상물 (아파트 제외)</div>
@@ -115,21 +115,21 @@ export const LegalCenter: React.FC = () => {
                     </td>
                     <td className="px-3.5 py-3 text-slate-700">
                       <span className="font-bold text-rose-600">공사 기간 중 현장에 100% 상주</span>하여 감리 업무 수행.<br />
-                      <span className="text-[11px] text-slate-500">타 현장과의 동시 중복배치가 법적으로 일체 불가함.</span>
+                      <span className="text-xs text-slate-600 font-medium">타 현장과의 동시 중복배치가 법적으로 일체 불가함.</span>
                     </td>
                   </tr>
 
                   <tr>
                     <td className="px-3.5 py-3 font-bold text-slate-900">
                       일반감리
-                      <div className="text-[10px] text-slate-500 font-normal">비상주/분할배치</div>
+                      <div className="text-xs text-slate-600 font-medium">비상주/분할배치</div>
                     </td>
                     <td className="px-3.5 py-3 text-slate-800">
                       상주감리 대상 외의 모든 특정소방대상물로서 소방시설공사 착공신고 대상
                     </td>
                     <td className="px-3.5 py-3 text-slate-700">
                       주 1회 이상 현장을 방문하여 시공 상태 및 설계도서 적합 여부 확인 및 감리일지 작성.<br />
-                      <span className="text-[11px] text-slate-500">최대 5개소 및 총 연면적 100,000㎡ 미만 범위 내 중복 가능.</span>
+                      <span className="text-xs text-slate-600 font-medium">최대 5개소 및 총 연면적 100,000㎡ 미만 범위 내 중복 가능.</span>
                     </td>
                   </tr>
                 </tbody>
@@ -149,8 +149,8 @@ export const LegalCenter: React.FC = () => {
             </h3>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs text-slate-600">
-                <thead className="bg-[#14283F] text-slate-200 uppercase font-semibold text-[11px]">
+              <table className="w-full text-left text-xs text-slate-700">
+                <thead className="bg-[#14283F] text-slate-200 uppercase font-semibold text-xs">
                   <tr>
                     <th className="px-3 py-2.5">책임감리원 등급</th>
                     <th className="px-3 py-2.5">대상 특정소방대상물 규모</th>
@@ -167,9 +167,9 @@ export const LegalCenter: React.FC = () => {
                     </td>
                     <td className="px-3 py-3 font-semibold text-slate-700">
                       고급감리원 1인 이상<br />
-                      <span className="text-[11px] text-slate-500">(연면적 30만㎡ 이상은 2인)</span>
+                      <span className="text-xs text-slate-600 font-medium">(연면적 30만㎡ 이상은 2인)</span>
                     </td>
-                    <td className="px-3 py-3 text-slate-600 text-[11px]">
+                    <td className="px-3 py-3 text-slate-700 text-xs font-medium">
                       소방기술사 또는 특급 자격수첩 보유자
                     </td>
                   </tr>
@@ -183,7 +183,7 @@ export const LegalCenter: React.FC = () => {
                     <td className="px-3 py-3 font-semibold text-slate-700">
                       중급감리원 1인 이상
                     </td>
-                    <td className="px-3 py-3 text-slate-600 text-[11px]">
+                    <td className="px-3 py-3 text-slate-700 text-xs font-medium">
                       소방시설협회 고급 자격수첩 보유자
                     </td>
                   </tr>
@@ -198,7 +198,7 @@ export const LegalCenter: React.FC = () => {
                     <td className="px-3 py-3 font-semibold text-slate-700">
                       초급감리원 1인 이상
                     </td>
-                    <td className="px-3 py-3 text-slate-600 text-[11px]">
+                    <td className="px-3 py-3 text-slate-700 text-xs font-medium">
                       소방시설협회 중급 자격수첩 보유자
                     </td>
                   </tr>
@@ -209,10 +209,10 @@ export const LegalCenter: React.FC = () => {
                       • 상주감리 중 지하구 등 기타 시설<br />
                       • 모든 일반감리(비상주) 대상 현장
                     </td>
-                    <td className="px-3 py-3 text-slate-400">
+                    <td className="px-3 py-3 text-slate-500 font-medium">
                       보조감리원 배치 의무 없음
                     </td>
-                    <td className="px-3 py-3 text-slate-600 text-[11px]">
+                    <td className="px-3 py-3 text-slate-700 text-xs font-medium">
                       소방설비기사 취득 후 실무경력자
                     </td>
                   </tr>

@@ -58,11 +58,11 @@ export const InspectorPanel: React.FC = () => {
                 <div key={g.id} className="rounded-md border border-slate-200 bg-slate-50 p-2 text-xs">
                   <div className="flex items-center justify-between font-semibold">
                     <span className="text-slate-800">{g.industry} ({g.field})</span>
-                    <span className="rounded bg-blue-600 px-1.5 py-0.2 text-[11px] text-white">
+                    <span className="rounded bg-blue-600 px-2 py-0.5 text-xs font-bold text-white">
                       {g.grade}
                     </span>
                   </div>
-                  <div className="mt-1 text-[11px] text-slate-500 flex justify-between">
+                  <div className="mt-1 text-xs text-slate-600 flex justify-between font-medium">
                     <span>인정기관: {g.authority}</span>
                     <span>수첩번호: {g.cardNo || "-"}</span>
                   </div>
@@ -80,9 +80,9 @@ export const InspectorPanel: React.FC = () => {
             {emp.qualifications.length > 0 ? (
               <div className="space-y-1">
                 {emp.qualifications.map((q) => (
-                  <div key={q.id} className="rounded border border-slate-200 px-2 py-1 text-xs flex justify-between items-center bg-white">
+                  <div key={q.id} className="rounded border border-slate-200 px-2.5 py-1 text-xs flex justify-between items-center bg-white">
                     <span className="font-medium text-slate-800">{q.name}</span>
-                    <span className="text-[10px] text-slate-600">{q.acquireDate} 취득</span>
+                    <span className="text-xs text-slate-600 font-medium">{q.acquireDate} 취득</span>
                   </div>
                 ))}
               </div>
@@ -104,7 +104,7 @@ export const InspectorPanel: React.FC = () => {
                   return (
                     <div key={a.id} className="rounded-md border border-blue-200 bg-blue-50/50 p-2 text-xs">
                       <div className="font-semibold text-blue-900">{proj?.name || a.projectId}</div>
-                      <div className="mt-1 flex items-center justify-between text-[11px] text-slate-600">
+                      <div className="mt-1 flex items-center justify-between text-xs text-slate-600 font-medium">
                         <span>{a.role} ({a.participationRate}%)</span>
                         <span>{a.startDate} ~ {a.endDate}</span>
                       </div>
@@ -123,12 +123,12 @@ export const InspectorPanel: React.FC = () => {
           {/* Cost Info */}
           <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs">
             <div className="flex items-center justify-between">
-              <span className="text-slate-500">월 기본 인건비</span>
+              <span className="text-slate-600 font-medium">월 기본 인건비</span>
               <span className="font-bold text-slate-800">
                 {(emp.monthlySalary || 0).toLocaleString()}원
               </span>
             </div>
-            <div className="flex items-center justify-between mt-1 text-[11px] text-slate-500">
+            <div className="flex items-center justify-between mt-1 text-xs text-slate-600 font-medium">
               <span>간접비 배부계수</span>
               <span>x{emp.overheadRate || 1.3}</span>
             </div>
@@ -181,7 +181,7 @@ export const InspectorPanel: React.FC = () => {
               )}
             </div>
 
-            <div className="mt-2 text-[11px] leading-relaxed text-slate-600 bg-white/70 p-2 rounded">
+            <div className="mt-2 text-xs leading-relaxed text-slate-700 bg-white/70 p-2 rounded">
               <p className="font-semibold text-slate-800">법령 근거:</p>
               <p>{req.statutoryBasis}</p>
             </div>
@@ -226,7 +226,7 @@ export const InspectorPanel: React.FC = () => {
                 return (
                   <div key={a.id} className="flex justify-between items-center rounded border border-slate-200 px-2 py-1.5 text-xs bg-slate-50">
                     <span className="font-medium text-slate-800">{emp?.name || a.employeeId} ({a.role})</span>
-                    <span className="text-[11px] text-slate-500">{a.startDate} ~ {a.endDate}</span>
+                    <span className="text-xs text-slate-600 font-medium">{a.startDate} ~ {a.endDate}</span>
                   </div>
                 );
               })}

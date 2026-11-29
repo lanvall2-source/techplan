@@ -173,7 +173,7 @@ export const SettingsCenter: React.FC = () => {
             <div className="space-y-3 text-xs">
               <div className="rounded-lg bg-slate-50 p-3 border border-slate-200 space-y-1.5">
                 <div className="font-semibold text-slate-800">현재 보관 중인 로컬 데이터 현황</div>
-                <div className="grid grid-cols-3 gap-2 text-slate-600 font-mono text-[11px] pt-1">
+                <div className="grid grid-cols-3 gap-2 text-slate-600 font-mono text-xs pt-1">
                   <div>기술인력: <strong>{effectiveEmployees.length}명</strong></div>
                   <div>프로젝트: <strong>{effectiveProjects.length}개</strong></div>
                   <div>배치내역: <strong>{effectiveAssignments.length}건</strong></div>
@@ -183,7 +183,7 @@ export const SettingsCenter: React.FC = () => {
               <div className="flex items-center justify-between pt-1">
                 <div>
                   <div className="font-semibold text-slate-800">전체 데이터 백업 (JSON)</div>
-                  <div className="text-[11px] text-slate-500">
+                  <div className="text-xs text-slate-600 font-medium">
                     현재 입력된 인력, 프로젝트, 배치 데이터를 파일로 다운로드합니다.
                   </div>
                 </div>
@@ -199,8 +199,8 @@ export const SettingsCenter: React.FC = () => {
               <div className="border-t border-slate-100 pt-3 flex items-center justify-between">
                 <div>
                   <div className="font-semibold text-slate-800">데모 데이터 초기화</div>
-                  <div className="text-[11px] text-slate-500">
-                    가상 15인 소방감리회사 '한빛소방기술단' 초기 표준 데이터로 복원합니다.
+                  <div className="text-xs text-slate-600 font-medium">
+                    가상 소방감리사 '한빛소방기술단' 초기 표준 데이터로 복원합니다.
                   </div>
                 </div>
                 <button

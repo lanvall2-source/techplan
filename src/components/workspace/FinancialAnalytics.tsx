@@ -137,7 +137,7 @@ export const FinancialAnalytics: React.FC = () => {
             </span>
             <span className="text-xs text-slate-500">억원</span>
           </div>
-          <div className="mt-1 text-[11px] text-slate-400">
+          <div className="mt-1 text-xs text-slate-500 font-medium">
             {projectFinancials.length}개 사업 합산
           </div>
         </div>
@@ -152,11 +152,11 @@ export const FinancialAnalytics: React.FC = () => {
               {(overallStats.totalProfit / 100000000).toFixed(1)}
             </span>
             <span className="text-xs text-slate-500">억원</span>
-            <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700">
+            <span className="rounded bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700 border border-emerald-200">
               평균 {overallStats.avgMargin}%
             </span>
           </div>
-          <div className="mt-1 text-[11px] text-slate-400">
+          <div className="mt-1 text-xs text-slate-500 font-medium">
             총 투입원가 {(overallStats.totalCost / 100000000).toFixed(1)}억원 차감 후
           </div>
         </div>
@@ -170,11 +170,11 @@ export const FinancialAnalytics: React.FC = () => {
             <span className="text-2xl font-bold text-purple-900 font-mono">
               {overallStats.payrollRecoveryRate}%
             </span>
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-slate-500 font-medium">
               ({overallStats.deployedCount}/{overallStats.activeCount}명 투입)
             </span>
           </div>
-          <div className="mt-1 text-[11px] text-slate-400">
+          <div className="mt-1 text-xs text-slate-500 font-medium">
             용역 투입 {(overallStats.deployedMonthlyPayroll / 100000000).toFixed(1)}억 / 총 {(overallStats.totalMonthlyPayroll / 100000000).toFixed(1)}억원
           </div>
         </div>
@@ -188,9 +188,9 @@ export const FinancialAnalytics: React.FC = () => {
             <span className="text-2xl font-bold text-amber-600 font-mono">
               {(overallStats.idleMonthlyPayroll / 10000000).toFixed(0)}
             </span>
-            <span className="text-xs text-slate-500">천만원 / 월</span>
+            <span className="text-xs text-slate-500 font-medium">천만원 / 월</span>
           </div>
-          <div className="mt-1 text-[11px] text-amber-700">
+          <div className="mt-1 text-xs text-amber-800 font-semibold">
             신규 수주 추진을 통한 인력 배치 필요
           </div>
         </div>
@@ -203,14 +203,14 @@ export const FinancialAnalytics: React.FC = () => {
             <Briefcase className="size-4 text-blue-600" />
             <span>사업별 수주금액 대비 원가 및 공헌이익 분석표</span>
           </div>
-          <span className="text-[11px] text-slate-400">
+          <span className="text-xs text-slate-500 font-medium">
             공헌이익 순 정렬
           </span>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-slate-600">
-            <thead className="bg-[#14283F] text-slate-200 uppercase tracking-wider font-semibold text-[11px]">
+          <table className="w-full text-left text-xs text-slate-700">
+            <thead className="bg-[#14283F] text-slate-200 uppercase tracking-wider font-semibold text-xs">
               <tr>
                 <th className="px-3.5 py-2.5">프로젝트명 / 코드</th>
                 <th className="px-3.5 py-2.5 text-center">투입 인원</th>
@@ -232,8 +232,8 @@ export const FinancialAnalytics: React.FC = () => {
                     className="hover:bg-slate-50/80 cursor-pointer transition"
                   >
                     <td className="px-3.5 py-3">
-                      <div className="font-semibold text-slate-900">{project.name}</div>
-                      <div className="text-[11px] text-slate-400 font-mono">
+                      <div className="font-semibold text-slate-900 text-sm">{project.name}</div>
+                      <div className="text-xs text-slate-500 font-mono font-medium">
                         {project.code} · {project.clientName}
                       </div>
                     </td>
@@ -248,11 +248,11 @@ export const FinancialAnalytics: React.FC = () => {
                       {(estimate.contractRevenue / 100000000).toFixed(2)}억원
                     </td>
 
-                    <td className="px-3.5 py-3 text-right font-mono text-slate-600">
+                    <td className="px-3.5 py-3 text-right font-mono text-slate-700">
                       {(estimate.directLaborCost / 10000000).toFixed(0)}천만원
                     </td>
 
-                    <td className="px-3.5 py-3 text-right font-mono text-slate-500">
+                    <td className="px-3.5 py-3 text-right font-mono text-slate-600">
                       {(estimate.overheadLaborCost / 10000000).toFixed(0)}천만원
                     </td>
 
@@ -270,7 +270,7 @@ export const FinancialAnalytics: React.FC = () => {
 
                     <td className="px-3.5 py-3 text-center">
                       <span
-                        className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                        className={`inline-block rounded-full px-3 py-1 text-xs font-bold ${
                           estimate.profitMargin >= 30
                             ? "bg-emerald-100 text-emerald-800"
                             : estimate.profitMargin >= 15

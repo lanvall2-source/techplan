@@ -325,7 +325,7 @@ export const NewProjectSimulator: React.FC = () => {
               </div>
 
               <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-2">
-                <div className="font-semibold text-slate-700 text-[11px]">특수 설비 여부 (상주감리 판정 기준)</div>
+                <div className="font-bold text-slate-800 text-xs">특수 설비 여부 (상주감리 판정 기준)</div>
                 <div className="flex flex-wrap gap-4">
                   <label className="flex items-center gap-1.5 cursor-pointer">
                     <input
@@ -406,7 +406,7 @@ export const NewProjectSimulator: React.FC = () => {
                 <span>법정 감리원 배치요구기준 산출 결과</span>
               </span>
               <span
-                className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                className={`rounded-full px-3 py-1 text-xs font-bold ${
                   legalReq.supervisionType === "상주감리"
                     ? "bg-purple-200 text-purple-800"
                     : "bg-slate-200 text-slate-800"
@@ -418,13 +418,13 @@ export const NewProjectSimulator: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div className="rounded-md bg-white p-2.5 border border-purple-100">
-                <div className="text-[11px] text-slate-500">책임감리원 최소 등급</div>
+                <div className="text-xs text-slate-600 font-medium">책임감리원 최소 등급</div>
                 <div className="text-base font-bold text-purple-900 mt-0.5">
                   {legalReq.chiefMinGrade} 이상
                 </div>
               </div>
               <div className="rounded-md bg-white p-2.5 border border-purple-100">
-                <div className="text-[11px] text-slate-500">보조감리원 필수 인원</div>
+                <div className="text-xs text-slate-600 font-medium">보조감리원 필수 인원</div>
                 <div className="text-base font-bold text-purple-900 mt-0.5">
                   {legalReq.assistantCount > 0
                     ? `${legalReq.assistantMinGrade} ${legalReq.assistantCount}인`
@@ -433,8 +433,8 @@ export const NewProjectSimulator: React.FC = () => {
               </div>
             </div>
 
-            <div className="text-[11px] text-purple-900 leading-relaxed bg-white/70 p-2.5 rounded border border-purple-100">
-              <div className="font-semibold text-purple-950 mb-0.5">적용 법령 근거:</div>
+            <div className="text-xs text-purple-900 leading-relaxed bg-white/70 p-2.5 rounded border border-purple-100">
+              <div className="font-bold text-purple-950 mb-0.5">적용 법령 근거:</div>
               <div>{legalReq.statutoryBasis}</div>
             </div>
           </div>
@@ -447,7 +447,7 @@ export const NewProjectSimulator: React.FC = () => {
             <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
-                  <span className="text-[11px] font-semibold text-blue-600 uppercase">
+                  <span className="text-xs font-bold text-blue-700 uppercase">
                     추천 후보 투입 시 수익성 분석
                   </span>
                   <div className="text-base font-bold text-slate-900 flex items-center gap-2 mt-0.5">
@@ -473,30 +473,30 @@ export const NewProjectSimulator: React.FC = () => {
               {/* 3 Metrics */}
               <div className="grid grid-cols-3 gap-3">
                 <div className="rounded-lg bg-slate-50 p-3 border border-slate-200">
-                  <div className="text-[11px] text-slate-500">총 수주 용역비</div>
+                  <div className="text-xs text-slate-600 font-medium">총 수주 용역비</div>
                   <div className="text-lg font-bold text-slate-900 font-mono mt-1">
                     {(contractAmount / 100000000).toFixed(2)}억원
                   </div>
                 </div>
 
                 <div className="rounded-lg bg-slate-50 p-3 border border-slate-200">
-                  <div className="text-[11px] text-slate-500">
+                  <div className="text-xs text-slate-600 font-medium">
                     투입 원가 ({durationMonths}개월)
                   </div>
                   <div className="text-lg font-bold text-slate-700 font-mono mt-1">
                     {(activeCandidate.financial.totalCost / 100000000).toFixed(2)}억원
                   </div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">
+                  <div className="text-xs text-slate-500 font-medium mt-0.5">
                     직접비 {(activeCandidate.financial.directLaborCost / 10000000).toFixed(0)}천만 + 간접비
                   </div>
                 </div>
 
                 <div className="rounded-lg bg-emerald-50 p-3 border border-emerald-200">
-                  <div className="text-[11px] text-emerald-800 font-semibold">예상 영업이익</div>
+                  <div className="text-xs text-emerald-800 font-bold">예상 영업이익</div>
                   <div className="text-lg font-bold text-emerald-700 font-mono mt-1">
                     {(activeCandidate.financial.grossProfit / 100000000).toFixed(2)}억원
                   </div>
-                  <div className="text-[10px] text-emerald-700 font-bold mt-0.5">
+                  <div className="text-xs text-emerald-800 font-bold mt-0.5">
                     이익률 {activeCandidate.financial.profitMargin}%
                   </div>
                 </div>
@@ -517,8 +517,8 @@ export const NewProjectSimulator: React.FC = () => {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs text-slate-600">
-                <thead className="bg-[#14283F] text-slate-200 uppercase tracking-wider font-semibold text-[11px]">
+              <table className="w-full text-left text-xs text-slate-700">
+                <thead className="bg-[#14283F] text-slate-200 uppercase tracking-wider font-semibold text-xs">
                   <tr>
                     <th className="px-3 py-2">순위</th>
                     <th className="px-3 py-2">성명 / 직급</th>
@@ -543,12 +543,12 @@ export const NewProjectSimulator: React.FC = () => {
                       >
                         <td className="px-3 py-2.5 font-bold">
                           <span
-                            className={`inline-block rounded px-2 py-0.5 text-[10px] font-bold ${
+                            className={`inline-block rounded px-2.5 py-1 text-xs font-bold ${
                               c.tier === "1순위"
                                 ? "bg-emerald-100 text-emerald-800"
                                 : c.tier === "2순위"
                                 ? "bg-amber-100 text-amber-800"
-                                : "bg-slate-100 text-slate-500"
+                                : "bg-slate-100 text-slate-600"
                             }`}
                           >
                             {c.tier === "배치불가" ? "배치불가" : `${idx + 1}위 (${c.tier})`}
@@ -556,18 +556,18 @@ export const NewProjectSimulator: React.FC = () => {
                         </td>
 
                         <td className="px-3 py-2.5">
-                          <div className="font-semibold text-slate-900">{c.emp.name}</div>
-                          <div className="text-[11px] text-slate-400">
+                          <div className="font-semibold text-slate-900 text-sm">{c.emp.name}</div>
+                          <div className="text-xs text-slate-600 font-medium">
                             {c.emp.position} · {c.emp.department}
                           </div>
                         </td>
 
                         <td className="px-3 py-2.5">
                           <span
-                            className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                            className={`rounded px-2 py-0.5 text-xs font-bold ${
                               c.qualCheck.isEligible
-                                ? "bg-blue-100 text-blue-700"
-                                : "bg-rose-100 text-rose-700"
+                                ? "bg-blue-100 text-blue-800"
+                                : "bg-rose-100 text-rose-800"
                             }`}
                           >
                             {fireGrade}
@@ -575,19 +575,19 @@ export const NewProjectSimulator: React.FC = () => {
                         </td>
 
                         <td className="px-3 py-2.5">
-                          <div className="text-[11px] leading-tight">
+                          <div className="text-xs leading-normal">
                             {c.hasResidentOverlap ? (
                               <span className="text-rose-600 font-bold flex items-center gap-1">
-                                <AlertTriangle className="size-3" />
+                                <AlertTriangle className="size-3.5" />
                                 상주감리 중복 위법
                               </span>
                             ) : c.overlappingAsns.length > 0 ? (
-                              <span className="text-amber-700 font-medium">
+                              <span className="text-amber-800 font-semibold">
                                 {c.overlappingAsns.length}개 사업 진행중
                               </span>
                             ) : (
-                              <span className="text-emerald-700 font-medium flex items-center gap-1">
-                                <CheckCircle2 className="size-3" />
+                              <span className="text-emerald-700 font-bold flex items-center gap-1">
+                                <CheckCircle2 className="size-3.5" />
                                 100% 가용
                               </span>
                             )}

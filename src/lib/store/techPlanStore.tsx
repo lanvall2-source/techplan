@@ -188,6 +188,17 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
   }, [isDemoMode, company, employees, projects, assignments, scenarios]);
 
   const resetToDemo = () => {
+    try {
+      localStorage.removeItem(STORAGE_KEYS.MODE);
+      localStorage.removeItem(STORAGE_KEYS.COMPANY);
+      localStorage.removeItem(STORAGE_KEYS.EMPLOYEES);
+      localStorage.removeItem(STORAGE_KEYS.PROJECTS);
+      localStorage.removeItem(STORAGE_KEYS.ASSIGNMENTS);
+      localStorage.removeItem(STORAGE_KEYS.SCENARIOS);
+    } catch (err) {
+      console.warn("Storage clear error:", err);
+    }
+
     setCompany(DEMO_COMPANY);
     setEmployees(DEMO_EMPLOYEES);
     setProjects(DEMO_PROJECTS);

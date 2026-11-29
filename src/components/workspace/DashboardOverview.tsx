@@ -100,7 +100,7 @@ export const DashboardOverview: React.FC<DashboardProps> = ({ onNavigate }) => {
             <span className="text-2xl font-bold text-slate-900">{totalEmployees}명</span>
             <span className="text-xs text-slate-500">(재직 {activeEmployeesCount}명)</span>
           </div>
-          <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500 border-t border-slate-100 pt-2">
+          <div className="mt-2 flex items-center justify-between text-xs text-slate-600 border-t border-slate-100 pt-2 font-medium">
             <span>특급: {effectiveEmployees.filter((e) => e.grades.some((g) => g.grade === "특급")).length}명</span>
             <span>고급: {effectiveEmployees.filter((e) => e.grades.some((g) => g.grade === "고급")).length}명</span>
             <span>중/초급: {effectiveEmployees.filter((e) => e.grades.some((g) => g.grade === "중급" || g.grade === "초급")).length}명</span>
@@ -109,7 +109,7 @@ export const DashboardOverview: React.FC<DashboardProps> = ({ onNavigate }) => {
 
         {/* KPI 2 */}
         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 text-xs">
+          <div className="flex items-center justify-between text-slate-600 text-xs font-medium">
             <span>현재 인력 가동률</span>
             <TrendingUp className="size-4 text-emerald-600" />
           </div>
@@ -129,22 +129,22 @@ export const DashboardOverview: React.FC<DashboardProps> = ({ onNavigate }) => {
 
         {/* KPI 3 */}
         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 text-xs">
+          <div className="flex items-center justify-between text-slate-600 text-xs font-medium">
             <span>즉시 가용 기술인력</span>
             <CheckCircle2 className="size-4 text-indigo-600" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-2xl font-bold text-indigo-600">{availableEngineersCount}명</span>
-            <span className="text-xs text-slate-500">대기 / 전환 가능</span>
+            <span className="text-xs text-slate-600 font-medium">대기 / 전환 가능</span>
           </div>
-          <p className="mt-2 text-[11px] text-slate-500 border-t border-slate-100 pt-2">
+          <p className="mt-2 text-xs text-slate-600 border-t border-slate-100 pt-2">
             신규 수주 시 즉시 배치 후보로 투입 가능한 인력
           </p>
         </div>
 
         {/* KPI 4 */}
         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 text-xs">
+          <div className="flex items-center justify-between text-slate-600 text-xs font-medium">
             <span>진행 / 예정 프로젝트</span>
             <Briefcase className="size-4 text-amber-600" />
           </div>
@@ -152,11 +152,11 @@ export const DashboardOverview: React.FC<DashboardProps> = ({ onNavigate }) => {
             <span className="text-2xl font-bold text-slate-900">
               {effectiveProjects.filter((p) => p.status === "실제수행중" || p.status === "계약예정").length}건
             </span>
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-slate-600 font-medium">
               (검토 2건)
             </span>
           </div>
-          <p className="mt-2 text-[11px] text-slate-500 border-t border-slate-100 pt-2">
+          <p className="mt-2 text-xs text-slate-600 border-t border-slate-100 pt-2">
             상주 {effectiveProjects.filter((p) => calculateFireSupervisionRequirements(p).supervisionType === "상주감리").length}건 · 일반감리 {effectiveProjects.filter((p) => calculateFireSupervisionRequirements(p).supervisionType === "일반감리").length}건
           </p>
         </div>
@@ -211,7 +211,7 @@ export const DashboardOverview: React.FC<DashboardProps> = ({ onNavigate }) => {
                       </td>
                       <td className="py-2.5 px-3">
                         <span
-                          className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${
+                          className={`rounded px-2 py-0.5 text-xs font-semibold ${
                             req.supervisionType === "상주감리"
                               ? "bg-red-50 text-red-700 border border-red-200"
                               : "bg-blue-50 text-blue-700 border border-blue-200"
@@ -230,7 +230,7 @@ export const DashboardOverview: React.FC<DashboardProps> = ({ onNavigate }) => {
                       </td>
                       <td className="py-2.5 px-3 text-right">
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                             proj.status === "실제수행중"
                               ? "bg-emerald-100 text-emerald-800"
                               : "bg-amber-100 text-amber-800"
@@ -277,11 +277,11 @@ export const DashboardOverview: React.FC<DashboardProps> = ({ onNavigate }) => {
                       <span className="font-bold text-slate-900 text-xs">
                         {emp?.name} ({emp?.grades[0]?.grade || "감리원"})
                       </span>
-                      <span className="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                      <span className="rounded bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">
                         {a.endDate} 종료
                       </span>
                     </div>
-                    <div className="mt-1 text-[11px] text-slate-500 truncate">
+                    <div className="mt-1 text-xs text-slate-600 truncate font-medium">
                       현재 수행: {proj?.name}
                     </div>
                   </div>

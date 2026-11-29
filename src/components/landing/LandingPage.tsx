@@ -239,13 +239,13 @@ export const LandingPage: React.FC<LandingProps> = ({ onEnterWorkspace }) => {
 
                 <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
                   <div className="rounded-lg bg-white p-3 border border-purple-100 shadow-2xs">
-                    <div className="text-[11px] text-slate-500">책임감리원 최소 등급</div>
+                    <div className="text-xs text-slate-600 font-medium">책임감리원 최소 등급</div>
                     <div className="text-lg font-bold text-purple-950 mt-0.5">
                       {freeCalcResult.chiefMinGrade} 이상
                     </div>
                   </div>
                   <div className="rounded-lg bg-white p-3 border border-purple-100 shadow-2xs">
-                    <div className="text-[11px] text-slate-500">보조감리원 필수 인원</div>
+                    <div className="text-xs text-slate-600 font-medium">보조감리원 필수 인원</div>
                     <div className="text-lg font-bold text-purple-950 mt-0.5">
                       {freeCalcResult.assistantCount > 0
                         ? `${freeCalcResult.assistantMinGrade} ${freeCalcResult.assistantCount}명`
@@ -254,8 +254,8 @@ export const LandingPage: React.FC<LandingProps> = ({ onEnterWorkspace }) => {
                   </div>
                 </div>
 
-                <div className="mt-3 rounded-lg bg-white/80 p-3 text-[11px] text-purple-900 leading-relaxed border border-purple-100">
-                  <div className="font-semibold text-purple-950 mb-0.5">판정 근거 법령:</div>
+                <div className="mt-3 rounded-lg bg-white/80 p-3 text-xs text-purple-900 leading-relaxed border border-purple-100">
+                  <div className="font-bold text-purple-950 mb-0.5">판정 근거 법령:</div>
                   <div>{freeCalcResult.statutoryBasis}</div>
                 </div>
               </div>
@@ -388,7 +388,7 @@ export const LandingPage: React.FC<LandingProps> = ({ onEnterWorkspace }) => {
           </div>
 
           <div className="rounded-xl border-2 border-blue-600 bg-white p-6 shadow-md space-y-4 relative">
-            <span className="absolute -top-3 right-6 rounded-full bg-blue-600 px-3 py-0.5 text-[10px] font-bold text-white uppercase">
+            <span className="absolute -top-3 right-6 rounded-full bg-blue-600 px-3 py-1 text-xs font-bold text-white uppercase shadow-xs">
               가장 인기
             </span>
             <div>
@@ -445,7 +445,7 @@ export const LandingPage: React.FC<LandingProps> = ({ onEnterWorkspace }) => {
           <div>
             소방·건설·감리 엔지니어링 기업을 위한 기술인력 배치 최적화 & 수주 의사결정 플랫폼
           </div>
-          <div className="text-[11px] text-slate-400">
+          <div className="text-xs text-slate-500 font-medium">
             © 2026 TECHPLAN. All rights reserved.
           </div>
         </div>

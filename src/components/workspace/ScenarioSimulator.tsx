@@ -288,11 +288,11 @@ export const ScenarioSimulator: React.FC = () => {
                   <span className="font-bold text-slate-900 text-xs truncate">{sc.name}</span>
                   <div className="flex items-center gap-1.5">
                     {isActive ? (
-                      <span className="rounded bg-purple-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                      <span className="rounded bg-purple-600 px-2 py-0.5 text-xs font-bold text-white shadow-xs">
                         적용중
                       </span>
                     ) : (
-                      <span className="text-[10px] text-slate-400">선택</span>
+                      <span className="text-xs text-slate-500 font-semibold">선택</span>
                     )}
                     <button
                       onClick={(e) => {
@@ -303,13 +303,13 @@ export const ScenarioSimulator: React.FC = () => {
                       }}
                       className="p-1 text-slate-400 hover:text-rose-600"
                     >
-                      <Trash2 className="size-3" />
+                      <Trash2 className="size-3.5" />
                     </button>
                   </div>
                 </div>
-                <p className="mt-1 text-[11px] text-slate-500 line-clamp-1">{sc.description}</p>
-                <div className="mt-2 text-[10px] text-slate-400">
-                  가상 변경 조건: <strong className="text-slate-600">{sc.changes.length}개</strong>
+                <p className="mt-1 text-xs text-slate-600 line-clamp-1 font-medium">{sc.description}</p>
+                <div className="mt-2 text-xs text-slate-500 font-medium">
+                  가상 변경 조건: <strong className="text-slate-800">{sc.changes.length}개</strong>
                 </div>
               </div>
             );
@@ -393,7 +393,7 @@ export const ScenarioSimulator: React.FC = () => {
 
               {/* Active Changes List */}
               <div className="space-y-1.5">
-                <div className="text-[11px] font-semibold text-slate-500">현재 시나리오 적용 조건:</div>
+                <div className="text-xs font-bold text-slate-700">현재 시나리오 적용 조건:</div>
                 {activeScenario.changes.length === 0 ? (
                   <div className="text-xs text-slate-400 italic">아직 적용된 가상 사건이 없습니다.</div>
                 ) : (
@@ -403,7 +403,7 @@ export const ScenarioSimulator: React.FC = () => {
                       className="flex items-center justify-between rounded border border-slate-200 bg-white p-2 text-xs"
                     >
                       <span className="font-medium text-slate-800">{c.description}</span>
-                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600 font-mono">
+                      <span className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-700 font-mono font-medium border border-slate-200">
                         {c.type}
                       </span>
                     </div>
@@ -443,13 +443,13 @@ export const ScenarioSimulator: React.FC = () => {
                     >
                       <div className="flex items-center justify-between font-bold text-slate-900">
                         <span>[{project.code}] {project.name}</span>
-                        <span className="text-rose-600 text-[11px]">
+                        <span className="text-rose-700 font-bold text-xs">
                           퇴사자: {resignedEmp.name} ({resignedEmp.position})
                         </span>
                       </div>
 
                       <div className="border-t border-slate-200 pt-2">
-                        <div className="font-semibold text-slate-700 text-[11px] mb-1">
+                        <div className="font-bold text-slate-800 text-xs mb-1">
                           사내 추천 대체인력 ({replacements.length}명 가능):
                         </div>
                         {replacements.length === 0 ? (
@@ -490,7 +490,7 @@ export const ScenarioSimulator: React.FC = () => {
                     >
                       <div>
                         <div className="font-semibold text-slate-800">{item.proj?.name}</div>
-                        <div className="text-slate-500 text-[11px]">
+                        <div className="text-slate-600 font-medium text-xs">
                           연장 기간: +{item.months}개월
                         </div>
                       </div>
@@ -498,7 +498,7 @@ export const ScenarioSimulator: React.FC = () => {
                         <div className="font-bold text-amber-700 font-mono">
                           +{(item.additionalCost / 10000000).toFixed(0)}천만원 추가 원가
                         </div>
-                        <div className="text-[10px] text-slate-400">발주처 공사비 증액 협의 필요</div>
+                        <div className="text-xs text-slate-500 font-medium">발주처 공사비 증액 협의 필요</div>
                       </div>
                     </div>
                   ))}

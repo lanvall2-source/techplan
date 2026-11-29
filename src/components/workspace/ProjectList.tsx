@@ -183,7 +183,7 @@ export const ProjectList: React.FC = () => {
           </div>
           <div className="mt-1.5 flex items-baseline gap-2">
             <span className="text-2xl font-bold text-slate-900">{residentCount}개</span>
-            <span className="text-[11px] text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded font-medium">
+            <span className="text-xs text-purple-800 bg-purple-50 px-2 py-0.5 rounded font-semibold border border-purple-200">
               100% 전담 상주
             </span>
           </div>
@@ -282,8 +282,8 @@ export const ProjectList: React.FC = () => {
       {/* Projects Table */}
       <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-2xs">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-slate-600">
-            <thead className="bg-[#14283F] text-slate-200 border-b border-slate-300 uppercase tracking-wider font-semibold text-[11px]">
+          <table className="w-full text-left text-xs text-slate-700">
+            <thead className="bg-[#14283F] text-slate-200 border-b border-slate-300 uppercase tracking-wider font-semibold text-xs">
               <tr>
                 <th className="px-3 py-2.5">코드 / 상태</th>
                 <th className="px-3 py-2.5">프로젝트명 / 발주처</th>
@@ -313,16 +313,16 @@ export const ProjectList: React.FC = () => {
                       <td className="px-3 py-2.5 font-mono">
                         <div className="font-semibold text-slate-900">{p.code}</div>
                         <span
-                          className={`mt-0.5 inline-block rounded-full px-2 py-0.2 text-[10px] font-semibold ${
+                          className={`mt-0.5 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                             p.status === "실제수행중"
-                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                              ? "bg-emerald-50 text-emerald-800 border border-emerald-300"
                               : p.status === "계약예정"
-                              ? "bg-blue-50 text-blue-700 border border-blue-200"
+                              ? "bg-blue-50 text-blue-800 border border-blue-300"
                               : p.status === "입찰검토중"
-                              ? "bg-amber-50 text-amber-700 border border-amber-200"
+                              ? "bg-amber-50 text-amber-800 border border-amber-300"
                               : p.status === "가상시뮬레이션"
-                              ? "bg-purple-50 text-purple-700 border border-purple-200"
-                              : "bg-slate-100 text-slate-600"
+                              ? "bg-purple-50 text-purple-800 border border-purple-300"
+                              : "bg-slate-100 text-slate-700"
                           }`}
                         >
                           {p.status}
@@ -330,22 +330,22 @@ export const ProjectList: React.FC = () => {
                       </td>
 
                       <td className="px-3 py-2.5">
-                        <div className="font-semibold text-slate-900">{p.name}</div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="font-semibold text-slate-900 text-sm">{p.name}</div>
+                        <div className="text-xs text-slate-600 font-medium">
                           {p.clientName} · {p.location || "위치 미지정"}
                         </div>
                       </td>
 
                       <td className="px-3 py-2.5">
-                        <div className="font-medium text-slate-800">
+                        <div className="font-medium text-slate-900 text-xs">
                           {p.buildingType} · {p.grossFloorArea.toLocaleString()}㎡
                         </div>
-                        <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
+                        <div className="text-xs text-slate-600 flex items-center gap-1.5 font-medium">
                           <span>
                             지상{p.floorsAbove}층 / 지하{p.floorsBelow}층
                           </span>
                           {(p.hasSmokeControl || p.hasWaterSpray) && (
-                            <span className="rounded bg-rose-50 px-1 text-[10px] text-rose-700 border border-rose-100">
+                            <span className="rounded bg-rose-50 px-1.5 py-0.5 text-xs text-rose-800 border border-rose-200 font-semibold">
                               특수소화설비
                             </span>
                           )}
@@ -355,20 +355,20 @@ export const ProjectList: React.FC = () => {
                       <td className="px-3 py-2.5">
                         <div className="flex items-center gap-1.5">
                           <span
-                            className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                            className={`rounded px-2 py-0.5 text-xs font-bold ${
                               p.legalReq.supervisionType === "상주감리"
-                                ? "bg-purple-100 text-purple-700 border border-purple-200"
-                                : "bg-slate-100 text-slate-700 border border-slate-200"
+                                ? "bg-purple-100 text-purple-800 border border-purple-200"
+                                : "bg-slate-100 text-slate-800 border border-slate-200"
                             }`}
                           >
                             {p.legalReq.supervisionType}
                           </span>
-                          <span className="font-bold text-slate-800 text-[11px]">
+                          <span className="font-bold text-slate-900 text-xs">
                             책임: {p.legalReq.chiefMinGrade} 이상
                           </span>
                         </div>
                         {p.legalReq.assistantCount > 0 && (
-                          <div className="text-[10px] text-slate-500 mt-0.5">
+                          <div className="text-xs text-slate-600 font-medium mt-0.5">
                             보조: {p.legalReq.assistantMinGrade} {p.legalReq.assistantCount}인 필수
                           </div>
                         )}
@@ -378,18 +378,18 @@ export const ProjectList: React.FC = () => {
                         {p.chiefEmp ? (
                           <div className="flex items-center gap-1.5">
                             {p.isChiefCompliant ? (
-                              <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
+                              <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
                             ) : (
-                              <AlertTriangle className="size-3.5 text-rose-600 shrink-0" />
+                              <AlertTriangle className="size-4 text-rose-600 shrink-0" />
                             )}
                             <div>
-                              <div className="font-semibold text-slate-900">
+                              <div className="font-semibold text-slate-900 text-xs">
                                 {p.chiefEmp.name} ({p.chiefEmp.position})
                               </div>
-                              <div className="text-[10px] text-slate-500">
+                              <div className="text-xs text-slate-600">
                                 책임감리원 /{" "}
                                 {p.isChiefCompliant ? (
-                                  <span className="text-emerald-700 font-medium">자격 충족</span>
+                                  <span className="text-emerald-700 font-bold">자격 충족</span>
                                 ) : (
                                   <span className="text-rose-600 font-bold">등급 미달 경고</span>
                                 )}
@@ -397,20 +397,20 @@ export const ProjectList: React.FC = () => {
                             </div>
                           </div>
                         ) : (
-                          <div className="flex items-center gap-1 text-amber-600 font-medium text-[11px]">
-                            <AlertTriangle className="size-3.5" />
+                          <div className="flex items-center gap-1.5 text-amber-700 font-semibold text-xs">
+                            <AlertTriangle className="size-4 text-amber-600" />
                             <span>책임감리원 미배치</span>
                           </div>
                         )}
                       </td>
 
-                      <td className="px-3 py-2.5 text-right font-mono font-medium text-slate-800">
+                      <td className="px-3 py-2.5 text-right font-mono font-bold text-slate-900 text-xs">
                         {(p.contractAmount / 100000000).toFixed(1)}억원
                       </td>
 
-                      <td className="px-3 py-2.5 text-center font-mono text-[11px] text-slate-600">
+                      <td className="px-3 py-2.5 text-center font-mono text-xs text-slate-700 font-medium">
                         <div>{p.startDate}</div>
-                        <div className="text-slate-400">~ {p.expectedEndDate}</div>
+                        <div className="text-slate-500">~ {p.expectedEndDate}</div>
                       </td>
 
                       <td
@@ -535,7 +535,7 @@ export const ProjectList: React.FC = () => {
                     <Scale className="size-3.5 text-purple-600" />
                     <span>법정 감리원 배치 판정 스펙</span>
                   </span>
-                  <span className="text-[10px] text-purple-700 font-medium">
+                  <span className="text-xs text-purple-900 font-semibold">
                     소방시설공사업법 시행령 별표 2 기준
                   </span>
                 </div>
