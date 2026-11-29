@@ -1,0 +1,17 @@
+{
+  "name": "TECHPLAN - 전문 기술인력 배치 최적화 및 수주 의사결정 솔루션",
+  "short_name": "TECHPLAN",
+  "description": "소방·건설 엔지니어링 기업을 위한 법정 감리원 배치기준 자동 산출 및 신규 수주 시뮬레이션 플랫폼",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#14283F",
+  "theme_color": "#14283F",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "lang": "ko-KR"
+}

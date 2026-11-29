@@ -1,0 +1,21 @@
+# TECHPLAN Robots.txt
+# https://techplan-hazel.vercel.app/
+
+User-agent: *
+Allow: /
+
+# Googlebot, Yeti (Naver), Daumoa (Daum/Kakao), Bingbot allowed
+User-agent: Googlebot
+Allow: /
+
+User-agent: Yeti
+Allow: /
+
+User-agent: Daumoa
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+# Sitemaps
+Sitemap: https://techplan-hazel.vercel.app/sitemap.xml

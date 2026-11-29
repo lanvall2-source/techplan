@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B1524"/>
+      <stop offset="50%" stop-color="#14283F"/>
+      <stop offset="100%" stop-color="#1E3A5F"/>
+    </linearGradient>
+    <linearGradient id="blueGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#60A5FA"/>
+    </linearGradient>
+    <linearGradient id="accentGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="630" fill="url(#bg)"/>
+
+  <!-- Blueprint Subtle Grid Lines -->
+  <g stroke="#2563EB" stroke-width="1" stroke-opacity="0.15">
+    <line x1="80" y1="0" x2="80" y2="630"/>
+    <line x1="200" y1="0" x2="200" y2="630"/>
+    <line x1="320" y1="0" x2="320" y2="630"/>
+    <line x1="440" y1="0" x2="440" y2="630"/>
+    <line x1="560" y1="0" x2="560" y2="630"/>
+    <line x1="680" y1="0" x2="680" y2="630"/>
+    <line x1="800" y1="0" x2="800" y2="630"/>
+    <line x1="920" y1="0" x2="920" y2="630"/>
+    <line x1="1040" y1="0" x2="1040" y2="630"/>
+    <line x1="1160" y1="0" x2="1160" y2="630"/>
+    <line x1="0" y1="100" x2="1200" y2="100"/>
+    <line x1="0" y1="200" x2="1200" y2="200"/>
+    <line x1="0" y1="300" x2="1200" y2="300"/>
+    <line x1="0" y1="400" x2="1200" y2="400"/>
+    <line x1="0" y1="500" x2="1200" y2="500"/>
+  </g>
+
+  <!-- Badge Top -->
+  <rect x="100" y="70" width="360" height="40" rx="20" fill="#1E3A8A" stroke="#3B82F6" stroke-width="1.5"/>
+  <circle cx="122" cy="90" r="6" fill="#10B981"/>
+  <text x="140" y="96" fill="#93C5FD" font-family="'Pretendard', sans-serif" font-size="16" font-weight="700" letter-spacing="1">엔지니어링 전문 B2B SaaS 솔루션</text>
+
+  <!-- Logo & Title -->
+  <g transform="translate(100, 140)">
+    <!-- Brand Icon -->
+    <rect width="80" height="80" rx="20" fill="#2563EB"/>
+    <path d="M25 60V32L40 20L55 32V60H45V42H35V60H25Z" fill="#FFFFFF"/>
+    <circle cx="40" cy="30" r="4" fill="#10B981"/>
+
+    <!-- Brand Name -->
+    <text x="105" y="55" fill="#FFFFFF" font-family="'Pretendard', sans-serif" font-size="52" font-weight="900" letter-spacing="-1">TECHPLAN</text>
+    <rect x="385" y="24" width="75" height="34" rx="8" fill="#3B82F6" fill-opacity="0.3" stroke="#60A5FA" stroke-width="1.5"/>
+    <text x="400" y="47" fill="#60A5FA" font-family="'Pretendard', sans-serif" font-size="18" font-weight="800">SaaS</text>
+  </g>
+
+  <!-- Main Headline -->
+  <text x="100" y="295" fill="#FFFFFF" font-family="'Pretendard', sans-serif" font-size="44" font-weight="800" line-height="1.3">
+    기술인력 배치 최적화 &amp; 수주 의사결정
+  </text>
+  <text x="100" y="355" fill="#94A3B8" font-family="'Pretendard', sans-serif" font-size="24" font-weight="500">
+    소방시설공사업법 법정 감리원 배치기준 자동 산출 · 수익성 정밀 시뮬레이션
+  </text>
+
+  <!-- Feature Cards Row -->
+  <g transform="translate(100, 410)">
+    <!-- Card 1 -->
+    <rect x="0" y="0" width="310" height="130" rx="16" fill="#1E293B" stroke="#334155" stroke-width="1.5"/>
+    <text x="24" y="44" fill="#38BDF8" font-family="'Pretendard', sans-serif" font-size="18" font-weight="700">⚖️ 법령 자동 검증</text>
+    <text x="24" y="78" fill="#E2E8F0" font-family="'Pretendard', sans-serif" font-size="15" font-weight="600">소방시설공사업법 별표 2·3</text>
+    <text x="24" y="104" fill="#94A3B8" font-family="'Pretendard', sans-serif" font-size="13">상주·일반 감리 기준 100% 자동 산출</text>
+
+    <!-- Card 2 -->
+    <rect x="340" y="0" width="310" height="130" rx="16" fill="#1E293B" stroke="#334155" stroke-width="1.5"/>
+    <text x="364" y="44" fill="#34D399" font-family="'Pretendard', sans-serif" font-size="18" font-weight="700">📊 수주 마진 시뮬레이터</text>
+    <text x="364" y="78" fill="#E2E8F0" font-family="'Pretendard', sans-serif" font-size="15" font-weight="600">투입 원가 &amp; 영업이익 분석</text>
+    <text x="364" y="104" fill="#94A3B8" font-family="'Pretendard', sans-serif" font-size="13">단일 검토 및 다중 포트폴리오 최적화</text>
+
+    <!-- Card 3 -->
+    <rect x="680" y="0" width="320" height="130" rx="16" fill="#1E293B" stroke="#334155" stroke-width="1.5"/>
+    <text x="704" y="44" fill="#F472B6" font-family="'Pretendard', sans-serif" font-size="18" font-weight="700">📄 법정 서식 A4 자동화</text>
+    <text x="704" y="78" fill="#E2E8F0" font-family="'Pretendard', sans-serif" font-size="15" font-weight="600">KFSIA 별지 제24호 배치통보서</text>
+    <text x="704" y="104" fill="#94A3B8" font-family="'Pretendard', sans-serif" font-size="13">감리원 경력확인서 원클릭 인쇄/PDF</text>
+  </g>
+
+  <!-- URL Bottom Right -->
+  <text x="1100" y="585" fill="#64748B" font-family="'Pretendard', sans-serif" font-size="16" font-weight="600" text-anchor="end">techplan-hazel.vercel.app</text>
+</svg>

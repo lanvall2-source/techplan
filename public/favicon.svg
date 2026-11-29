@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#14283F"/>
+  <rect x="8" y="8" width="48" height="48" rx="12" fill="#1E3A5F" stroke="#2563EB" stroke-width="2"/>
+  <!-- Stylized Blueprint Grid lines -->
+  <line x1="16" y1="24" x2="48" y2="24" stroke="#3B82F6" stroke-width="1.5" stroke-dasharray="2 2" stroke-opacity="0.6"/>
+  <line x1="16" y1="36" x2="48" y2="36" stroke="#3B82F6" stroke-width="1.5" stroke-dasharray="2 2" stroke-opacity="0.6"/>
+  <line x1="16" y1="48" x2="48" y2="48" stroke="#3B82F6" stroke-width="1.5" stroke-dasharray="2 2" stroke-opacity="0.6"/>
+  <!-- Tower / Tech Structure -->
+  <path d="M20 50V26L32 16L44 26V50H36V34H28V50H20Z" fill="#3B82F6"/>
+  <path d="M28 34H36V50H28V34Z" fill="#60A5FA"/>
+  <circle cx="32" cy="24" r="3" fill="#10B981"/>
+</svg>
