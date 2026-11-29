@@ -26,6 +26,7 @@ export const ReportsCenter: React.FC = () => {
     effectiveAssignments,
     licenses,
     calculateFinancialEstimate,
+    loadSampleData,
   } = useTechPlan();
 
   const [activeReport, setActiveReport] = useState<"operations" | "kfsia" | "financials" | "officialForm">("operations");
@@ -489,8 +490,24 @@ export const ReportsCenter: React.FC = () => {
             effectiveProjects[0];
           if (!selectedProj) {
             return (
-              <div className="p-8 text-center text-slate-400">
-                선택된 프로젝트가 없습니다.
+              <div className="rounded-xl border border-slate-200 bg-white p-12 text-center shadow-xs">
+                <div className="mx-auto max-w-sm space-y-3">
+                  <FileText className="size-10 text-slate-300 mx-auto" />
+                  <div className="font-bold text-slate-700 text-sm">
+                    등록된 프로젝트가 없습니다
+                  </div>
+                  <p className="text-xs text-slate-500 leading-relaxed">
+                    한국소방시설협회(KFSIA) 별지 제24호 서식 감리원 배치(변경)통보서를 자동 생성하려면 프로젝트 정보가 필요합니다.
+                  </p>
+                  <div className="pt-2">
+                    <button
+                      onClick={loadSampleData}
+                      className="rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-500 transition shadow-xs"
+                    >
+                      표준 엔지니어링 샘플 데이터 불러오기
+                    </button>
+                  </div>
+                </div>
               </div>
             );
           }

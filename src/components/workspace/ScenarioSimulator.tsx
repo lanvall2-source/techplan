@@ -271,50 +271,68 @@ export const ScenarioSimulator: React.FC = () => {
           </form>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {scenarios.map((sc) => {
-            const isActive = sc.id === activeScenarioId;
-            return (
-              <div
-                key={sc.id}
-                onClick={() => setActiveScenarioId(sc.id)}
-                className={`rounded-lg border p-3.5 cursor-pointer transition ${
-                  isActive
-                    ? "border-purple-400 bg-purple-50/60 shadow-xs"
-                    : "border-slate-200 bg-white hover:border-slate-300"
-                }`}
+        {scenarios.length === 0 ? (
+          <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-xs text-slate-500 space-y-2">
+            <GitBranch className="size-6 text-slate-400 mx-auto" />
+            <div className="font-semibold text-slate-700">생성된 가상 시나리오가 없습니다</div>
+            <p className="max-w-md mx-auto text-slate-500 text-xs">
+              ‘+ 시나리오 추가’를 클릭하여 감리원 퇴사, 현장 공기 연장, 신규 채용 등의 가상 변수를 설정하고 법정 배치 충돌 및 면허 결손 영향을 안전하게 시뮬레이션해보세요.
+            </p>
+            {!isCreatingScenario && (
+              <button
+                onClick={() => setIsCreatingScenario(true)}
+                className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 transition"
               >
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-slate-900 text-xs truncate">{sc.name}</span>
-                  <div className="flex items-center gap-1.5">
-                    {isActive ? (
-                      <span className="rounded bg-purple-600 px-2 py-0.5 text-xs font-bold text-white shadow-xs">
-                        적용중
-                      </span>
-                    ) : (
-                      <span className="text-xs text-slate-500 font-semibold">선택</span>
-                    )}
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (confirm(`'${sc.name}' 시나리오를 삭제하시겠습니까?`)) {
-                          deleteScenario(sc.id);
-                        }
-                      }}
-                      className="p-1 text-slate-400 hover:text-rose-600"
-                    >
-                      <Trash2 className="size-3.5" />
-                    </button>
+                + 새 시나리오 생성
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {scenarios.map((sc) => {
+              const isActive = sc.id === activeScenarioId;
+              return (
+                <div
+                  key={sc.id}
+                  onClick={() => setActiveScenarioId(sc.id)}
+                  className={`rounded-lg border p-3.5 cursor-pointer transition ${
+                    isActive
+                      ? "border-purple-400 bg-purple-50/60 shadow-xs"
+                      : "border-slate-200 bg-white hover:border-slate-300"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-slate-900 text-xs truncate">{sc.name}</span>
+                    <div className="flex items-center gap-1.5">
+                      {isActive ? (
+                        <span className="rounded bg-purple-600 px-2 py-0.5 text-xs font-bold text-white shadow-xs">
+                          적용중
+                        </span>
+                      ) : (
+                        <span className="text-xs text-slate-500 font-semibold">선택</span>
+                      )}
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (confirm(`'${sc.name}' 시나리오를 삭제하시겠습니까?`)) {
+                            deleteScenario(sc.id);
+                          }
+                        }}
+                        className="p-1 text-slate-400 hover:text-rose-600"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                  <p className="mt-1 text-xs text-slate-600 line-clamp-1 font-medium">{sc.description}</p>
+                  <div className="mt-2 text-xs text-slate-500 font-medium">
+                    가상 변경 조건: <strong className="text-slate-800">{sc.changes.length}개</strong>
                   </div>
                 </div>
-                <p className="mt-1 text-xs text-slate-600 line-clamp-1 font-medium">{sc.description}</p>
-                <div className="mt-2 text-xs text-slate-500 font-medium">
-                  가상 변경 조건: <strong className="text-slate-800">{sc.changes.length}개</strong>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Main Sandbox Workspace when Active */}

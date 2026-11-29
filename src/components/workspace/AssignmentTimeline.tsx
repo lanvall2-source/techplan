@@ -29,6 +29,7 @@ export const AssignmentTimeline: React.FC = () => {
     addAssignment,
     deleteAssignment,
     setInspector,
+    loadSampleData,
   } = useTechPlan();
 
   // View Range: 1M, 3M, 6M, 12M
@@ -288,7 +289,34 @@ export const AssignmentTimeline: React.FC = () => {
 
             {/* Employee Rows */}
             <div className="divide-y divide-slate-100">
-              {filteredEmployees.map((emp) => {
+              {filteredEmployees.length === 0 ? (
+                <div className="py-16 text-center">
+                  <div className="mx-auto max-w-sm space-y-3">
+                    <Users className="size-10 text-slate-300 mx-auto" />
+                    <div className="font-bold text-slate-700 text-sm">
+                      {effectiveEmployees.length === 0
+                        ? "아직 등록된 기술인력이 없습니다."
+                        : "검색 또는 필터 조건에 일치하는 기술인이 없습니다."}
+                    </div>
+                    <p className="text-xs text-slate-500 leading-relaxed">
+                      {effectiveEmployees.length === 0
+                        ? "사내 기술인을 직접 등록하거나, 표준 엔지니어링 샘플 데이터를 불러와 간트 차트 배치 일정을 즉시 확인해보세요."
+                        : "검색어나 등급 필터를 초기화해보세요."}
+                    </p>
+                    {effectiveEmployees.length === 0 && (
+                      <div className="flex items-center justify-center gap-2 pt-2">
+                        <button
+                          onClick={loadSampleData}
+                          className="rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-500 transition shadow-xs"
+                        >
+                          표준 엔지니어링 샘플 데이터 불러오기
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                filteredEmployees.map((emp) => {
                 const { asns, conflicts } = analyzeEmployeeConflicts(emp.id);
                 const fireGrade =
                   emp.grades.find((g) => g.industry === "소방감리")?.grade || "-";
@@ -427,7 +455,8 @@ export const AssignmentTimeline: React.FC = () => {
                     </div>
                   </div>
                 );
-              })}
+              })
+              )}
             </div>
           </div>
         </div>

@@ -27,6 +27,7 @@ export const LicenseManager: React.FC = () => {
     addLicense,
     deleteLicense,
     activeScenarioId,
+    loadSampleData,
   } = useTechPlan();
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -218,7 +219,35 @@ export const LicenseManager: React.FC = () => {
         </h2>
 
         <div className="grid grid-cols-1 gap-5">
-          {licenses.map((lic) => {
+          {licenses.length === 0 ? (
+            <div className="rounded-xl border border-slate-200 bg-white p-12 text-center shadow-xs">
+              <div className="mx-auto max-w-sm space-y-3">
+                <Award className="size-10 text-slate-300 mx-auto" />
+                <div className="font-bold text-slate-700 text-sm">
+                  등록된 보유 면허 정보가 없습니다.
+                </div>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  회사가 보유한 소방공사감리업(전문/일반) 면허를 등록하여 법정 인력 유지 요건을 진단하거나,
+                  표준 엔지니어링 샘플 데이터를 불러와 즉시 확인해보세요.
+                </p>
+                <div className="flex items-center justify-center gap-2 pt-2">
+                  <button
+                    onClick={() => setIsAddModalOpen(true)}
+                    className="rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-500 transition shadow-xs"
+                  >
+                    + 면허 직접 등록
+                  </button>
+                  <button
+                    onClick={loadSampleData}
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+                  >
+                    표준 엔지니어링 샘플 데이터 불러오기
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            licenses.map((lic) => {
             const reqChecks = lic.requirements.map((r) => ({
               ...r,
               ...checkRequirementMet(r),
@@ -345,7 +374,8 @@ export const LicenseManager: React.FC = () => {
                 </div>
               </div>
             );
-          })}
+          })
+          )}
         </div>
       </div>
 

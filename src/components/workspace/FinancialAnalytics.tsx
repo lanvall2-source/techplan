@@ -20,6 +20,7 @@ export const FinancialAnalytics: React.FC = () => {
     effectiveAssignments,
     calculateFinancialEstimate,
     setInspector,
+    loadSampleData,
   } = useTechPlan();
 
   // Project by Project financial calculation
@@ -223,7 +224,30 @@ export const FinancialAnalytics: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {projectFinancials.map(({ project, assignedCount, estimate }) => {
+              {projectFinancials.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="py-16 text-center">
+                    <div className="mx-auto max-w-sm space-y-3">
+                      <TrendingUp className="size-10 text-slate-300 mx-auto" />
+                      <div className="font-bold text-slate-700 text-sm">
+                        분석 대상 프로젝트가 없습니다
+                      </div>
+                      <p className="text-xs text-slate-500 leading-relaxed">
+                        수행 중이거나 계약 예정인 프로젝트가 등록되면 수주액 대비 직접인건비, 간접비, 공헌이익이 실시간 산출됩니다.
+                      </p>
+                      <div className="flex items-center justify-center gap-2 pt-2">
+                        <button
+                          onClick={loadSampleData}
+                          className="rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-500 transition shadow-xs"
+                        >
+                          표준 엔지니어링 샘플 데이터 불러오기
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              ) : (
+                projectFinancials.map(({ project, assignedCount, estimate }) => {
                 const isProfitable = estimate.grossProfit > 0;
                 return (
                   <tr
@@ -285,7 +309,8 @@ export const FinancialAnalytics: React.FC = () => {
                     </td>
                   </tr>
                 );
-              })}
+              })
+              )}
             </tbody>
           </table>
         </div>
