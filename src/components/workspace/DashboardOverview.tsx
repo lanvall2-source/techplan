@@ -12,6 +12,8 @@ import {
   ShieldAlert,
   Clock,
   Layers,
+  FileText,
+  Award,
 } from "lucide-react";
 import { useTechPlan } from "@/lib/store/techPlanStore";
 import { calculateFireSupervisionRequirements } from "@/lib/rules/fireSupervision";
@@ -87,13 +89,20 @@ export const DashboardOverview: React.FC<DashboardProps> = ({ onNavigate }) => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            onClick={() => onNavigate("reports")}
+            className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition shadow-2xs"
+          >
+            <FileText className="size-3.5 text-blue-600" />
+            <span>KFSIA 법정 서식 및 공문</span>
+          </button>
           <button
             onClick={() => onNavigate("simulator")}
-            className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-blue-700 transition"
+            className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-blue-700 transition"
           >
-            <Sparkles className="size-4" />
-            <span>신규 수주 가능여부 검토하기</span>
+            <Sparkles className="size-3.5" />
+            <span>신규 수주 및 포트폴리오 검토</span>
           </button>
         </div>
       </div>
@@ -169,6 +178,75 @@ export const DashboardOverview: React.FC<DashboardProps> = ({ onNavigate }) => {
           <p className="mt-2 text-xs text-slate-600 border-t border-slate-100 pt-2">
             상주 {effectiveProjects.filter((p) => calculateFireSupervisionRequirements(p).supervisionType === "상주감리").length}건 · 일반감리 {effectiveProjects.filter((p) => calculateFireSupervisionRequirements(p).supervisionType === "일반감리").length}건
           </p>
+        </div>
+      </div>
+
+      {/* 3 Core Enterprise Action Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div
+          onClick={() => onNavigate("simulator")}
+          className="cursor-pointer rounded-xl border border-blue-200 bg-blue-50/40 p-4 hover:bg-blue-50/70 hover:border-blue-400 transition shadow-2xs group flex flex-col justify-between"
+        >
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5 rounded-md bg-blue-600 px-2 py-0.5 text-3xs font-bold text-white">
+                <Sparkles className="size-3" />
+                <span>지능형 의사결정</span>
+              </span>
+              <ArrowRight className="size-4 text-blue-600 group-hover:translate-x-1 transition" />
+            </div>
+            <h3 className="mt-2 text-sm font-bold text-slate-900">수주 포트폴리오 최적화 엔진</h3>
+            <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+              다중 프로젝트 동시 수주 시 사내 인력 자동 매칭, 상주 중복 위반 검증 및 최대 이익 조합을 즉시 산출합니다.
+            </p>
+          </div>
+          <div className="mt-3 text-3xs font-semibold text-blue-700 flex items-center gap-1">
+            <span>시뮬레이터 바로가기 →</span>
+          </div>
+        </div>
+
+        <div
+          onClick={() => onNavigate("reports")}
+          className="cursor-pointer rounded-xl border border-slate-200 bg-white p-4 hover:border-blue-300 hover:bg-slate-50 transition shadow-2xs group flex flex-col justify-between"
+        >
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5 rounded-md bg-slate-900 px-2 py-0.5 text-3xs font-bold text-white">
+                <FileText className="size-3" />
+                <span>법정 공문서</span>
+              </span>
+              <ArrowRight className="size-4 text-slate-400 group-hover:translate-x-1 transition" />
+            </div>
+            <h3 className="mt-2 text-sm font-bold text-slate-900">KFSIA 배치·변경통보서 (별지 제24호)</h3>
+            <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+              소방시설공사업법 제12조 법정 서식을 프로젝트별로 자동 생성하고 관공서 및 협회 제출용 A4로 인쇄합니다.
+            </p>
+          </div>
+          <div className="mt-3 text-3xs font-semibold text-slate-600 flex items-center gap-1">
+            <span>서식 센터 바로가기 →</span>
+          </div>
+        </div>
+
+        <div
+          onClick={() => onNavigate("licenses")}
+          className="cursor-pointer rounded-xl border border-slate-200 bg-white p-4 hover:border-blue-300 hover:bg-slate-50 transition shadow-2xs group flex flex-col justify-between"
+        >
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5 rounded-md bg-emerald-600 px-2 py-0.5 text-3xs font-bold text-white">
+                <Award className="size-3" />
+                <span>면허 안전</span>
+              </span>
+              <ArrowRight className="size-4 text-slate-400 group-hover:translate-x-1 transition" />
+            </div>
+            <h3 className="mt-2 text-sm font-bold text-slate-900">기업 면허 법정 등록기준 모니터</h3>
+            <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+              전문소방공사감리업 시행령 [별표 1] 기술사 1인 및 기계/전기 필수인력 등록기준을 100% 안전하게 유지 관리합니다.
+            </p>
+          </div>
+          <div className="mt-3 text-3xs font-semibold text-emerald-700 flex items-center gap-1">
+            <span>면허 관리 바로가기 →</span>
+          </div>
         </div>
       </div>
 

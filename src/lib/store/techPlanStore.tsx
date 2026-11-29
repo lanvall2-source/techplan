@@ -56,6 +56,14 @@ interface TechPlanContextType {
   isDemoMode: boolean;
   setIsDemoMode: (val: boolean) => void;
   resetToDemo: () => void;
+  restoreFromBackup: (backup: {
+    company?: Company;
+    employees?: Employee[];
+    projects?: Project[];
+    assignments?: Assignment[];
+    scenarios?: Scenario[];
+    licenses?: CompanyLicense[];
+  }) => void;
 
   company: Company;
   updateCompany: (company: Partial<Company>) => void;
@@ -463,6 +471,52 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
     } catch {}
   };
 
+  const restoreFromBackup = (backup: {
+    company?: Company;
+    employees?: Employee[];
+    projects?: Project[];
+    assignments?: Assignment[];
+    scenarios?: Scenario[];
+    licenses?: CompanyLicense[];
+  }) => {
+    if (backup.company) {
+      setCompany(backup.company);
+      try {
+        localStorage.setItem(STORAGE_KEYS.COMPANY, JSON.stringify(backup.company));
+      } catch {}
+    }
+    if (backup.employees && Array.isArray(backup.employees)) {
+      setEmployees(backup.employees);
+      try {
+        localStorage.setItem(STORAGE_KEYS.EMPLOYEES, JSON.stringify(backup.employees));
+      } catch {}
+    }
+    if (backup.projects && Array.isArray(backup.projects)) {
+      setProjects(backup.projects);
+      try {
+        localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(backup.projects));
+      } catch {}
+    }
+    if (backup.assignments && Array.isArray(backup.assignments)) {
+      setAssignments(backup.assignments);
+      try {
+        localStorage.setItem(STORAGE_KEYS.ASSIGNMENTS, JSON.stringify(backup.assignments));
+      } catch {}
+    }
+    if (backup.scenarios && Array.isArray(backup.scenarios)) {
+      setScenarios(backup.scenarios);
+      try {
+        localStorage.setItem(STORAGE_KEYS.SCENARIOS, JSON.stringify(backup.scenarios));
+      } catch {}
+    }
+    if (backup.licenses && Array.isArray(backup.licenses)) {
+      setLicenses(backup.licenses);
+      try {
+        localStorage.setItem(STORAGE_KEYS.LICENSES, JSON.stringify(backup.licenses));
+      } catch {}
+    }
+  };
+
   const updateSubscription = (
     plan: PlanTier,
     cycle: BillingCycle,
@@ -741,6 +795,7 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
         isDemoMode,
         setIsDemoMode,
         resetToDemo,
+        restoreFromBackup,
         company,
         updateCompany,
         employees,

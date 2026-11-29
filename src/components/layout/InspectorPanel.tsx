@@ -19,6 +19,7 @@ import { useTechPlan } from "@/lib/store/techPlanStore";
 import { calculateFireSupervisionRequirements } from "@/lib/rules/fireSupervision";
 import { LegalReportModal } from "@/components/common/LegalReportModal";
 import { StatutoryFilingModal } from "@/components/common/StatutoryFilingModal";
+import { EngineerCareerCertificateModal } from "@/components/common/EngineerCareerCertificateModal";
 
 export const InspectorPanel: React.FC = () => {
   const {
@@ -33,6 +34,7 @@ export const InspectorPanel: React.FC = () => {
 
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [isFilingOpen, setIsFilingOpen] = useState(false);
+  const [isCertOpen, setIsCertOpen] = useState(false);
 
   if (!inspector) return null;
 
@@ -146,6 +148,17 @@ export const InspectorPanel: React.FC = () => {
               <span>간접비 배부계수</span>
               <span>x{emp.overheadRate || 1.3}</span>
             </div>
+          </div>
+
+          {/* Certificate Action */}
+          <div className="border-t border-slate-200 pt-3">
+            <button
+              onClick={() => setIsCertOpen(true)}
+              className="w-full flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white hover:bg-blue-700 transition shadow-2xs"
+            >
+              <Award className="size-3.5" />
+              <span>감리원 경력확인서 (A4) 출력</span>
+            </button>
           </div>
         </div>
       );
@@ -279,6 +292,11 @@ export const InspectorPanel: React.FC = () => {
       ? effectiveProjects.find((p) => p.id === inspector.id)
       : null;
 
+  const activeEmployee =
+    inspector?.type === "employee"
+      ? effectiveEmployees.find((e) => e.id === inspector.id)
+      : null;
+
   return (
     <>
       <aside className="w-80 border-l border-slate-200 bg-white flex flex-col shrink-0 shadow-lg z-30">
@@ -342,6 +360,18 @@ export const InspectorPanel: React.FC = () => {
             .filter((a) => a.employee)}
           company={company}
           license={licenses[0]}
+        />
+      )}
+
+      {/* Engineer Career Certificate Modal */}
+      {isCertOpen && activeEmployee && (
+        <EngineerCareerCertificateModal
+          isOpen={isCertOpen}
+          onClose={() => setIsCertOpen(false)}
+          employee={activeEmployee}
+          assignments={effectiveAssignments}
+          projects={effectiveProjects}
+          company={company}
         />
       )}
     </>

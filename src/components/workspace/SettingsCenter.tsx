@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import {
   Settings,
   Building,
@@ -13,6 +13,7 @@ import {
   Clock,
   Sparkles,
   ArrowRight,
+  FileCheck,
 } from "lucide-react";
 import { useTechPlan } from "@/lib/store/techPlanStore";
 
@@ -26,11 +27,15 @@ export const SettingsCenter: React.FC<SettingsCenterProps> = ({ onNavigate }) =>
     currentUser,
     updateCompany,
     resetToDemo,
+    restoreFromBackup,
     effectiveEmployees,
     effectiveProjects,
     effectiveAssignments,
     scenarios,
+    licenses,
   } = useTechPlan();
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [companyForm, setCompanyForm] = useState({
     name: company.name,
@@ -58,6 +63,7 @@ export const SettingsCenter: React.FC<SettingsCenterProps> = ({ onNavigate }) =>
       projects: effectiveProjects,
       assignments: effectiveAssignments,
       scenarios,
+      licenses,
     };
 
     const blob = new Blob([JSON.stringify(backupData, null, 2)], {
@@ -66,9 +72,52 @@ export const SettingsCenter: React.FC<SettingsCenterProps> = ({ onNavigate }) =>
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `TechPlan_Backup_${new Date().toISOString().split("T")[0]}.json`;
+    a.download = `TechPlan_Backup_${company.name.replace(/[^a-zA-Z0-9가-힣]/g, "")}_${new Date().toISOString().split("T")[0]}.json`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  // Full Backup Import / Restore
+  const handleImportBackup = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const text = event.target?.result as string;
+        const data = JSON.parse(text);
+        if (!data || typeof data !== "object") {
+          throw new Error("유효한 백업 JSON 형식이 아닙니다.");
+        }
+
+        const empCount = Array.isArray(data.employees) ? data.employees.length : 0;
+        const projCount = Array.isArray(data.projects) ? data.projects.length : 0;
+        const asnCount = Array.isArray(data.assignments) ? data.assignments.length : 0;
+
+        if (
+          confirm(
+            `백업 파일 정보를 확인했습니다:\n- 회사명: ${data.company?.name || "기존 회사"}\n- 기술인력: ${empCount}명\n- 프로젝트: ${projCount}건\n- 배치내역: ${asnCount}건\n\n이 백업 데이터로 시스템을 복원하시겠습니까?`
+          )
+        ) {
+          restoreFromBackup({
+            company: data.company,
+            employees: data.employees,
+            projects: data.projects,
+            assignments: data.assignments,
+            scenarios: data.scenarios,
+            licenses: data.licenses,
+          });
+          setSaveMessage(`백업 파일에서 성공적으로 복원되었습니다 (인력 ${empCount}명, 프로젝트 ${projCount}건).`);
+          setTimeout(() => setSaveMessage(null), 4000);
+        }
+      } catch (err: any) {
+        alert(`백업 파일 불러오기 오류: ${err.message}`);
+      } finally {
+        if (fileInputRef.current) fileInputRef.current.value = "";
+      }
+    };
+    reader.readAsText(file);
   };
 
   return (
@@ -254,6 +303,31 @@ export const SettingsCenter: React.FC<SettingsCenterProps> = ({ onNavigate }) =>
                   <Download className="size-4 text-slate-500" />
                   <span>백업 다운로드</span>
                 </button>
+              </div>
+
+              <div className="border-t border-slate-100 pt-3 flex items-center justify-between">
+                <div>
+                  <div className="font-semibold text-slate-800">백업 파일 복원 (JSON)</div>
+                  <div className="text-xs text-slate-600 font-medium">
+                    이전에 다운로드한 백업 JSON 파일로부터 회사 데이터를 즉시 복원합니다.
+                  </div>
+                </div>
+                <div>
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    accept=".json"
+                    onChange={handleImportBackup}
+                    className="hidden"
+                  />
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
+                    className="flex items-center gap-1.5 rounded-lg bg-blue-50 border border-blue-200 px-3.5 py-2 text-xs font-bold text-blue-700 hover:bg-blue-100 shrink-0"
+                  >
+                    <Upload className="size-4 text-blue-600" />
+                    <span>백업 파일 불러오기</span>
+                  </button>
+                </div>
               </div>
 
               <div className="border-t border-slate-100 pt-3 flex items-center justify-between">

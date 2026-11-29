@@ -16,13 +16,17 @@ import {
   ChevronDown,
   X,
   FileSpreadsheet,
+  FileText,
 } from "lucide-react";
 import { useTechPlan } from "@/lib/store/techPlanStore";
 import { Employee, TechnicalGrade, EngineeringField, EmploymentStatus } from "@/types";
 import { exportEmployeesToExcel } from "@/lib/excel/exporter";
+import { EngineerCareerCertificateModal } from "@/components/common/EngineerCareerCertificateModal";
 
 export const PersonnelGrid: React.FC = () => {
   const {
+    company,
+    effectiveProjects,
     effectiveEmployees,
     effectiveAssignments,
     addEmployee,
@@ -31,6 +35,8 @@ export const PersonnelGrid: React.FC = () => {
     setInspector,
     resetToDemo,
   } = useTechPlan();
+
+  const [printingCertEmp, setPrintingCertEmp] = useState<Employee | null>(null);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [gradeFilter, setGradeFilter] = useState<string>("ALL");
@@ -569,6 +575,13 @@ export const PersonnelGrid: React.FC = () => {
                       >
                         <div className="flex items-center justify-center gap-1">
                           <button
+                            onClick={() => setPrintingCertEmp(emp)}
+                            title="감리원 기술자격 및 배치경력 확인서(A4) 출력"
+                            className="rounded p-1 text-slate-400 hover:bg-blue-50 hover:text-blue-700"
+                          >
+                            <FileText className="size-3.5" />
+                          </button>
+                          <button
                             onClick={() => setInspector({ type: "employee", id: emp.id })}
                             title="상세정보"
                             className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-blue-600"
@@ -766,6 +779,18 @@ export const PersonnelGrid: React.FC = () => {
             </form>
           </div>
         </div>
+      )}
+
+      {/* Engineer Career Certificate Modal */}
+      {printingCertEmp && (
+        <EngineerCareerCertificateModal
+          isOpen={!!printingCertEmp}
+          onClose={() => setPrintingCertEmp(null)}
+          employee={printingCertEmp}
+          assignments={effectiveAssignments}
+          projects={effectiveProjects}
+          company={company}
+        />
       )}
     </div>
   );
