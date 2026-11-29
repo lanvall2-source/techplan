@@ -49,10 +49,10 @@ export const LegalReportModal: React.FC<LegalReportModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 overflow-y-auto backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 p-4 sm:p-6 overflow-y-auto backdrop-blur-xs">
       <div className="relative w-full max-w-4xl rounded-2xl bg-white shadow-2xl overflow-hidden my-6 border border-slate-200">
-        {/* Modal Action Header (Hidden on Print) */}
-        <div className="flex items-center justify-between border-b border-slate-200 bg-slate-900 px-6 py-3.5 text-white print:hidden">
+        {/* Modal Action Header (Sticky & always reachable on scroll, hidden on Print) */}
+        <div className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-slate-900 px-6 py-3.5 text-white shadow-md print:hidden">
           <div className="flex items-center gap-2">
             <FileCheck className="size-5 text-blue-400" />
             <span className="font-bold text-sm">
