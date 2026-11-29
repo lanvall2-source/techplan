@@ -777,17 +777,42 @@ export const LandingPage: React.FC<LandingProps> = ({
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-slate-200 bg-white py-8 px-4 text-center text-xs text-slate-500">
-        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2 font-bold text-slate-800">
-            <Building2 className="size-4 text-blue-600" />
-            <span>TECHPLAN (테크플랜)</span>
+      <footer className="border-t border-slate-200 bg-white py-10 px-4 text-xs text-slate-500">
+        <div className="max-w-5xl mx-auto space-y-4">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div className="flex items-center gap-2 font-bold text-slate-900 text-sm">
+              <Building2 className="size-5 text-blue-600" />
+              <span>TECHPLAN (테크플랜)</span>
+              <span className="text-[11px] font-normal text-slate-600">| 소방·건설 엔지니어링 기술인력 배치 최적화 & 수주 의사결정 플랫폼</span>
+            </div>
+            <div className="flex items-center gap-4 text-slate-600 text-xs">
+              <span className="hover:text-blue-600 cursor-pointer">이용약관</span>
+              <span>·</span>
+              <span className="hover:text-blue-600 cursor-pointer font-medium text-slate-700">개인정보처리방침</span>
+              <span>·</span>
+              <span className="hover:text-blue-600 cursor-pointer">전자세금계산서 발행안내</span>
+            </div>
           </div>
-          <div>
-            소방·건설·감리 엔지니어링 기업을 위한 기술인력 배치 최적화 & 수주 의사결정 플랫폼
-          </div>
-          <div className="text-xs text-slate-500 font-medium">
-            © 2026 TECHPLAN. All rights reserved.
+
+          <div className="flex flex-col sm:flex-row items-start justify-between gap-4 text-slate-600 text-[11px] leading-relaxed">
+            <div className="space-y-1">
+              <div>
+                <span className="font-semibold text-slate-700">상호명:</span> 트리니티 (Trinity) <span className="mx-1.5 text-slate-300">|</span> 
+                <span className="font-semibold text-slate-700">대표자:</span> 김성우 <span className="mx-1.5 text-slate-300">|</span> 
+                <span className="font-semibold text-slate-700">사업자등록번호:</span> <span className="font-mono">412-11-52425</span>
+              </div>
+              <div>
+                <span className="font-semibold text-slate-700">사업장 소재지:</span> 서울특별시 광진구 용마산로32길 23, 301호(중곡동, 덕산빌라) <span className="mx-1.5 text-slate-300">|</span> 
+                <span className="font-semibold text-slate-700">업태/종목:</span> 도매 및 소매업 / 전자상거래 소매업
+              </div>
+              <div>
+                <span className="font-semibold text-slate-700">고객지원 & B2B 세금계산서 문의:</span> support@techplan.kr
+              </div>
+            </div>
+            <div className="text-right sm:text-right text-slate-600 shrink-0">
+              <p className="font-medium text-slate-600">© 2026 트리니티 (TECHPLAN). All rights reserved.</p>
+              <p className="text-[10px] text-slate-500 mt-0.5">안전하고 투명한 국세청 홈택스 전자세금계산서 100% 정식 발행</p>
+            </div>
           </div>
         </div>
       </footer>

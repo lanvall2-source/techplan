@@ -171,7 +171,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
         supplyAmount,
         vatAmount,
         dueDate: dueDateStr,
-        account: "IBK기업은행 020-2026-1129-01 (주)테크플랜",
+        account: "카카오뱅크 3333-17-1196633 김성우(트리니티)",
         appliedAt: new Date().toISOString(),
       };
       setCompletedDetails(details);
@@ -181,7 +181,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
   };
 
   const handleCopyAccount = () => {
-    navigator.clipboard.writeText("020-2026-1129-01");
+    navigator.clipboard.writeText("3333-17-1196633");
     setIsCopiedAccount(true);
     setTimeout(() => setIsCopiedAccount(false), 2000);
   };
@@ -379,20 +379,48 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
                   </div>
                 </div>
 
-                {/* Bank Account Info Box */}
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2 text-xs">
+                {/* Service Provider (공급자) Info Box */}
+                <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-3.5 space-y-2 text-xs">
                   <div className="font-bold text-slate-800 flex items-center justify-between">
-                    <span>전용 법인 입금 계좌</span>
+                    <span className="flex items-center gap-1.5 text-blue-950 font-bold">
+                      <Building2 className="size-3.5 text-blue-600" />
+                      서비스 공급자(발행처) 정보
+                    </span>
+                    <span className="text-[11px] font-semibold text-blue-700 bg-blue-100/70 border border-blue-200 rounded px-1.5 py-0.5">
+                      사업자등록 확인완료
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-1 pt-0.5 text-[11px] text-slate-600">
+                    <div><span className="text-slate-600">상호(법인명):</span> <strong className="text-slate-800 font-bold">트리니티</strong></div>
+                    <div><span className="text-slate-600">사업자등록번호:</span> <strong className="text-slate-800 font-mono font-bold">412-11-52425</strong></div>
+                    <div><span className="text-slate-600">대표자명:</span> <strong className="text-slate-800">김성우</strong></div>
+                    <div><span className="text-slate-600">업태 / 종목:</span> <span className="text-slate-800">도매 및 소매업 / 전자상거래 소매업</span></div>
+                    <div className="col-span-2"><span className="text-slate-600">사업장 주소:</span> <span className="text-slate-800">서울특별시 광진구 용마산로32길 23, 301호(중곡동, 덕산빌라)</span></div>
+                  </div>
+                </div>
+
+                {/* Bank Account Info Box */}
+                <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-3.5 space-y-2 text-xs">
+                  <div className="font-bold text-slate-800 flex items-center justify-between">
+                    <span className="text-amber-950 font-bold">전용 사업자 입금 계좌</span>
                     <span className="text-slate-500 font-normal">입금기한: {dueDateStr}까지</span>
                   </div>
-                  <div className="flex items-center justify-between bg-white p-2.5 rounded-lg border border-slate-200">
-                    <span className="font-mono font-bold text-slate-900 text-sm">
-                      IBK기업은행 020-2026-1129-01 (주)테크플랜
-                    </span>
+                  <div className="flex items-center justify-between bg-white p-2.5 rounded-lg border border-slate-200 shadow-2xs">
+                    <div className="flex items-center gap-2">
+                      <span className="rounded bg-yellow-400 px-1.5 py-0.5 text-[11px] font-black text-slate-900">
+                        카카오뱅크
+                      </span>
+                      <span className="font-mono font-bold text-slate-900 text-sm">
+                        3333-17-1196633
+                      </span>
+                      <span className="text-xs text-slate-600 font-medium">
+                        (예금주: 김성우(트리니티))
+                      </span>
+                    </div>
                     <button
                       type="button"
                       onClick={handleCopyAccount}
-                      className="flex items-center gap-1 rounded bg-slate-100 hover:bg-slate-200 px-2 py-1 text-slate-700 text-xs font-semibold transition"
+                      className="flex items-center gap-1 rounded bg-slate-100 hover:bg-slate-200 px-2 py-1 text-slate-700 text-xs font-semibold transition cursor-pointer"
                     >
                       {isCopiedAccount ? <Check className="size-3 text-emerald-600" /> : <Copy className="size-3" />}
                       <span>{isCopiedAccount ? "복사됨" : "복사"}</span>
@@ -457,7 +485,15 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
                     <span className="font-mono text-slate-700">{completedDetails.invoiceNo}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-500">세금계산서 발행처</span>
+                    <span className="text-slate-500">공급자(발행처)</span>
+                    <span className="font-bold text-slate-800">트리니티 (412-11-52425)</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">입금 전용 계좌</span>
+                    <span className="font-mono font-bold text-slate-900">카카오뱅크 3333-17-1196633 김성우(트리니티)</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">계산서 수신처</span>
                     <span className="font-mono text-slate-700">{completedDetails.taxEmail}</span>
                   </div>
                   <div className="flex justify-between font-semibold text-emerald-800">
