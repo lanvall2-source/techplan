@@ -12,9 +12,14 @@ import {
   CheckCircle2,
   HelpCircle,
   Check,
+  User,
+  LogOut,
+  LogIn,
+  UserPlus,
 } from "lucide-react";
 import { useTechPlan } from "@/lib/store/techPlanStore";
 import { HelpGuideModal } from "@/components/common/HelpGuideModal";
+import { AuthModal } from "@/components/common/AuthModal";
 
 interface HeaderProps {
   currentView: "landing" | "workspace";
@@ -29,8 +34,20 @@ export const Header: React.FC<HeaderProps> = ({
   activeMenu,
   setActiveMenu,
 }) => {
-  const { isDemoMode, company, effectiveEmployees, effectiveProjects, resetToDemo } =
-    useTechPlan();
+  const {
+    isDemoMode,
+    company,
+    effectiveEmployees,
+    effectiveProjects,
+    resetToDemo,
+    currentUser,
+    isAuthenticated,
+    logout,
+    isAuthModalOpen,
+    setIsAuthModalOpen,
+    authModalDefaultTab,
+    openAuthModal,
+  } = useTechPlan();
 
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [showResetToast, setShowResetToast] = useState(false);
@@ -51,12 +68,27 @@ export const Header: React.FC<HeaderProps> = ({
     }
   };
 
+  const handleNavigateWorkspace = () => {
+    if (!isAuthenticated) {
+      openAuthModal("login");
+    } else {
+      setCurrentView("workspace");
+    }
+  };
+
+  const handleLogout = () => {
+    if (window.confirm("로그아웃 하시겠습니까?")) {
+      logout();
+      setCurrentView("landing");
+    }
+  };
+
   return (
     <>
       <header className="sticky top-0 z-40 w-full border-b border-slate-700 bg-[#14283F] text-white shadow-md">
-        <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between px-4 sm:px-6 gap-4">
+        <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between px-4 sm:px-6 gap-3">
           {/* Brand & Mode Switch */}
-          <div className="flex items-center gap-4 shrink-0">
+          <div className="flex items-center gap-3 shrink-0">
             <button
               onClick={() => setCurrentView("landing")}
               className="flex items-center gap-2.5 text-left transition hover:opacity-90 shrink-0"
@@ -90,7 +122,7 @@ export const Header: React.FC<HeaderProps> = ({
                 서비스 소개
               </button>
               <button
-                onClick={() => setCurrentView("workspace")}
+                onClick={handleNavigateWorkspace}
                 className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition ${
                   currentView === "workspace"
                     ? "bg-blue-600 text-white shadow"
@@ -105,6 +137,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Center / Right KPIs & Actions */}
           <div className="flex items-center gap-2.5 shrink-0">
+            {/* Demo vs Real Badge */}
             {isDemoMode ? (
               <div className="hidden 2xl:flex items-center gap-2 rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-1 text-xs text-amber-200">
                 <span className="relative flex size-2">
@@ -118,7 +151,7 @@ export const Header: React.FC<HeaderProps> = ({
               <div className="hidden 2xl:flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-200">
                 <CheckCircle2 className="size-4 text-emerald-400" />
                 <span className="font-semibold text-emerald-100">{company.name}</span>
-                <span className="text-emerald-300">(실제 데이터 모드)</span>
+                <span className="text-emerald-300">(실제 기업 모드)</span>
               </div>
             )}
 
@@ -142,40 +175,68 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               onClick={() => setIsHelpOpen(true)}
               title="이용 가이드 및 법령 매뉴얼"
-              className="flex items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-800/90 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700 hover:text-white transition shadow-sm shrink-0 whitespace-nowrap"
+              className="flex items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-800/90 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700 hover:text-white transition shadow-sm shrink-0 whitespace-nowrap"
             >
               <HelpCircle className="size-3.5 text-blue-400" />
               <span>사용 가이드</span>
             </button>
 
-            {/* Reset Demo Button */}
+            {/* Reset Demo Button (only in demo mode & workspace) */}
             {isDemoMode && currentView === "workspace" && (
               <button
                 onClick={handleResetToDemo}
                 title="가상 데모 데이터를 초기 상태로 리셋합니다"
-                className="flex items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-800/90 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-rose-900/40 hover:border-rose-500 hover:text-rose-200 transition shadow-sm shrink-0 whitespace-nowrap"
+                className="flex items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-800/90 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-rose-900/40 hover:border-rose-500 hover:text-rose-200 transition shadow-sm shrink-0 whitespace-nowrap"
               >
                 <RotateCcw className="size-3 text-amber-400" />
                 <span>데모 초기화</span>
               </button>
             )}
 
-            {/* CTA to Workspace if on landing */}
-            {currentView === "landing" ? (
-              <button
-                onClick={() => setCurrentView("workspace")}
-                className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow hover:bg-blue-500 transition shrink-0 whitespace-nowrap"
-              >
-                <span>데모 워크스페이스 열기</span>
-                <ChevronRight className="size-3.5" />
-              </button>
+            {/* Auth Section */}
+            {isAuthenticated && currentUser ? (
+              <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-800/90 px-3 py-1 text-xs text-slate-200">
+                  <User className="size-3.5 text-blue-400" />
+                  <span className="font-semibold text-white">{currentUser.name}</span>
+                  <span className="text-slate-400 hidden xl:inline">({currentUser.companyName})</span>
+                </div>
+                <button
+                  onClick={handleLogout}
+                  title="로그아웃"
+                  className="flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition whitespace-nowrap"
+                >
+                  <LogOut className="size-3.5" />
+                  <span className="hidden sm:inline">로그아웃</span>
+                </button>
+              </div>
             ) : (
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  onClick={() => openAuthModal("login")}
+                  className="flex items-center gap-1 rounded-lg border border-slate-600 bg-slate-800/90 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700 hover:text-white transition shadow-sm whitespace-nowrap"
+                >
+                  <LogIn className="size-3.5 text-slate-400" />
+                  <span>로그인</span>
+                </button>
+                <button
+                  onClick={() => openAuthModal("signup")}
+                  className="flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow hover:bg-blue-500 transition whitespace-nowrap"
+                >
+                  <UserPlus className="size-3.5" />
+                  <span>기업 가입</span>
+                </button>
+              </div>
+            )}
+
+            {/* CTA to Simulator if in workspace */}
+            {currentView === "workspace" && (
               <button
                 onClick={() => setActiveMenu("simulator")}
                 className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow hover:bg-blue-500 transition shrink-0 whitespace-nowrap"
               >
                 <Sparkles className="size-3.5" />
-                <span>신규 수주 시뮬레이터</span>
+                <span>수주 시뮬레이터</span>
               </button>
             )}
           </div>
@@ -194,6 +255,13 @@ export const Header: React.FC<HeaderProps> = ({
       <HelpGuideModal
         isOpen={isHelpOpen}
         onClose={() => setIsHelpOpen(false)}
+      />
+
+      {/* Corporate Authentication Modal */}
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        defaultTab={authModalDefaultTab}
       />
     </>
   );

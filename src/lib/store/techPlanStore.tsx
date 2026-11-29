@@ -7,6 +7,8 @@ import {
   Scenario,
   ScenarioChange,
   FinancialEstimate,
+  UserAccount,
+  IndustryType,
 } from "@/types";
 import {
   DEMO_COMPANY,
@@ -22,6 +24,25 @@ interface InspectorSelection {
 }
 
 interface TechPlanContextType {
+  // Auth & Session
+  currentUser: UserAccount | null;
+  isAuthenticated: boolean;
+  login: (email: string, password: string) => { success: boolean; message: string };
+  signup: (data: {
+    email: string;
+    password: string;
+    name: string;
+    companyName: string;
+    businessNumber?: string;
+    industry: IndustryType;
+  }) => { success: boolean; message: string };
+  loginAsDemo: () => void;
+  logout: () => void;
+  isAuthModalOpen: boolean;
+  setIsAuthModalOpen: (open: boolean) => void;
+  authModalDefaultTab: "login" | "signup" | "demo";
+  openAuthModal: (tab?: "login" | "signup" | "demo") => void;
+
   isDemoMode: boolean;
   setIsDemoMode: (val: boolean) => void;
   resetToDemo: () => void;
@@ -73,6 +94,19 @@ interface TechPlanContextType {
 
 const TechPlanContext = createContext<TechPlanContextType | null>(null);
 
+const DEFAULT_DEMO_USER: UserAccount = {
+  id: "USR-DEMO-001",
+  email: "demo@techplan.kr",
+  password: "demo",
+  name: "김대표",
+  companyName: "한빛소방기술단(주)",
+  businessNumber: "123-45-67890",
+  industry: "소방감리",
+  role: "admin",
+  createdAt: "2026-01-01",
+  isDemoUser: true,
+};
+
 const STORAGE_KEYS = {
   MODE: "techplan_mode_v1",
   COMPANY: "techplan_company_v1",
@@ -80,11 +114,37 @@ const STORAGE_KEYS = {
   PROJECTS: "techplan_projects_v1",
   ASSIGNMENTS: "techplan_assignments_v1",
   SCENARIOS: "techplan_scenarios_v1",
+  CURRENT_USER: "techplan_current_user_v1",
+  ACCOUNTS: "techplan_accounts_v1",
 };
 
 export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
+  const [accounts, setAccounts] = useState<UserAccount[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.ACCOUNTS);
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return [DEFAULT_DEMO_USER];
+  });
+
+  const [currentUser, setCurrentUser] = useState<UserAccount | null>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return DEFAULT_DEMO_USER;
+  });
+
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authModalDefaultTab, setAuthModalDefaultTab] = useState<"login" | "signup" | "demo">("login");
+
+  const openAuthModal = (tab: "login" | "signup" | "demo" = "login") => {
+    setAuthModalDefaultTab(tab);
+    setIsAuthModalOpen(true);
+  };
+
   const [isDemoMode, setIsDemoMode] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.MODE);
@@ -206,6 +266,134 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
     setActiveScenarioId(null);
     setIsDemoMode(true);
     setInspector(null);
+  };
+
+  const signup = (data: {
+    email: string;
+    password: string;
+    name: string;
+    companyName: string;
+    businessNumber?: string;
+    industry: IndustryType;
+  }) => {
+    const trimmedEmail = data.email.trim().toLowerCase();
+    if (accounts.some((a) => a.email.toLowerCase() === trimmedEmail)) {
+      return { success: false, message: "이미 등록되어 있는 이메일 계정입니다. 로그인을 진행해주세요." };
+    }
+
+    const newUser: UserAccount = {
+      id: "USR-" + Date.now(),
+      email: trimmedEmail,
+      password: data.password,
+      name: data.name.trim(),
+      companyName: data.companyName.trim(),
+      businessNumber: data.businessNumber?.trim() || "000-00-00000",
+      industry: data.industry,
+      role: "admin",
+      createdAt: new Date().toISOString().split("T")[0],
+      isDemoUser: false,
+    };
+
+    const newCompany: Company = {
+      id: "COMP-" + Date.now(),
+      name: data.companyName.trim(),
+      businessNumber: data.businessNumber?.trim() || "000-00-00000",
+      ceoName: data.name.trim(),
+      industry: data.industry,
+      phone: "02-1234-5678",
+      email: trimmedEmail,
+      isDemo: false,
+    };
+
+    const updatedAccounts = [...accounts, newUser];
+    setAccounts(updatedAccounts);
+    setCurrentUser(newUser);
+    setCompany(newCompany);
+    setIsDemoMode(false);
+    // New company starts fresh for genuine company management
+    setEmployees([]);
+    setProjects([]);
+    setAssignments([]);
+    setActiveScenarioId(null);
+    setIsAuthModalOpen(false);
+
+    try {
+      localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(updatedAccounts));
+      localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(newUser));
+      localStorage.setItem(STORAGE_KEYS.COMPANY, JSON.stringify(newCompany));
+      localStorage.setItem(STORAGE_KEYS.MODE, JSON.stringify(false));
+      localStorage.setItem(STORAGE_KEYS.EMPLOYEES, JSON.stringify([]));
+      localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify([]));
+      localStorage.setItem(STORAGE_KEYS.ASSIGNMENTS, JSON.stringify([]));
+    } catch (e) {
+      console.warn("Storage save error", e);
+    }
+
+    return { success: true, message: `'${data.companyName}' 기업 등록 및 회원가입이 완료되었습니다!` };
+  };
+
+  const login = (email: string, password: string) => {
+    const trimmedEmail = email.trim().toLowerCase();
+    const found = accounts.find((a) => a.email.toLowerCase() === trimmedEmail);
+    if (!found) {
+      return { success: false, message: "등록되지 않은 이메일 계정입니다. 회원가입을 먼저 진행해주세요." };
+    }
+    if (found.password && found.password !== password) {
+      return { success: false, message: "비밀번호가 일치하지 않습니다. 다시 확인해주세요." };
+    }
+
+    setCurrentUser(found);
+    setIsDemoMode(!!found.isDemoUser);
+    setIsAuthModalOpen(false);
+
+    if (found.isDemoUser) {
+      setCompany(DEMO_COMPANY);
+      setEmployees(DEMO_EMPLOYEES);
+      setProjects(DEMO_PROJECTS);
+      setAssignments(DEMO_ASSIGNMENTS);
+    } else {
+      setCompany((prev) => ({
+        ...prev,
+        name: found.companyName,
+        ceoName: found.name,
+        email: found.email,
+        industry: found.industry,
+        isDemo: false,
+      }));
+    }
+
+    try {
+      localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(found));
+      localStorage.setItem(STORAGE_KEYS.MODE, JSON.stringify(!!found.isDemoUser));
+    } catch (e) {}
+
+    return { success: true, message: `환영합니다, ${found.name}님!` };
+  };
+
+  const loginAsDemo = () => {
+    setCurrentUser(DEFAULT_DEMO_USER);
+    setIsDemoMode(true);
+    setCompany(DEMO_COMPANY);
+    setEmployees(DEMO_EMPLOYEES);
+    setProjects(DEMO_PROJECTS);
+    setAssignments(DEMO_ASSIGNMENTS);
+    setIsAuthModalOpen(false);
+
+    try {
+      localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(DEFAULT_DEMO_USER));
+      localStorage.setItem(STORAGE_KEYS.MODE, JSON.stringify(true));
+      localStorage.setItem(STORAGE_KEYS.COMPANY, JSON.stringify(DEMO_COMPANY));
+      localStorage.setItem(STORAGE_KEYS.EMPLOYEES, JSON.stringify(DEMO_EMPLOYEES));
+      localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(DEMO_PROJECTS));
+      localStorage.setItem(STORAGE_KEYS.ASSIGNMENTS, JSON.stringify(DEMO_ASSIGNMENTS));
+    } catch (e) {}
+  };
+
+  const logout = () => {
+    setCurrentUser(null);
+    try {
+      localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+    } catch {}
   };
 
   // Derive Effective Data based on Active Scenario (Non-destructive)
@@ -412,6 +600,17 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
   return (
     <TechPlanContext.Provider
       value={{
+        currentUser,
+        isAuthenticated: !!currentUser,
+        login,
+        signup,
+        loginAsDemo,
+        logout,
+        isAuthModalOpen,
+        setIsAuthModalOpen,
+        authModalDefaultTab,
+        openAuthModal,
+
         isDemoMode,
         setIsDemoMode,
         resetToDemo,

@@ -15,14 +15,19 @@ import {
   ChevronUp,
   ExternalLink,
   Laptop,
+  UserPlus,
 } from "lucide-react";
 import { calculateFireSupervisionRequirements } from "@/lib/rules/fireSupervision";
 
 interface LandingProps {
   onEnterWorkspace: () => void;
+  onOpenSignup?: () => void;
 }
 
-export const LandingPage: React.FC<LandingProps> = ({ onEnterWorkspace }) => {
+export const LandingPage: React.FC<LandingProps> = ({
+  onEnterWorkspace,
+  onOpenSignup,
+}) => {
   // Free quick legal calculator state
   const [calcBuilding, setCalcBuilding] = useState<"일반건축물" | "아파트" | "공장및창고" | "특수시설">("일반건축물");
   const [calcArea, setCalcArea] = useState<number>(45000);
@@ -91,19 +96,27 @@ export const LandingPage: React.FC<LandingProps> = ({ onEnterWorkspace }) => {
 
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3.5">
             <button
-              onClick={onEnterWorkspace}
+              onClick={onOpenSignup || onEnterWorkspace}
               className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-7 py-3.5 text-sm font-bold text-white hover:bg-blue-500 transition shadow-lg shadow-blue-600/30"
             >
-              <Laptop className="size-4" />
-              <span>회원가입 없이 가상 회사 데모 체험하기</span>
+              <UserPlus className="size-4" />
+              <span>신규 기업 회원가입 시작</span>
               <ArrowRight className="size-4" />
+            </button>
+
+            <button
+              onClick={onEnterWorkspace}
+              className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl border border-slate-600 bg-slate-800/80 px-6 py-3.5 text-sm font-semibold text-slate-200 hover:bg-slate-700 transition"
+            >
+              <Sparkles className="size-4 text-amber-400" />
+              <span>가상 회사 데모 바로 체험</span>
             </button>
 
             <a
               href="#free-calculator"
-              className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl border border-slate-600 bg-slate-800/80 px-6 py-3.5 text-sm font-semibold text-slate-200 hover:bg-slate-700 transition"
+              className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/40 px-5 py-3.5 text-sm font-medium text-slate-300 hover:text-white transition"
             >
-              <span>무료 법령 간편 계산기</span>
+              <span>무료 법령 계산기</span>
             </a>
           </div>
 

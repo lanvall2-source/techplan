@@ -196,3 +196,22 @@ export interface FinancialEstimate {
     subtotal: number;
   }[];
 }
+
+// 12. 사용자 계정 및 인증
+export interface UserAccount {
+  id: string;
+  email: string;
+  password?: string;
+  name: string;
+  companyName: string;
+  businessNumber?: string;
+  industry: IndustryType;
+  role: "admin" | "manager" | "viewer";
+  createdAt: string;
+  isDemoUser?: boolean;
+}
+
+export interface AuthSession {
+  user: UserAccount | null;
+  isAuthenticated: boolean;
+}

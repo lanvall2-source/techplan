@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from "react";
-import { TechPlanProvider } from "@/lib/store/techPlanStore";
+import { TechPlanProvider, useTechPlan } from "@/lib/store/techPlanStore";
 import { Header } from "@/components/layout/Header";
 import { Sidebar, SidebarMenuId } from "@/components/layout/Sidebar";
 import { InspectorPanel } from "@/components/layout/InspectorPanel";
 import { initGA4, trackPageView } from "@/lib/ga4";
+import { Building2, Sparkles, ArrowRight } from "lucide-react";
 
 // Workspace Views
 import { DashboardOverview } from "@/components/workspace/DashboardOverview";
@@ -24,6 +25,7 @@ const WorkspaceContent: React.FC<{
   currentView: "landing" | "workspace";
   setCurrentView: (v: "landing" | "workspace") => void;
 }> = ({ currentView, setCurrentView }) => {
+  const { isAuthenticated, openAuthModal, loginAsDemo } = useTechPlan();
   const [activeMenu, setActiveMenu] = useState<SidebarMenuId>("dashboard");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
@@ -44,7 +46,66 @@ const WorkspaceContent: React.FC<{
           activeMenu={activeMenu}
           setActiveMenu={(m) => setActiveMenu(m as SidebarMenuId)}
         />
-        <LandingPage onEnterWorkspace={() => setCurrentView("workspace")} />
+        <LandingPage
+          onEnterWorkspace={() => {
+            if (isAuthenticated) {
+              setCurrentView("workspace");
+            } else {
+              loginAsDemo();
+              setCurrentView("workspace");
+            }
+          }}
+          onOpenSignup={() => openAuthModal("signup")}
+        />
+      </div>
+    );
+  }
+
+  // Protected route gate
+  if (!isAuthenticated) {
+    return (
+      <div className="flex h-screen flex-col overflow-hidden bg-[#F5F7FA]">
+        <Header
+          currentView={currentView}
+          setCurrentView={setCurrentView}
+          activeMenu={activeMenu}
+          setActiveMenu={(m) => setActiveMenu(m as SidebarMenuId)}
+        />
+        <div className="flex-1 flex items-center justify-center p-6">
+          <div className="max-w-md w-full rounded-2xl bg-white border border-slate-200 p-8 text-center shadow-lg space-y-5 animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex size-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 mx-auto">
+              <Building2 className="size-8 text-blue-600" />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-slate-900">기업용 워크스페이스 로그인 필요</h2>
+              <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
+                TECHPLAN 기술인력 배치 최적화 및 신규 수주 검토 솔루션을 이용하시려면 기업 계정으로 로그인하거나 신규 등록해주세요.
+              </p>
+            </div>
+            <div className="space-y-2.5 pt-2">
+              <button
+                onClick={() => openAuthModal("signup")}
+                className="w-full flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-xs font-bold text-white hover:bg-blue-500 shadow transition"
+              >
+                <span>신규 기업 회원가입</span>
+                <ArrowRight className="size-3.5" />
+              </button>
+              <button
+                onClick={() => openAuthModal("login")}
+                className="w-full flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white py-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+              >
+                <span>기존 계정으로 로그인</span>
+              </button>
+              <button
+                onClick={loginAsDemo}
+                className="w-full flex items-center justify-center gap-2 rounded-xl border border-amber-200 bg-amber-50/70 py-2.5 text-xs font-semibold text-amber-800 hover:bg-amber-100 transition"
+              >
+                <Sparkles className="size-3.5 text-amber-500" />
+                <span>가상 데모 계정으로 1초 체험하기</span>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }

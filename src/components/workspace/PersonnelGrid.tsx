@@ -29,6 +29,7 @@ export const PersonnelGrid: React.FC = () => {
     updateEmployee,
     deleteEmployee,
     setInspector,
+    resetToDemo,
   } = useTechPlan();
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -412,8 +413,36 @@ export const PersonnelGrid: React.FC = () => {
             <tbody className="divide-y divide-slate-100">
               {processedEmployees.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="py-12 text-center text-slate-400">
-                    일치하는 기술인력 데이터가 없습니다.
+                  <td colSpan={9} className="py-16 text-center">
+                    <div className="mx-auto max-w-sm space-y-3">
+                      <Users className="size-10 text-slate-300 mx-auto" />
+                      <div className="font-bold text-slate-700 text-sm">
+                        {effectiveEmployees.length === 0
+                          ? "아직 등록된 기술인력이 없습니다."
+                          : "검색 또는 필터 조건에 일치하는 기술인이 없습니다."}
+                      </div>
+                      <p className="text-xs text-slate-500 leading-relaxed">
+                        {effectiveEmployees.length === 0
+                          ? "회사의 기존 인력 엑셀 파일을 업로드하거나, 신규 기술인을 직접 등록하여 배치를 시작하세요."
+                          : "필터를 초기화하거나 검색어를 변경해보세요."}
+                      </p>
+                      {effectiveEmployees.length === 0 && (
+                        <div className="flex items-center justify-center gap-2 pt-2">
+                          <button
+                            onClick={() => setIsAddModalOpen(true)}
+                            className="rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-500 transition shadow-xs"
+                          >
+                            + 신규 기술인 직접 등록
+                          </button>
+                          <button
+                            onClick={resetToDemo}
+                            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+                          >
+                            가상 예시 데이터 불러오기
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ) : (

@@ -298,8 +298,30 @@ export const ProjectList: React.FC = () => {
             <tbody className="divide-y divide-slate-100">
               {filteredProjects.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-400">
-                    일치하는 프로젝트가 없습니다.
+                  <td colSpan={8} className="py-16 text-center">
+                    <div className="mx-auto max-w-sm space-y-3">
+                      <Briefcase className="size-10 text-slate-300 mx-auto" />
+                      <div className="font-bold text-slate-700 text-sm">
+                        {effectiveProjects.length === 0
+                          ? "아직 등록된 프로젝트가 없습니다."
+                          : "검색 또는 필터 조건에 일치하는 프로젝트가 없습니다."}
+                      </div>
+                      <p className="text-xs text-slate-500 leading-relaxed">
+                        {effectiveProjects.length === 0
+                          ? "신규 수주 사업을 등록하거나 [신규 수주 시뮬레이터]에서 적합 인력을 검토해보세요."
+                          : "필터를 초기화하거나 검색어를 변경해보세요."}
+                      </p>
+                      {effectiveProjects.length === 0 && (
+                        <div className="flex items-center justify-center gap-2 pt-2">
+                          <button
+                            onClick={() => setIsAddModalOpen(true)}
+                            className="rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-500 transition shadow-xs"
+                          >
+                            + 신규 프로젝트 등록
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ) : (
