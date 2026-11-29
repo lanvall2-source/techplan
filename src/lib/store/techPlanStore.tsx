@@ -102,31 +102,37 @@ interface TechPlanContextType {
 
 const TechPlanContext = createContext<TechPlanContextType | null>(null);
 
-const DEFAULT_DEMO_USER: UserAccount = {
-  id: "USR-DEMO-001",
-  email: "demo@techplan.kr",
-  password: "demo",
-  name: "김대표",
-  companyName: "한빛소방기술단(주)",
-  businessNumber: "123-45-67890",
-  industry: "소방감리",
-  role: "admin",
-  createdAt: "2026-01-01",
-  isDemoUser: true,
-  subscription: {
-    plan: "professional",
-    billingCycle: "yearly",
-    status: "trial",
-    trialStartDate: "2026-11-01",
-    trialEndDate: "2026-12-01",
-    trialDaysLeft: 30,
-    monthlyAmount: 99000,
-    maxEngineers: 50,
-    maxProjects: 20,
-    autoRenew: false,
-    taxInvoiceEmail: "demo@techplan.kr",
-  },
+const getDemoUser = (): UserAccount => {
+  const now = new Date();
+  const end = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+  return {
+    id: "USR-DEMO-001",
+    email: "demo@techplan.kr",
+    password: "demo",
+    name: "김대표",
+    companyName: "한빛소방기술단(주)",
+    businessNumber: "123-45-67890",
+    industry: "소방감리",
+    role: "admin",
+    createdAt: "2026-01-01",
+    isDemoUser: true,
+    subscription: {
+      plan: "professional",
+      billingCycle: "yearly",
+      status: "trial",
+      trialStartDate: now.toISOString().split("T")[0],
+      trialEndDate: end.toISOString().split("T")[0],
+      trialDaysLeft: 30,
+      monthlyAmount: 99000,
+      maxEngineers: 50,
+      maxProjects: 20,
+      autoRenew: false,
+      taxInvoiceEmail: "demo@techplan.kr",
+    },
+  };
 };
+
+const DEFAULT_DEMO_USER: UserAccount = getDemoUser();
 
 const STORAGE_KEYS = {
   MODE: "techplan_mode_v1",

@@ -234,7 +234,11 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
               </span>
             </div>
             <p className="mt-1.5 text-slate-500 text-[11px]">
-              체험 만료 예정일: <strong className="text-slate-700">{sub.trialEndDate}</strong>
+              {sub.status === "trial" ? (
+                <>체험 만료 예정일: <strong className="text-slate-700">{sub.trialEndDate}</strong></>
+              ) : (
+                <>정기 결제 갱신일: <strong className="text-slate-700">{sub.trialEndDate}</strong></>
+              )}
             </p>
           </div>
 

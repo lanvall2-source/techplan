@@ -138,10 +138,10 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           {/* Center / Right KPIs & Actions */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             {/* Demo vs Real Badge */}
             {isDemoMode ? (
-              <div className="hidden lg:flex items-center gap-2 rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-1 text-xs text-amber-200">
+              <div className="hidden xl:flex items-center gap-2 rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-1 text-xs text-amber-200">
                 <span className="relative flex size-2">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75"></span>
                   <span className="relative inline-flex size-2 rounded-full bg-amber-500"></span>
@@ -150,7 +150,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <span className="text-amber-300">(가상 데모 모드)</span>
               </div>
             ) : (
-              <div className="hidden lg:flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-200">
+              <div className="hidden xl:flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-200">
                 <CheckCircle2 className="size-4 text-emerald-400" />
                 <span className="font-semibold text-emerald-100">{company.name}</span>
                 <span className="text-emerald-300">(실제 기업 모드)</span>
@@ -159,7 +159,7 @@ export const Header: React.FC<HeaderProps> = ({
 
             {/* Quick Metrics (visible in workspace) */}
             {currentView === "workspace" && (
-              <div className="hidden lg:flex items-center gap-3 text-xs text-slate-200 border-x border-slate-700 px-3 py-1 shrink-0">
+              <div className="hidden 2xl:flex items-center gap-3 text-xs text-slate-200 border-x border-slate-700 px-3 py-1 shrink-0">
                 <div className="flex items-center gap-1.5">
                   <Users className="size-3.5 text-blue-400" />
                   <span>기술인</span>
