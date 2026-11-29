@@ -200,7 +200,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 : "border-transparent text-slate-600 hover:text-slate-900"
             }`}
           >
-            신규 기업 회원가입
+            신규 기업 가입 (30일 무료)
           </button>
           <button
             type="button"
@@ -288,6 +288,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {/* Tab 2: 신규 기업 회원가입 */}
         {activeTab === "signup" && (
           <form onSubmit={handleSignupSubmit} className="p-6 space-y-3.5">
+            {/* 30-Day Free Trial Notice Banner */}
+            <div className="rounded-lg bg-blue-50 border border-blue-200 p-3 text-xs text-blue-900 flex items-start gap-2.5">
+              <Sparkles className="size-4 shrink-0 text-blue-600 mt-0.5" />
+              <div>
+                <strong className="font-bold text-blue-950">가입 즉시 30일간 무료 체험 (카드 등록 불필요)</strong>
+                <p className="text-[11px] text-blue-700 mt-0.5">
+                  프로페셔널 플랜의 모든 기능이 30일간 무료로 제공되며, 체험 종료 후 자동 결제되지 않습니다.
+                </p>
+              </div>
+            </div>
+
             {signupError && (
               <div className="rounded-lg bg-rose-50 border border-rose-200 p-2.5 text-xs text-rose-700 flex items-center gap-2">
                 <AlertCircle className="size-4 shrink-0 text-rose-600" />

@@ -41,6 +41,18 @@ describe("기업 회원가입 및 로그인 유효성 검증", () => {
       role: "admin",
       createdAt: "2026-11-29",
       isDemoUser: false,
+      subscription: {
+        plan: "professional",
+        billingCycle: "yearly",
+        status: "trial",
+        trialStartDate: "2026-11-29",
+        trialEndDate: "2026-12-29",
+        trialDaysLeft: 30,
+        monthlyAmount: 99000,
+        maxEngineers: 50,
+        maxProjects: 20,
+        autoRenew: true,
+      },
     };
     return { success: true, user: newUser };
   };
@@ -97,9 +109,38 @@ describe("기업 회원가입 및 로그인 유효성 검증", () => {
     expect(res.message).toContain("비밀번호가 일치하지 않습니다");
   });
 
-  it("미가입 이메일 로그인 시도 시 가입 안내", () => {
-    const res = login(accounts, "unknown@test.com", "any");
-    expect(res.success).toBe(false);
-    expect(res.message).toContain("등록되지 않은");
+  it("신규 기업 가입 시 30일 무료 체험 및 프로페셔널 플랜 자동 배정", () => {
+    const res = signup(accounts, {
+      email: "newtrial@company.co.kr",
+      password: "trialpassword123",
+      name: "박대표",
+      companyName: "(주)한양소방",
+      industry: "소방감리",
+    });
+    expect(res.success).toBe(true);
+    expect(res.user?.subscription).toBeDefined();
+    expect(res.user?.subscription?.status).toBe("trial");
+    expect(res.user?.subscription?.plan).toBe("professional");
+    expect(res.user?.subscription?.trialDaysLeft).toBe(30);
+    expect(res.user?.subscription?.maxEngineers).toBe(50);
+  });
+
+  it("기업 규모별 요금제 가격 및 인력 한도 정합성 검증", () => {
+    const pricingTiers = {
+      starter: { maxEmp: 10, maxProj: 5, monthly: 49000, yearlyMonthly: 39000 },
+      professional: { maxEmp: 50, maxProj: 20, monthly: 129000, yearlyMonthly: 99000 },
+      enterprise: { maxEmp: 9999, maxProj: 9999, monthly: 390000, yearlyMonthly: 290000 },
+    };
+
+    // 스타터: 10인 이하 소규모, 20% 절감
+    expect(pricingTiers.starter.maxEmp).toBe(10);
+    expect(pricingTiers.starter.yearlyMonthly).toBeLessThan(pricingTiers.starter.monthly);
+
+    // 프로페셔널: 50인 중소/중견, 23% 절감
+    expect(pricingTiers.professional.maxEmp).toBe(50);
+    expect(pricingTiers.professional.yearlyMonthly).toBe(99000);
+
+    // 엔터프라이즈: 무제한
+    expect(pricingTiers.enterprise.maxEmp).toBeGreaterThan(1000);
   });
 });

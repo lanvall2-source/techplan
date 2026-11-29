@@ -17,6 +17,7 @@ import { FinancialAnalytics } from "@/components/workspace/FinancialAnalytics";
 import { ExcelCenter } from "@/components/workspace/ExcelCenter";
 import { LegalCenter } from "@/components/workspace/LegalCenter";
 import { SettingsCenter } from "@/components/workspace/SettingsCenter";
+import { BillingPlanCenter } from "@/components/workspace/BillingPlanCenter";
 
 // Landing View
 import { LandingPage } from "@/components/landing/LandingPage";
@@ -130,8 +131,10 @@ const WorkspaceContent: React.FC<{
         return <ExcelCenter />;
       case "legal":
         return <LegalCenter />;
+      case "billing":
+        return <BillingPlanCenter onNavigate={(m) => setActiveMenu(m)} />;
       case "settings":
-        return <SettingsCenter />;
+        return <SettingsCenter onNavigate={(m) => setActiveMenu(m as SidebarMenuId)} />;
       default:
         return <DashboardOverview onNavigate={(m) => setActiveMenu(m)} />;
     }

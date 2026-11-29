@@ -16,6 +16,8 @@ import {
   LogOut,
   LogIn,
   UserPlus,
+  Clock,
+  CreditCard,
 } from "lucide-react";
 import { useTechPlan } from "@/lib/store/techPlanStore";
 import { HelpGuideModal } from "@/components/common/HelpGuideModal";
@@ -196,6 +198,24 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Auth Section */}
             {isAuthenticated && currentUser ? (
               <div className="flex items-center gap-2 shrink-0">
+                {/* 30-Day Free Trial Badge */}
+                {currentUser.subscription?.status === "trial" && (
+                  <button
+                    onClick={() => {
+                      setCurrentView("workspace");
+                      setActiveMenu("billing");
+                    }}
+                    title="30일 무료 체험 현황 및 요금제 관리"
+                    className="hidden sm:flex items-center gap-1.5 rounded-full border border-blue-400/50 bg-blue-500/20 px-2.5 py-1 text-xs text-blue-200 hover:bg-blue-500/30 transition shrink-0"
+                  >
+                    <Clock className="size-3 text-blue-300" />
+                    <span>무료체험</span>
+                    <span className="rounded bg-blue-600 px-1.5 py-0.2 text-[10px] font-bold text-white">
+                      D-{currentUser.subscription?.trialDaysLeft ?? 30}
+                    </span>
+                  </button>
+                )}
+
                 <div className="flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-800/90 px-3 py-1 text-xs text-slate-200">
                   <User className="size-3.5 text-blue-400" />
                   <span className="font-semibold text-white">{currentUser.name}</span>

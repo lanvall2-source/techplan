@@ -11,6 +11,7 @@ import {
   Award,
   TrendingUp,
   Settings,
+  CreditCard,
   ChevronLeft,
   ChevronRight,
   HelpCircle,
@@ -28,6 +29,7 @@ export type SidebarMenuId =
   | "legal"
   | "licenses"
   | "financials"
+  | "billing"
   | "settings";
 
 interface SidebarProps {
@@ -57,7 +59,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   collapsed,
   setCollapsed,
 }) => {
-  const { effectiveEmployees, effectiveProjects } = useTechPlan();
+  const { effectiveEmployees, effectiveProjects, currentUser } = useTechPlan();
 
   const menuGroups: MenuGroup[] = [
     {
@@ -84,7 +86,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       group: "수주 및 의사결정",
       items: [
-        { id: "simulator", label: "신규 수주 검토", icon: Sparkles, ready: true, badge: "AI대체룰" },
+        { id: "simulator", label: "신규 수주 검토", icon: Sparkles, ready: true, badge: "법정기준" },
         { id: "scenarios", label: "가상 시뮬레이션", icon: GitBranch, ready: true, badge: "스냅샷" },
         { id: "financials", label: "수익성 분석", icon: TrendingUp, ready: true },
       ],
@@ -95,6 +97,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
         { id: "excel", label: "엑셀 연동 센터", icon: FileSpreadsheet, ready: true },
         { id: "legal", label: "법령센터 (소방감리)", icon: BookOpen, ready: true },
         { id: "licenses", label: "면허 관리", icon: Award, ready: false, badge: "준비중" },
+        {
+          id: "billing",
+          label: "구독 및 요금제",
+          icon: CreditCard,
+          ready: true,
+          badge:
+            currentUser?.subscription?.status === "trial"
+              ? `D-${currentUser.subscription.trialDaysLeft}`
+              : "구독중",
+        },
         { id: "settings", label: "설정 및 백업", icon: Settings, ready: true },
       ],
     },

@@ -197,7 +197,24 @@ export interface FinancialEstimate {
   }[];
 }
 
-// 12. 사용자 계정 및 인증
+// 12. 사용자 계정, 구독 및 인증
+export type PlanTier = "starter" | "professional" | "enterprise";
+export type BillingCycle = "monthly" | "yearly";
+
+export interface SubscriptionInfo {
+  plan: PlanTier;
+  billingCycle: BillingCycle;
+  status: "trial" | "active" | "past_due" | "cancelled";
+  trialStartDate: string; // YYYY-MM-DD
+  trialEndDate: string; // YYYY-MM-DD
+  trialDaysLeft: number;
+  monthlyAmount: number;
+  maxEngineers: number;
+  maxProjects: number;
+  autoRenew: boolean;
+  taxInvoiceEmail?: string;
+}
+
 export interface UserAccount {
   id: string;
   email: string;
@@ -209,6 +226,7 @@ export interface UserAccount {
   role: "admin" | "manager" | "viewer";
   createdAt: string;
   isDemoUser?: boolean;
+  subscription?: SubscriptionInfo;
 }
 
 export interface AuthSession {

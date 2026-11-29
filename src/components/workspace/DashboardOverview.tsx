@@ -23,6 +23,7 @@ interface DashboardProps {
 export const DashboardOverview: React.FC<DashboardProps> = ({ onNavigate }) => {
   const {
     company,
+    currentUser,
     effectiveEmployees,
     effectiveProjects,
     effectiveAssignments,
@@ -63,6 +64,15 @@ export const DashboardOverview: React.FC<DashboardProps> = ({ onNavigate }) => {
             <span className="text-xs font-semibold uppercase tracking-wider text-blue-600">
               기업용 종합 의사결정 현황판
             </span>
+            {currentUser?.subscription?.status === "trial" && (
+              <button
+                onClick={() => onNavigate("billing")}
+                className="flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-xs font-bold text-blue-800 hover:bg-blue-100 transition shadow-2xs"
+              >
+                <span>30일 무료 체험 (D-{currentUser.subscription.trialDaysLeft}일)</span>
+                <span className="text-blue-500 font-normal">· 플랜 관리 →</span>
+              </button>
+            )}
             {activeScenarioId && (
               <span className="rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-bold text-purple-700 animate-pulse">
                 가상 시나리오 적용 중

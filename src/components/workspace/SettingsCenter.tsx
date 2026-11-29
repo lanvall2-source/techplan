@@ -9,12 +9,21 @@ import {
   CheckCircle2,
   AlertTriangle,
   HardDrive,
+  CreditCard,
+  Clock,
+  Sparkles,
+  ArrowRight,
 } from "lucide-react";
 import { useTechPlan } from "@/lib/store/techPlanStore";
 
-export const SettingsCenter: React.FC = () => {
+interface SettingsCenterProps {
+  onNavigate?: (menu: string) => void;
+}
+
+export const SettingsCenter: React.FC<SettingsCenterProps> = ({ onNavigate }) => {
   const {
     company,
+    currentUser,
     updateCompany,
     resetToDemo,
     effectiveEmployees,
@@ -162,8 +171,59 @@ export const SettingsCenter: React.FC = () => {
           </form>
         </div>
 
-        {/* Right: Data Backup & Reset */}
+        {/* Right: Subscription & Data Backup */}
         <div className="space-y-4">
+          {/* Subscription & Plan Status Card */}
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3.5">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
+                <CreditCard className="size-4 text-blue-600" />
+                <span>기업 구독 및 요금제 현황</span>
+              </h3>
+              {currentUser?.subscription?.status === "trial" ? (
+                <span className="flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+                  <Clock className="size-3 text-amber-600" />
+                  <span>30일 무료 체험 (D-{currentUser.subscription.trialDaysLeft}일)</span>
+                </span>
+              ) : (
+                <span className="flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+                  <CheckCircle2 className="size-3 text-emerald-600" />
+                  <span>정기 유료 플랜 이용 중</span>
+                </span>
+              )}
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div>
+                <div className="font-bold text-slate-900 text-sm flex items-center gap-2">
+                  <span>
+                    {currentUser?.subscription?.plan === "starter"
+                      ? "스타터 플랜"
+                      : currentUser?.subscription?.plan === "professional"
+                      ? "프로페셔널 플랜 (표준 B2B)"
+                      : "엔터프라이즈 맞춤 플랜"}
+                  </span>
+                  <span className="rounded bg-blue-100 px-2 py-0.2 text-[10px] font-bold text-blue-700">
+                    {currentUser?.subscription?.billingCycle === "yearly" ? "연간결제" : "월간결제"}
+                  </span>
+                </div>
+                <div className="text-slate-500 mt-1">
+                  기술인력 한도: <strong>{currentUser?.subscription?.maxEngineers ?? 50}인</strong> · 프로젝트 한도: <strong>{currentUser?.subscription?.maxProjects ?? 20}건</strong>
+                </div>
+              </div>
+              {onNavigate && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate("billing")}
+                  className="rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-700 transition shadow-xs flex items-center gap-1.5 shrink-0 self-start sm:self-auto"
+                >
+                  <Sparkles className="size-3.5" />
+                  <span>플랜 전환 / 요금제 관리</span>
+                </button>
+              )}
+            </div>
+          </div>
+
           <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
             <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2 border-b border-slate-100 pb-2.5">
               <HardDrive className="size-4 text-blue-600" />

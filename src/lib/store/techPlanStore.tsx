@@ -9,6 +9,9 @@ import {
   FinancialEstimate,
   UserAccount,
   IndustryType,
+  PlanTier,
+  BillingCycle,
+  SubscriptionInfo,
 } from "@/types";
 import {
   DEMO_COMPANY,
@@ -38,6 +41,11 @@ interface TechPlanContextType {
   }) => { success: boolean; message: string };
   loginAsDemo: () => void;
   logout: () => void;
+  updateSubscription: (
+    plan: PlanTier,
+    cycle: BillingCycle,
+    status?: "trial" | "active"
+  ) => void;
   isAuthModalOpen: boolean;
   setIsAuthModalOpen: (open: boolean) => void;
   authModalDefaultTab: "login" | "signup" | "demo";
@@ -105,6 +113,19 @@ const DEFAULT_DEMO_USER: UserAccount = {
   role: "admin",
   createdAt: "2026-01-01",
   isDemoUser: true,
+  subscription: {
+    plan: "professional",
+    billingCycle: "yearly",
+    status: "trial",
+    trialStartDate: "2026-11-01",
+    trialEndDate: "2026-12-01",
+    trialDaysLeft: 30,
+    monthlyAmount: 99000,
+    maxEngineers: 50,
+    maxProjects: 20,
+    autoRenew: false,
+    taxInvoiceEmail: "demo@techplan.kr",
+  },
 };
 
 const STORAGE_KEYS = {
@@ -281,6 +302,22 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
       return { success: false, message: "이미 등록되어 있는 이메일 계정입니다. 로그인을 진행해주세요." };
     }
 
+    const today = new Date();
+    const endDate = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
+    const defaultSub: SubscriptionInfo = {
+      plan: "professional",
+      billingCycle: "yearly",
+      status: "trial",
+      trialStartDate: today.toISOString().split("T")[0],
+      trialEndDate: endDate.toISOString().split("T")[0],
+      trialDaysLeft: 30,
+      monthlyAmount: 99000,
+      maxEngineers: 50,
+      maxProjects: 20,
+      autoRenew: true,
+      taxInvoiceEmail: trimmedEmail,
+    };
+
     const newUser: UserAccount = {
       id: "USR-" + Date.now(),
       email: trimmedEmail,
@@ -290,8 +327,9 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
       businessNumber: data.businessNumber?.trim() || "000-00-00000",
       industry: data.industry,
       role: "admin",
-      createdAt: new Date().toISOString().split("T")[0],
+      createdAt: today.toISOString().split("T")[0],
       isDemoUser: false,
+      subscription: defaultSub,
     };
 
     const newCompany: Company = {
@@ -393,6 +431,53 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
     setCurrentUser(null);
     try {
       localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+    } catch {}
+  };
+
+  const updateSubscription = (
+    plan: PlanTier,
+    cycle: BillingCycle,
+    status: "trial" | "active" = "active"
+  ) => {
+    if (!currentUser) return;
+    const amounts: Record<PlanTier, { monthly: number; yearly: number }> = {
+      starter: { monthly: 49000, yearly: 39000 },
+      professional: { monthly: 129000, yearly: 99000 },
+      enterprise: { monthly: 390000, yearly: 290000 },
+    };
+    const maxLimits: Record<PlanTier, { emp: number; proj: number }> = {
+      starter: { emp: 10, proj: 5 },
+      professional: { emp: 50, proj: 20 },
+      enterprise: { emp: 9999, proj: 9999 },
+    };
+
+    const updatedUser: UserAccount = {
+      ...currentUser,
+      subscription: {
+        plan,
+        billingCycle: cycle,
+        status,
+        trialStartDate: currentUser.subscription?.trialStartDate || new Date().toISOString().split("T")[0],
+        trialEndDate: currentUser.subscription?.trialEndDate || new Date().toISOString().split("T")[0],
+        trialDaysLeft: status === "active" ? 0 : (currentUser.subscription?.trialDaysLeft ?? 30),
+        monthlyAmount: amounts[plan][cycle],
+        maxEngineers: maxLimits[plan].emp,
+        maxProjects: maxLimits[plan].proj,
+        autoRenew: true,
+        taxInvoiceEmail: currentUser.subscription?.taxInvoiceEmail || currentUser.email,
+      },
+    };
+
+    setCurrentUser(updatedUser);
+    setAccounts((prev) =>
+      prev.map((acc) => (acc.id === updatedUser.id ? updatedUser : acc))
+    );
+    try {
+      localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(updatedUser));
+      const updatedAccounts = accounts.map((acc) =>
+        acc.id === updatedUser.id ? updatedUser : acc
+      );
+      localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(updatedAccounts));
     } catch {}
   };
 
@@ -606,6 +691,7 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
         signup,
         loginAsDemo,
         logout,
+        updateSubscription,
         isAuthModalOpen,
         setIsAuthModalOpen,
         authModalDefaultTab,
