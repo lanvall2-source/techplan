@@ -139,7 +139,7 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="flex items-center gap-2.5 shrink-0">
             {/* Demo vs Real Badge */}
             {isDemoMode ? (
-              <div className="hidden 2xl:flex items-center gap-2 rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-1 text-xs text-amber-200">
+              <div className="hidden lg:flex items-center gap-2 rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-1 text-xs text-amber-200">
                 <span className="relative flex size-2">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75"></span>
                   <span className="relative inline-flex size-2 rounded-full bg-amber-500"></span>
@@ -148,7 +148,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <span className="text-amber-300">(가상 데모 모드)</span>
               </div>
             ) : (
-              <div className="hidden 2xl:flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-200">
+              <div className="hidden lg:flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-200">
                 <CheckCircle2 className="size-4 text-emerald-400" />
                 <span className="font-semibold text-emerald-100">{company.name}</span>
                 <span className="text-emerald-300">(실제 기업 모드)</span>
@@ -199,7 +199,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <div className="flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-800/90 px-3 py-1 text-xs text-slate-200">
                   <User className="size-3.5 text-blue-400" />
                   <span className="font-semibold text-white">{currentUser.name}</span>
-                  <span className="text-slate-400 hidden xl:inline">({currentUser.companyName})</span>
+                  <span className="text-slate-400 hidden sm:inline">({currentUser.companyName})</span>
                 </div>
                 <button
                   onClick={handleLogout}
@@ -262,6 +262,7 @@ export const Header: React.FC<HeaderProps> = ({
         isOpen={isAuthModalOpen}
         onClose={() => setIsAuthModalOpen(false)}
         defaultTab={authModalDefaultTab}
+        onSuccessNavigate={() => setCurrentView("workspace")}
       />
     </>
   );

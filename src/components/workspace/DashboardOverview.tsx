@@ -153,7 +153,7 @@ export const DashboardOverview: React.FC<DashboardProps> = ({ onNavigate }) => {
               {effectiveProjects.filter((p) => p.status === "실제수행중" || p.status === "계약예정").length}건
             </span>
             <span className="text-xs text-slate-600 font-medium">
-              (검토 2건)
+              ({effectiveProjects.filter((p) => p.status === "입찰검토중").length}건 검토)
             </span>
           </div>
           <p className="mt-2 text-xs text-slate-600 border-t border-slate-100 pt-2">

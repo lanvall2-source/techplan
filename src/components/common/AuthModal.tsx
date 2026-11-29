@@ -20,16 +20,31 @@ interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   defaultTab?: "login" | "signup" | "demo";
+  onSuccessNavigate?: () => void;
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({
   isOpen,
   onClose,
   defaultTab = "login",
+  onSuccessNavigate,
 }) => {
   const { login, signup, loginAsDemo } = useTechPlan();
 
   const [activeTab, setActiveTab] = useState<"login" | "signup" | "demo">(defaultTab);
+
+  // Sync activeTab and reset states whenever modal opens or defaultTab changes
+  React.useEffect(() => {
+    if (isOpen) {
+      setActiveTab(defaultTab);
+      setLoginError("");
+      setSignupError("");
+      setSignupSuccess("");
+      setLoginPassword("");
+      setSignupPassword("");
+      setConfirmPassword("");
+    }
+  }, [isOpen, defaultTab]);
 
   // Login form state
   const [loginEmail, setLoginEmail] = useState("");
@@ -67,6 +82,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     if (!res.success) {
       setLoginError(res.message);
     } else {
+      onSuccessNavigate?.();
       onClose();
     }
   };
@@ -115,13 +131,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     } else {
       setSignupSuccess(res.message);
       setTimeout(() => {
+        onSuccessNavigate?.();
         onClose();
-      }, 1000);
+      }, 700);
     }
   };
 
   const handleDemoQuickLogin = () => {
     loginAsDemo();
+    onSuccessNavigate?.();
     onClose();
   };
 
