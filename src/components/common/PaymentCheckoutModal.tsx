@@ -49,6 +49,13 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
   const [completedDetails, setCompletedDetails] = useState<any>(null);
   const [isCopiedAccount, setIsCopiedAccount] = useState(false);
 
+  useEffect(() => {
+    if (isOpen) {
+      setIsCompleted(false);
+      setIsProcessing(false);
+    }
+  }, [isOpen, planTier, billingCycle]);
+
   // Price calculations
   const priceTable: Record<PlanTier, { monthly: number; yearlyMonthly: number; name: string }> = {
     starter: { monthly: 49000, yearlyMonthly: 39000, name: "스타터 플랜 (최대 10인)" },

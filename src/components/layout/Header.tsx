@@ -177,7 +177,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               onClick={() => setIsHelpOpen(true)}
               title="이용 가이드 및 법령 매뉴얼"
-              className="flex items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-800/90 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700 hover:text-white transition shadow-sm shrink-0 whitespace-nowrap"
+              className="hidden lg:flex items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-800/90 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700 hover:text-white transition shadow-sm shrink-0 whitespace-nowrap"
             >
               <HelpCircle className="size-3.5 text-blue-400" />
               <span>사용 가이드</span>
@@ -188,7 +188,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 onClick={handleResetToDemo}
                 title="가상 데모 데이터를 초기 상태로 리셋합니다"
-                className="flex items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-800/90 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-rose-900/40 hover:border-rose-500 hover:text-rose-200 transition shadow-sm shrink-0 whitespace-nowrap"
+                className="hidden xl:flex items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-800/90 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-rose-900/40 hover:border-rose-500 hover:text-rose-200 transition shadow-sm shrink-0 whitespace-nowrap"
               >
                 <RotateCcw className="size-3 text-amber-400" />
                 <span>데모 초기화</span>

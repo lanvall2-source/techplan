@@ -73,7 +73,7 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
 
   const handleCheckoutSuccess = (paymentType: "card" | "tax_invoice") => {
     updateSubscription(targetPlanTier, billingCycle, "active");
-    setIsCheckoutOpen(false);
+    // Modal keeps open to display the completed receipt & Trinity account details, then closes on user confirmation
     showToast(
       paymentType === "card"
         ? `'${targetPlanTier === "starter" ? "스타터" : targetPlanTier === "professional" ? "프로페셔널" : "엔터프라이즈"}' 플랜 카드 결제가 승인되어 유료 구독이 활성화되었습니다!`
