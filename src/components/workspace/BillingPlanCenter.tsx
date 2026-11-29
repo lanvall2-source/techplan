@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useTechPlan } from "@/lib/store/techPlanStore";
 import { PlanTier, BillingCycle } from "@/types";
+import { PaymentCheckoutModal } from "@/components/common/PaymentCheckoutModal";
 
 interface BillingPlanCenterProps {
   onNavigate?: (menu: any) => void;
@@ -38,6 +39,8 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
     currentUser?.subscription?.billingCycle || "yearly"
   );
   const [selectedPlanModal, setSelectedPlanModal] = useState<PlanTier | null>(null);
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [targetPlanTier, setTargetPlanTier] = useState<PlanTier>("professional");
   const [taxInvoiceEmail, setTaxInvoiceEmail] = useState(
     currentUser?.subscription?.taxInvoiceEmail || currentUser?.email || ""
   );
@@ -63,10 +66,18 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
   };
 
   const handlePlanSelect = (tier: PlanTier) => {
-    updateSubscription(tier, billingCycle, "active");
-    setSelectedPlanModal(null);
+    setTargetPlanTier(tier);
+    setIsCheckoutOpen(true);
+  };
+  const handleOpenCheckout = handlePlanSelect;
+
+  const handleCheckoutSuccess = (paymentType: "card" | "tax_invoice") => {
+    updateSubscription(targetPlanTier, billingCycle, "active");
+    setIsCheckoutOpen(false);
     showToast(
-      `'${tier === "starter" ? "스타터" : tier === "professional" ? "프로페셔널" : "엔터프라이즈"}' 플랜으로 성공적으로 전환되었습니다.`
+      paymentType === "card"
+        ? `'${targetPlanTier === "starter" ? "스타터" : targetPlanTier === "professional" ? "프로페셔널" : "엔터프라이즈"}' 플랜 카드 결제가 승인되어 유료 구독이 활성화되었습니다!`
+        : `'${targetPlanTier === "starter" ? "스타터" : targetPlanTier === "professional" ? "프로페셔널" : "엔터프라이즈"}' 플랜 전자세금계산서 청구가 접수되었습니다. (7일간 선지급 유예로 즉시 이용 가능)`
     );
   };
 
@@ -204,14 +215,11 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
 
           <div className="flex items-center gap-2 shrink-0">
             <button
-              onClick={() => {
-                const target = document.getElementById("plans-section");
-                target?.scrollIntoView({ behavior: "smooth" });
-              }}
+              onClick={() => handleOpenCheckout(sub.plan || "professional")}
               className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-blue-700 transition"
             >
               <Sparkles className="size-3.5" />
-              <span>유료 플랜 전환 / 연장</span>
+              <span>유료 플랜 결제 / 세금계산서 청구</span>
             </button>
           </div>
         </div>
@@ -439,7 +447,7 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
                           : "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
                       }`}
                     >
-                      <span>{plan.id === "enterprise" ? "엔터프라이즈 신청" : "이 플랜으로 전환"}</span>
+                      <span>{plan.id === "enterprise" ? "엔터프라이즈 결제/청구 신청" : "이 플랜 결제 / 세금계산서 청구"}</span>
                       <ArrowRight className="size-3.5" />
                     </button>
                   )}
@@ -565,6 +573,16 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
           </div>
         </div>
       </div>
+      {/* PortOne Payment & B2B Tax Invoice Checkout Modal */}
+      {isCheckoutOpen && (
+        <PaymentCheckoutModal
+          isOpen={isCheckoutOpen}
+          onClose={() => setIsCheckoutOpen(false)}
+          planTier={targetPlanTier}
+          billingCycle={billingCycle}
+          onSuccess={handleCheckoutSuccess}
+        />
+      )}
     </div>
   );
 };
