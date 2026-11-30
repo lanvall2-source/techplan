@@ -928,7 +928,37 @@ export const LandingPage: React.FC<LandingProps> = ({
               <span>TECHPLAN (테크플랜)</span>
               <span className="text-[11px] font-normal text-slate-600">| 소방·건설 엔지니어링 기술인력 배치 최적화 & 수주 의사결정 플랫폼</span>
             </div>
-            <div className="flex items-center gap-4 text-slate-600 text-xs">
+            <div className="flex flex-wrap items-center gap-3 text-slate-600 text-xs">
+              <a
+                href="https://construction-manager-ochre.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-blue-600 flex items-center gap-1 font-semibold text-blue-600"
+              >
+                <span>현장노트</span>
+                <ExternalLink className="size-3" />
+              </a>
+              <span>·</span>
+              <a
+                href="https://seumnote.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-blue-600 flex items-center gap-1 font-semibold text-blue-600"
+              >
+                <span>세움노트</span>
+                <ExternalLink className="size-3" />
+              </a>
+              <span>·</span>
+              <a
+                href="https://gongsu-note-326s.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-amber-600 flex items-center gap-1 font-semibold text-amber-600"
+              >
+                <span>공수노트</span>
+                <ExternalLink className="size-3" />
+              </a>
+              <span className="text-slate-300">|</span>
               <span className="hover:text-blue-600 cursor-pointer">이용약관</span>
               <span>·</span>
               <span className="hover:text-blue-600 cursor-pointer font-medium text-slate-700">개인정보처리방침</span>
