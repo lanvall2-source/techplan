@@ -16,8 +16,13 @@ import {
   ExternalLink,
   Laptop,
   UserPlus,
+  BookOpen,
+  HelpCircle,
+  Tag,
+  Clock,
 } from "lucide-react";
 import { calculateFireSupervisionRequirements } from "@/lib/rules/fireSupervision";
+import { TECHPLAN_SEO_ARTICLES, SeoArticle } from "@/data/seoArticles";
 
 interface LandingProps {
   onEnterWorkspace: () => void;
@@ -40,6 +45,7 @@ export const LandingPage: React.FC<LandingProps> = ({
 
   // FAQ Accordion open states
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [selectedArticleId, setSelectedArticleId] = useState(TECHPLAN_SEO_ARTICLES[0].id);
 
   // Compute free calc result
   const freeCalcResult = React.useMemo(() => {
@@ -773,6 +779,143 @@ export const LandingPage: React.FC<LandingProps> = ({
             <span>※ 모든 요금은 부가세(VAT 10%) 별도이며, 연간 결제 시 1년 단위 일괄 청구됩니다.</span>
             <span className="font-semibold text-slate-700">고객센터 문의: 02-1588-0000 | support@techplan.kr</span>
           </div>
+        </div>
+      </section>
+
+      {/* SEO Knowledge Hub & 소방 엔지니어링 실무 매거진 */}
+      <section className="border-t border-slate-200 bg-slate-50/80 py-16 px-4">
+        <div className="max-w-5xl mx-auto space-y-8">
+          <div className="text-center max-w-2xl mx-auto space-y-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-bold">
+              <BookOpen className="size-3.5" />
+              <span>소방 엔지니어링 실무 매거진 &amp; SEO 지식 센터</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              소방안전관리자 &amp; 기술단 실무 필수 법정 가이드
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600">
+              최신 소방시설법, 감리배치기준, KFSIA 업무일지 양식 및 자체점검 실무 노하우를 정기 수록합니다.
+            </p>
+          </div>
+
+          {/* 아티클 선택 바 */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {TECHPLAN_SEO_ARTICLES.map((art) => {
+              const isSelected = art.id === selectedArticleId;
+              return (
+                <button
+                  key={art.id}
+                  type="button"
+                  onClick={() => setSelectedArticleId(art.id)}
+                  className={`p-4 rounded-2xl text-left transition-all border cursor-pointer flex flex-col justify-between ${
+                    isSelected
+                      ? "bg-white border-blue-600 shadow-sm ring-1 ring-blue-600/20"
+                      : "bg-white/70 border-slate-200 text-slate-600 hover:bg-white hover:text-slate-900"
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-1 mb-2">
+                      <span className="text-[10px] px-2 py-0.5 rounded font-extrabold bg-blue-50 text-blue-700">
+                        {art.category}
+                      </span>
+                      <span className="text-[10px] text-slate-400">{art.readTime}</span>
+                    </div>
+                    <h3 className="text-xs font-bold line-clamp-2 leading-snug text-slate-900">
+                      {art.title}
+                    </h3>
+                  </div>
+                  <div className="mt-3 flex items-center justify-between text-[10px] text-slate-400 border-t border-slate-100 pt-2">
+                    <span>{art.date}</span>
+                    <span>{art.author}</span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* 선택된 아티클 상세 리더 */}
+          {(() => {
+            const currentArt =
+              TECHPLAN_SEO_ARTICLES.find((a) => a.id === selectedArticleId) ||
+              TECHPLAN_SEO_ARTICLES[0];
+
+            return (
+              <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200 shadow-xs space-y-6">
+                <div>
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-xs font-bold text-blue-600">{currentArt.category}</span>
+                    <span className="text-xs text-slate-300">·</span>
+                    <span className="text-xs text-slate-500">{currentArt.date} 발행</span>
+                  </div>
+                  <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">
+                    {currentArt.title}
+                  </h3>
+                  <p className="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    {currentArt.summary}
+                  </p>
+                </div>
+
+                {/* 태그 리스트 */}
+                <div className="flex flex-wrap gap-1.5">
+                  {currentArt.tags.map((t) => (
+                    <span key={t} className="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">
+                      #{t}
+                    </span>
+                  ))}
+                </div>
+
+                {/* 본문 섹션 */}
+                <div className="space-y-4 pt-2">
+                  {currentArt.content.map((sec, idx) => (
+                    <div key={idx} className="space-y-1.5 border-b border-slate-100 pb-4 last:border-0">
+                      <h4 className="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+                        <CheckCircle2 className="size-4 text-blue-600 shrink-0" />
+                        <span>{sec.heading}</span>
+                      </h4>
+                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line pl-6">
+                        {sec.body}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                {/* FAQ 섹션 */}
+                {currentArt.faqs.length > 0 && (
+                  <div className="bg-slate-50 rounded-2xl p-5 border border-slate-200/80 space-y-3">
+                    <h4 className="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                      <HelpCircle className="size-4 text-blue-600" />
+                      <span>핵심 Q&amp;A 및 실무 문답</span>
+                    </h4>
+                    <div className="space-y-2">
+                      {currentArt.faqs.map((faq, idx) => (
+                        <div key={idx} className="bg-white p-3.5 rounded-xl border border-slate-200 text-xs space-y-1">
+                          <div className="font-bold text-slate-800 flex items-start gap-1.5">
+                            <span className="text-blue-600 font-black">Q.</span>
+                            <span>{faq.q}</span>
+                          </div>
+                          <p className="text-slate-600 pl-4 leading-relaxed">{faq.a}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* CTA 안내 박스 */}
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-gradient-to-r from-blue-900 to-indigo-900 p-6 rounded-2xl text-white">
+                  <div>
+                    <h4 className="font-bold text-base">내 현장의 소방 법정 배치 기준을 1초 만에 확인하세요</h4>
+                    <p className="text-xs text-blue-200 mt-0.5">건축물 규모만 넣으면 상주/비상주 감리 및 안전관리자 법정 기준 자동 판정</p>
+                  </div>
+                  <button
+                    onClick={onEnterWorkspace}
+                    className="px-5 py-2.5 rounded-xl bg-white text-blue-900 font-bold text-xs hover:bg-blue-50 transition shrink-0 cursor-pointer shadow-sm"
+                  >
+                    무료 법정 시뮬레이터 실행 →
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
         </div>
       </section>
 
