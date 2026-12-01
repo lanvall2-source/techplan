@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Building2,
   Sparkles,
@@ -45,8 +45,73 @@ export const LandingPage: React.FC<LandingProps> = ({
 
   // FAQ Accordion open states
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [selectedArticleId, setSelectedArticleId] = useState(TECHPLAN_SEO_ARTICLES[0].id);
+  const [selectedArticleId, setSelectedArticleId] = useState<string>(() => {
+    if (typeof window !== "undefined") {
+      const m = window.location.pathname.match(/^\/guide\/([^/]+)/);
+      if (m) {
+        const found = TECHPLAN_SEO_ARTICLES.find(
+          (a) => a.slug === decodeURIComponent(m[1]) || a.id === decodeURIComponent(m[1])
+        );
+        if (found) return found.id;
+      }
+    }
+    return TECHPLAN_SEO_ARTICLES[0].id;
+  });
   const [policyModal, setPolicyModal] = useState<"terms" | "privacy" | "tax" | null>(null);
+
+  useEffect(() => {
+    const syncRoute = () => {
+      const path = window.location.pathname.replace(/\/+$/, "") || "/";
+      const m = path.match(/^\/guide\/([^/]+)/);
+      if (m) {
+        const found = TECHPLAN_SEO_ARTICLES.find(
+          (a) => a.slug === decodeURIComponent(m[1]) || a.id === decodeURIComponent(m[1])
+        );
+        if (found) setSelectedArticleId(found.id);
+      }
+
+      let targetId = "";
+      if (path === "/calculator") targetId = "free-calculator";
+      else if (path === "/pricing") targetId = "pricing";
+      else if (path === "/guide" || m) targetId = "knowledge-hub";
+
+      if (targetId) {
+        setTimeout(() => {
+          document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 120);
+      }
+    };
+
+    syncRoute();
+    window.addEventListener("popstate", syncRoute);
+    return () => window.removeEventListener("popstate", syncRoute);
+  }, []);
+
+  useEffect(() => {
+    const current =
+      TECHPLAN_SEO_ARTICLES.find((a) => a.id === selectedArticleId) || TECHPLAN_SEO_ARTICLES[0];
+    const path = window.location.pathname.replace(/\/+$/, "") || "/";
+    const isGuideRoute = path === "/guide" || path.startsWith("/guide/");
+    const pageTitle = isGuideRoute
+      ? `${current.title} | TECHPLAN 테크플랜`
+      : "TECHPLAN (테크플랜) | 소방감리원 법정 배치기준 & 기술인력 수주 의사결정 솔루션";
+    document.title = pageTitle;
+
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc && isGuideRoute) {
+      metaDesc.setAttribute("content", current.summary);
+    }
+
+    const canonicalUrl = path.startsWith("/guide/")
+      ? `https://techplan-hazel.vercel.app/guide/${current.slug}`
+      : path === "/calculator" || path === "/pricing" || path === "/guide"
+      ? `https://techplan-hazel.vercel.app${path}`
+      : "https://techplan-hazel.vercel.app/";
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.setAttribute("href", canonicalUrl);
+    const ogUrl = document.querySelector('meta[property="og:url"]');
+    if (ogUrl) ogUrl.setAttribute("content", canonicalUrl);
+  }, [selectedArticleId]);
 
   // Compute free calc result
   const freeCalcResult = React.useMemo(() => {
@@ -380,7 +445,7 @@ export const LandingPage: React.FC<LandingProps> = ({
       </section>
 
       {/* 5. Pricing & 30-Day Trial Section */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+      <section id="pricing" className="py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
         <div className="text-center space-y-2 mb-8">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
             <Sparkles className="size-3.5" />
@@ -784,7 +849,7 @@ export const LandingPage: React.FC<LandingProps> = ({
       </section>
 
       {/* SEO Knowledge Hub & 소방 엔지니어링 실무 매거진 */}
-      <section className="border-t border-slate-200 bg-slate-50/80 py-16 px-4">
+      <section id="knowledge-hub" className="border-t border-slate-200 bg-slate-50/80 py-16 px-4">
         <div className="max-w-5xl mx-auto space-y-8">
           <div className="text-center max-w-2xl mx-auto space-y-2">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-bold">
@@ -800,14 +865,19 @@ export const LandingPage: React.FC<LandingProps> = ({
           </div>
 
           {/* 아티클 선택 바 */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {TECHPLAN_SEO_ARTICLES.map((art) => {
               const isSelected = art.id === selectedArticleId;
               return (
                 <button
                   key={art.id}
                   type="button"
-                  onClick={() => setSelectedArticleId(art.id)}
+                  onClick={() => {
+                    setSelectedArticleId(art.id);
+                    if (typeof window !== "undefined") {
+                      window.history.pushState(null, "", `/guide/${art.slug}`);
+                    }
+                  }}
                   className={`p-4 rounded-2xl text-left transition-all border cursor-pointer flex flex-col justify-between ${
                     isSelected
                       ? "bg-white border-blue-600 shadow-sm ring-1 ring-blue-600/20"
@@ -917,6 +987,56 @@ export const LandingPage: React.FC<LandingProps> = ({
               </div>
             );
           })()}
+
+          {/* 검색엔진 크롤러를 위한 전체 실무 아티클 시맨틱 노출 & 통합 Article @graph JSON-LD */}
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                "@context": "https://schema.org",
+                "@graph": TECHPLAN_SEO_ARTICLES.map((art) => ({
+                  "@type": "Article",
+                  headline: art.title,
+                  description: art.summary,
+                  datePublished: art.date,
+                  dateModified: art.date,
+                  mainEntityOfPage: `https://techplan-hazel.vercel.app/guide/${art.slug}`,
+                  author: {
+                    "@type": "Organization",
+                    name: art.author,
+                  },
+                  publisher: {
+                    "@type": "Organization",
+                    name: "TECHPLAN (테크플랜)",
+                    url: "https://techplan-hazel.vercel.app/",
+                  },
+                  keywords: art.tags.join(", "),
+                })),
+              }),
+            }}
+          />
+          <div className="sr-only" aria-hidden="true">
+            {TECHPLAN_SEO_ARTICLES.filter((a) => a.id !== selectedArticleId).map((art) => (
+              <article key={art.id}>
+                <h2>{art.title}</h2>
+                <p>{art.summary}</p>
+                {art.content.map((sec, idx) => (
+                  <section key={idx}>
+                    <h3>{sec.heading}</h3>
+                    <p>{sec.body}</p>
+                  </section>
+                ))}
+                <dl>
+                  {art.faqs.map((faq, fIdx) => (
+                    <React.Fragment key={fIdx}>
+                      <dt>{faq.q}</dt>
+                      <dd>{faq.a}</dd>
+                    </React.Fragment>
+                  ))}
+                </dl>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 
