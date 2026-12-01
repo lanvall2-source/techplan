@@ -117,7 +117,7 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
               <div>
                 <div className="flex items-center gap-1.5 font-bold tracking-tight text-white">
-                  <span className="text-sm sm:text-lg whitespace-nowrap">TECHPLAN</span>
+                  <span className={`text-sm sm:text-lg whitespace-nowrap ${currentView === "workspace" ? "hidden sm:inline" : ""}`}>TECHPLAN</span>
                   <span className="hidden sm:inline rounded bg-blue-500/25 px-1.5 py-0.5 text-xs font-bold text-blue-300">
                     SaaS
                   </span>
