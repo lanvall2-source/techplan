@@ -16,6 +16,7 @@ import {
   ChevronLeft,
   ChevronRight,
   HelpCircle,
+  Database,
 } from "lucide-react";
 import { useTechPlan } from "@/lib/store/techPlanStore";
 
@@ -29,6 +30,7 @@ export type SidebarMenuId =
   | "financials"
   | "reports"
   | "excel"
+  | "grist"
   | "legal"
   | "licenses"
   | "billing"
@@ -98,6 +100,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       group: "데이터 및 법령",
       items: [
         { id: "excel", label: "엑셀 연동 센터", icon: FileSpreadsheet, ready: true },
+        { id: "grist", label: "Grist DB 연동", icon: Database, ready: true, badge: "Sync" },
         { id: "legal", label: "법령센터 (소방감리)", icon: BookOpen, ready: true },
         { id: "licenses", label: "면허 관리", icon: Award, ready: true, count: licenses.length },
         {

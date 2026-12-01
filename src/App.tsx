@@ -16,6 +16,7 @@ import { ScenarioSimulator } from "@/components/workspace/ScenarioSimulator";
 import { FinancialAnalytics } from "@/components/workspace/FinancialAnalytics";
 import { ReportsCenter } from "@/components/workspace/ReportsCenter";
 import { ExcelCenter } from "@/components/workspace/ExcelCenter";
+import { GristSyncCenter } from "@/components/workspace/GristSyncCenter";
 import { LegalCenter } from "@/components/workspace/LegalCenter";
 import { SettingsCenter } from "@/components/workspace/SettingsCenter";
 import { BillingPlanCenter } from "@/components/workspace/BillingPlanCenter";
@@ -133,6 +134,8 @@ const WorkspaceContent: React.FC<{
         return <ReportsCenter />;
       case "excel":
         return <ExcelCenter />;
+      case "grist":
+        return <GristSyncCenter />;
       case "legal":
         return <LegalCenter />;
       case "licenses":
