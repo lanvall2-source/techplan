@@ -3,6 +3,17 @@ export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
+      spacing: {
+        "0.2": "0.05rem",
+        "4.5": "1.125rem",
+        "5.5": "1.375rem",
+        "9.5": "2.375rem",
+        "18": "4.5rem",
+      },
+      boxShadow: {
+        xs: "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+        "2xs": "0 1px 1px 0 rgb(0 0 0 / 0.04)",
+      },
       colors: {
         brand: {
           900: "#0b1726",

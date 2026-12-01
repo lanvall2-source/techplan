@@ -18,6 +18,8 @@ import {
   UserPlus,
   Clock,
   CreditCard,
+  Menu,
+  X,
 } from "lucide-react";
 import { useTechPlan } from "@/lib/store/techPlanStore";
 import { HelpGuideModal } from "@/components/common/HelpGuideModal";
@@ -28,6 +30,8 @@ interface HeaderProps {
   setCurrentView: (view: "landing" | "workspace") => void;
   activeMenu: string;
   setActiveMenu: (menu: string) => void;
+  mobileMenuOpen?: boolean;
+  onToggleMobileMenu?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -35,6 +39,8 @@ export const Header: React.FC<HeaderProps> = ({
   setCurrentView,
   activeMenu,
   setActiveMenu,
+  mobileMenuOpen = false,
+  onToggleMobileMenu,
 }) => {
   const {
     isDemoMode,
@@ -88,51 +94,64 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <>
       <header className="sticky top-0 z-40 w-full border-b border-slate-700 bg-[#14283F] text-white shadow-md">
-        <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between px-4 sm:px-6 gap-3">
+        <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between px-3 sm:px-6 gap-2 sm:gap-3">
           {/* Brand & Mode Switch */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            {currentView === "workspace" && onToggleMobileMenu && (
+              <button
+                type="button"
+                onClick={onToggleMobileMenu}
+                aria-label="메뉴 열기"
+                className="flex md:hidden items-center justify-center rounded-lg border border-slate-600 bg-slate-800/80 p-1.5 text-slate-200 hover:bg-slate-700 shrink-0"
+              >
+                {mobileMenuOpen ? <X className="size-4" /> : <Menu className="size-4" />}
+              </button>
+            )}
+
             <button
               onClick={() => setCurrentView("landing")}
-              className="flex items-center gap-2.5 text-left transition hover:opacity-90 shrink-0"
+              className="flex items-center gap-2 text-left transition hover:opacity-90 shrink-0"
             >
-              <div className="flex size-9.5 items-center justify-center rounded-lg bg-blue-600 text-white font-bold shadow-md">
-                <Building2 className="size-5.5" />
+              <div className="flex size-8 sm:size-9.5 items-center justify-center rounded-lg bg-blue-600 text-white font-bold shadow-md shrink-0">
+                <Building2 className="size-4 sm:size-5.5" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5 font-bold tracking-tight text-white">
-                  <span className="text-lg">TECHPLAN</span>
-                  <span className="rounded bg-blue-500/25 px-1.5 py-0.5 text-xs font-bold text-blue-300">
+                  <span className="text-sm sm:text-lg whitespace-nowrap">TECHPLAN</span>
+                  <span className="hidden sm:inline rounded bg-blue-500/25 px-1.5 py-0.5 text-xs font-bold text-blue-300">
                     SaaS
                   </span>
                 </div>
-                <p className="text-xs text-slate-300 hidden xl:block">
+                <p className="text-xs text-slate-300 hidden xl:block whitespace-nowrap">
                   기술인력 배치 최적화 & 수주 의사결정
                 </p>
               </div>
             </button>
 
             {/* Nav Mode Tabs */}
-            <div className="flex items-center rounded-lg bg-slate-900/70 p-1 text-xs shrink-0">
+            <div className="flex items-center rounded-lg bg-slate-900/70 p-0.5 sm:p-1 text-[11px] sm:text-xs shrink-0">
               <button
                 onClick={() => setCurrentView("landing")}
-                className={`rounded-md px-3 py-1.5 font-medium transition ${
+                className={`rounded-md px-2 sm:px-3 py-1 sm:py-1.5 font-medium transition whitespace-nowrap ${
                   currentView === "landing"
                     ? "bg-blue-600 text-white shadow"
                     : "text-slate-300 hover:text-white"
                 }`}
               >
-                서비스 소개
+                <span className="sm:hidden">소개</span>
+                <span className="hidden sm:inline">서비스 소개</span>
               </button>
               <button
                 onClick={handleNavigateWorkspace}
-                className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition ${
+                className={`flex items-center gap-1 sm:gap-1.5 rounded-md px-2 sm:px-3 py-1 sm:py-1.5 font-medium transition whitespace-nowrap ${
                   currentView === "workspace"
                     ? "bg-blue-600 text-white shadow"
                     : "text-slate-300 hover:text-white"
                 }`}
               >
-                <Laptop className="size-3.5" />
-                기업용 워크스페이스
+                <Laptop className="size-3 sm:size-3.5 shrink-0" />
+                <span className="sm:hidden">워크스페이스</span>
+                <span className="hidden sm:inline">기업용 워크스페이스</span>
               </button>
             </div>
           </div>
@@ -216,32 +235,32 @@ export const Header: React.FC<HeaderProps> = ({
                   </button>
                 )}
 
-                <div className="flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-800/90 px-3 py-1 text-xs text-slate-200">
-                  <User className="size-3.5 text-blue-400" />
-                  <span className="font-semibold text-white">{currentUser.name}</span>
+                <div className="flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-800/90 px-2 sm:px-3 py-1 text-xs text-slate-200">
+                  <User className="size-3.5 text-blue-400 shrink-0" />
+                  <span className="font-semibold text-white truncate max-w-[60px] sm:max-w-none">{currentUser.name}</span>
                   <span className="text-slate-400 hidden sm:inline">({currentUser.companyName})</span>
                 </div>
                 <button
                   onClick={handleLogout}
                   title="로그아웃"
-                  className="flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition whitespace-nowrap"
+                  className="flex items-center gap-1 rounded-md px-1.5 sm:px-2 py-1.5 text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition whitespace-nowrap"
                 >
                   <LogOut className="size-3.5" />
                   <span className="hidden sm:inline">로그아웃</span>
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
                 <button
                   onClick={() => openAuthModal("login")}
-                  className="flex items-center gap-1 rounded-lg border border-slate-600 bg-slate-800/90 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700 hover:text-white transition shadow-sm whitespace-nowrap"
+                  className="flex items-center gap-1 rounded-lg border border-slate-600 bg-slate-800/90 px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium text-slate-200 hover:bg-slate-700 hover:text-white transition shadow-sm whitespace-nowrap"
                 >
-                  <LogIn className="size-3.5 text-slate-400" />
+                  <LogIn className="size-3 sm:size-3.5 text-slate-400" />
                   <span>로그인</span>
                 </button>
                 <button
                   onClick={() => openAuthModal("signup")}
-                  className="flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow hover:bg-blue-500 transition whitespace-nowrap"
+                  className="hidden sm:flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow hover:bg-blue-500 transition whitespace-nowrap"
                 >
                   <UserPlus className="size-3.5" />
                   <span>기업 가입</span>
@@ -253,7 +272,7 @@ export const Header: React.FC<HeaderProps> = ({
             {currentView === "workspace" && (
               <button
                 onClick={() => setActiveMenu("simulator")}
-                className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow hover:bg-blue-500 transition shrink-0 whitespace-nowrap"
+                className="hidden lg:flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow hover:bg-blue-500 transition shrink-0 whitespace-nowrap"
               >
                 <Sparkles className="size-3.5" />
                 <span>수주 시뮬레이터</span>

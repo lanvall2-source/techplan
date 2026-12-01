@@ -32,6 +32,7 @@ const WorkspaceContent: React.FC<{
   const { isAuthenticated, openAuthModal, loginAsDemo } = useTechPlan();
   const [activeMenu, setActiveMenu] = useState<SidebarMenuId>("dashboard");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     initGA4();
@@ -156,6 +157,8 @@ const WorkspaceContent: React.FC<{
         setCurrentView={setCurrentView}
         activeMenu={activeMenu}
         setActiveMenu={(m) => setActiveMenu(m as SidebarMenuId)}
+        mobileMenuOpen={mobileMenuOpen}
+        onToggleMobileMenu={() => setMobileMenuOpen((v) => !v)}
       />
 
       <div className="flex flex-1 overflow-hidden">
@@ -165,6 +168,8 @@ const WorkspaceContent: React.FC<{
           setActiveMenu={setActiveMenu}
           collapsed={sidebarCollapsed}
           setCollapsed={setSidebarCollapsed}
+          mobileOpen={mobileMenuOpen}
+          onCloseMobile={() => setMobileMenuOpen(false)}
         />
 
         {/* Center Main Workspace Canvas */}

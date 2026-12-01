@@ -41,6 +41,8 @@ interface SidebarProps {
   setActiveMenu: (menu: SidebarMenuId) => void;
   collapsed: boolean;
   setCollapsed: (val: boolean) => void;
+  mobileOpen?: boolean;
+  onCloseMobile?: () => void;
 }
 
 interface MenuItem {
@@ -62,6 +64,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   setActiveMenu,
   collapsed,
   setCollapsed,
+  mobileOpen = false,
+  onCloseMobile,
 }) => {
   const { effectiveEmployees, effectiveProjects, currentUser, licenses } = useTechPlan();
 
@@ -119,11 +123,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
   ];
 
   return (
-    <aside
-      className={`relative flex flex-col border-r border-slate-200 bg-white transition-all duration-200 select-none shadow-xs ${
-        collapsed ? "w-18" : "w-64"
-      }`}
-    >
+    <>
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-[1px] md:hidden"
+          onClick={onCloseMobile}
+        />
+      )}
+      <aside
+        className={`flex flex-col border-r border-slate-200 bg-white transition-all duration-200 select-none shadow-xs ${
+          mobileOpen
+            ? "fixed inset-y-0 left-0 top-16 z-50 w-64 flex"
+            : "hidden md:relative md:flex"
+        } ${collapsed && !mobileOpen ? "md:w-18" : "md:w-64"}`}
+      >
       {/* Group Lists */}
       <div className="flex-1 overflow-y-auto py-4 px-2.5 space-y-6">
         {menuGroups.map((grp) => (
@@ -143,7 +156,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <button
                     key={item.id}
                     onClick={() => {
-                      if (isReady) setActiveMenu(item.id as SidebarMenuId);
+                      if (isReady) {
+                        setActiveMenu(item.id as SidebarMenuId);
+                        onCloseMobile?.();
+                      }
                     }}
                     title={collapsed ? item.label : undefined}
                     disabled={!isReady}
@@ -197,7 +213,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Collapse Toggle Footer */}
-      <div className="border-t border-slate-200 p-2.5 bg-slate-50/50">
+      <div className="hidden md:block border-t border-slate-200 p-2.5 bg-slate-50/50">
         <button
           onClick={() => setCollapsed(!collapsed)}
           className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition shadow-xs"
@@ -213,5 +229,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </button>
       </div>
     </aside>
+    </>
   );
 };

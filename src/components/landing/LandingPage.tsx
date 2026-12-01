@@ -46,6 +46,7 @@ export const LandingPage: React.FC<LandingProps> = ({
   // FAQ Accordion open states
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [selectedArticleId, setSelectedArticleId] = useState(TECHPLAN_SEO_ARTICLES[0].id);
+  const [policyModal, setPolicyModal] = useState<"terms" | "privacy" | "tax" | null>(null);
 
   // Compute free calc result
   const freeCalcResult = React.useMemo(() => {
@@ -639,7 +640,7 @@ export const LandingPage: React.FC<LandingProps> = ({
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+            <table className="w-full min-w-[640px] text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50/80 text-slate-700">
                   <th className="py-3 px-4 font-bold w-2/5">기능 및 서비스 항목</th>
@@ -921,49 +922,72 @@ export const LandingPage: React.FC<LandingProps> = ({
 
       {/* Footer */}
       <footer className="border-t border-slate-200 bg-white py-10 px-4 text-xs text-slate-500">
-        <div className="max-w-5xl mx-auto space-y-4">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-slate-100 pb-4">
-            <div className="flex items-center gap-2 font-bold text-slate-900 text-sm">
-              <Building2 className="size-5 text-blue-600" />
-              <span>TECHPLAN (테크플랜)</span>
-              <span className="text-[11px] font-normal text-slate-600">| 소방·건설 엔지니어링 기술인력 배치 최적화 & 수주 의사결정 플랫폼</span>
+        <div className="max-w-5xl mx-auto space-y-5">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5 text-slate-900">
+              <div className="flex items-center gap-2 font-bold text-sm whitespace-nowrap shrink-0">
+                <Building2 className="size-5 text-blue-600 shrink-0" />
+                <span>TECHPLAN (테크플랜)</span>
+              </div>
+              <span className="hidden sm:inline text-slate-300">|</span>
+              <span className="text-[11px] font-normal text-slate-600 break-keep">
+                소방·건설 엔지니어링 기술인력 배치 최적화 &amp; 수주 의사결정 플랫폼
+              </span>
             </div>
-            <div className="flex flex-wrap items-center gap-3 text-slate-600 text-xs">
-              <a
-                href="https://construction-manager-ochre.vercel.app/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-blue-600 flex items-center gap-1 font-semibold text-blue-600"
-              >
-                <span>현장노트</span>
-                <ExternalLink className="size-3" />
-              </a>
-              <span>·</span>
-              <a
-                href="https://seumnote.vercel.app/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-blue-600 flex items-center gap-1 font-semibold text-blue-600"
-              >
-                <span>세움노트</span>
-                <ExternalLink className="size-3" />
-              </a>
-              <span>·</span>
-              <a
-                href="https://gongsu-note-326s.vercel.app/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-amber-600 flex items-center gap-1 font-semibold text-amber-600"
-              >
-                <span>공수노트</span>
-                <ExternalLink className="size-3" />
-              </a>
-              <span className="text-slate-300">|</span>
-              <span className="hover:text-blue-600 cursor-pointer">이용약관</span>
-              <span>·</span>
-              <span className="hover:text-blue-600 cursor-pointer font-medium text-slate-700">개인정보처리방침</span>
-              <span>·</span>
-              <span className="hover:text-blue-600 cursor-pointer">전자세금계산서 발행안내</span>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-slate-600 text-xs shrink-0">
+              <div className="flex items-center gap-3 whitespace-nowrap">
+                <a
+                  href="https://construction-manager-ochre.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-blue-600 flex items-center gap-1 font-semibold text-blue-600"
+                >
+                  <span>현장노트</span>
+                  <ExternalLink className="size-3" />
+                </a>
+                <a
+                  href="https://seumnote.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-blue-600 flex items-center gap-1 font-semibold text-blue-600"
+                >
+                  <span>세움노트</span>
+                  <ExternalLink className="size-3" />
+                </a>
+                <a
+                  href="https://gongsu-note.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-amber-600 flex items-center gap-1 font-semibold text-amber-600"
+                >
+                  <span>공수노트</span>
+                  <ExternalLink className="size-3" />
+                </a>
+              </div>
+              <span className="hidden sm:inline text-slate-300">|</span>
+              <div className="flex items-center gap-3 whitespace-nowrap">
+                <button
+                  type="button"
+                  onClick={() => setPolicyModal("terms")}
+                  className="hover:text-blue-600 cursor-pointer"
+                >
+                  이용약관
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPolicyModal("privacy")}
+                  className="hover:text-blue-600 cursor-pointer font-medium text-slate-700"
+                >
+                  개인정보처리방침
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPolicyModal("tax")}
+                  className="hover:text-blue-600 cursor-pointer"
+                >
+                  전자세금계산서 발행안내
+                </button>
+              </div>
             </div>
           </div>
 
@@ -982,13 +1006,64 @@ export const LandingPage: React.FC<LandingProps> = ({
                 <span className="font-semibold text-slate-700">고객지원 & B2B 세금계산서 문의:</span> support@techplan.kr
               </div>
             </div>
-            <div className="text-right sm:text-right text-slate-600 shrink-0">
+            <div className="text-left sm:text-right text-slate-600 shrink-0">
               <p className="font-medium text-slate-600">© 2026 트리니티 (TECHPLAN). All rights reserved.</p>
               <p className="text-[10px] text-slate-500 mt-0.5">안전하고 투명한 국세청 홈택스 전자세금계산서 100% 정식 발행</p>
             </div>
           </div>
         </div>
       </footer>
+
+      {/* Footer Policy Info Modal */}
+      {policyModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
+          onClick={() => setPolicyModal(null)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4 text-xs text-slate-700"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="text-sm font-bold text-slate-900">
+                {policyModal === "terms"
+                  ? "TECHPLAN 서비스 이용약관"
+                  : policyModal === "privacy"
+                  ? "개인정보처리방침"
+                  : "국세청 홈택스 전자세금계산서 발행 안내"}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setPolicyModal(null)}
+                className="rounded-lg px-2 py-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              >
+                닫기
+              </button>
+            </div>
+            {policyModal === "terms" && (
+              <div className="space-y-2 leading-relaxed">
+                <p>1. 본 서비스는 트리니티(사업자등록번호 412-11-52425)가 운영하는 엔지니어링 인력 배치 및 법정기준 검토 SaaS입니다.</p>
+                <p>2. 법령 산출 결과는 소방시설공사업법 시행령 별표 기준에 근거한 사전 시뮬레이션이며, 관할 소방서 인허가 제출 시 최종 확인을 권장합니다.</p>
+                <p>3. 기업 회원은 가입 후 30일간 전 기능을 무료 체험할 수 있으며, 이후 유료 플랜 전환 시 전자세금계산서 정식 발행이 지원됩니다.</p>
+              </div>
+            )}
+            {policyModal === "privacy" && (
+              <div className="space-y-2 leading-relaxed">
+                <p>1. TECHPLAN 워크스페이스에 입력한 인력·급여·현장 데이터 및 Grist API 키는 외부 서버 DB에 무단 저장되지 않고 사용자 브라우저(LocalStorage)에 보관됩니다.</p>
+                <p>2. Grist DB 연동 기능 사용 시, 인증 헤더는 CORS 회피 프록시(`/api/grist`)를 통해 Grist API 서버로만 암호화 전달되며 별도 저장하지 않습니다.</p>
+                <p>3. 문의: support@techplan.kr (개인정보보호책임자: 김성우)</p>
+              </div>
+            )}
+            {policyModal === "tax" && (
+              <div className="space-y-2 leading-relaxed">
+                <p>1. 법인·개인사업자 모두 카드 결제 외에 **전자세금계산서(계좌이체 정산)** 방식을 선택하실 수 있습니다.</p>
+                <p>2. 워크스페이스 [구독 및 요금제] 메뉴에서 사업자등록번호·상호·대표자·이메일을 입력하시면 입금 확인 후 1영업일 이내 국세청 홈택스로 정식 발행됩니다.</p>
+                <p>3. 공급가액 + 부가가치세(VAT 10%) 별도 발행 기준이며, 연간 계약 시 추가 할인이 적용됩니다.</p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
