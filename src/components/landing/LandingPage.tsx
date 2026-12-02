@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Building2,
   Sparkles,
@@ -20,6 +20,9 @@ import {
   HelpCircle,
   Tag,
   Clock,
+  Play,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { calculateFireSupervisionRequirements } from "@/lib/rules/fireSupervision";
 import { TECHPLAN_SEO_ARTICLES, SeoArticle } from "@/data/seoArticles";
@@ -34,6 +37,32 @@ export const LandingPage: React.FC<LandingProps> = ({
   onOpenSignup,
 }) => {
   const [pricingCycle, setPricingCycle] = useState<"monthly" | "yearly">("yearly");
+  const promoVideoRef = useRef<HTMLVideoElement | null>(null);
+  const [isPromoMuted, setIsPromoMuted] = useState<boolean>(true);
+  const [activePromoChapter, setActivePromoChapter] = useState<number>(0);
+
+  const promoChapters = [
+    { label: "01. 감리 배치 고민", time: 0 },
+    { label: "02. 법정배치 1초 산출", time: 12 },
+    { label: "03. KFSIA 일지 · 별지 24호", time: 16 },
+    { label: "04. 수주 마진 & 무료체험", time: 24 },
+  ];
+
+  const handleSeekPromo = (idx: number, timeSec: number) => {
+    setActivePromoChapter(idx);
+    if (promoVideoRef.current) {
+      promoVideoRef.current.currentTime = timeSec;
+      void promoVideoRef.current.play();
+    }
+  };
+
+  const handleTogglePromoMute = () => {
+    const next = !isPromoMuted;
+    setIsPromoMuted(next);
+    if (promoVideoRef.current) {
+      promoVideoRef.current.muted = next;
+    }
+  };
 
   // Free quick legal calculator state
   const [calcBuilding, setCalcBuilding] = useState<"일반건축물" | "아파트" | "공장및창고" | "특수시설">("일반건축물");
@@ -208,6 +237,102 @@ export const LandingPage: React.FC<LandingProps> = ({
               로컬 보안 보장 (외부 유료 API 무사용)
             </span>
           </div>
+        </div>
+      </section>
+
+      {/* 1.5 Product Tour & Usage Guide Video (16:9 Showcase + VideoObject SEO) */}
+      <section id="product-tour" className="pt-14 pb-4 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+        <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div className="space-y-1">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
+                <Play className="size-3.5" />
+                <span>30초로 보는 테크플랜 도입 &amp; 사용 가이드</span>
+              </span>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+                법정 배치기준 산출부터 KFSIA 일지·수주 의사결정까지
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={handleTogglePromoMute}
+              className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+            >
+              {isPromoMuted ? <VolumeX className="size-4 text-slate-500" /> : <Volume2 className="size-4 text-blue-600" />}
+              <span>{isPromoMuted ? "나레이션/효과음 켜기" : "음소거"}</span>
+            </button>
+          </div>
+
+          <div className="relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 aspect-video shadow-lg">
+            <video
+              ref={promoVideoRef}
+              src="/videos/techplan-promo.mp4"
+              poster="/videos/techplan-poster.jpg"
+              className="h-full w-full object-cover"
+              preload="metadata"
+              playsInline
+              muted={isPromoMuted}
+              loop
+              autoPlay
+              controls
+            />
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+            {promoChapters.map((ch, idx) => (
+              <button
+                key={ch.label}
+                type="button"
+                onClick={() => handleSeekPromo(idx, ch.time)}
+                className={`rounded-xl border px-3 py-2.5 text-left text-xs font-bold transition cursor-pointer ${
+                  activePromoChapter === idx
+                    ? "border-blue-500 bg-blue-50 text-blue-900"
+                    : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                }`}
+              >
+                {ch.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1 border-t border-slate-100">
+            <p className="text-xs text-slate-500">
+              지금 바로 아래 무료 계산기로 우리 현장 법정 배치 등급을 확인하거나, 가상 회사 데모를 체험해 보세요.
+            </p>
+            <div className="flex flex-wrap gap-2 shrink-0">
+              <a
+                href="#free-calculator"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+              >
+                <span>무료 배치 계산기</span>
+              </a>
+              <button
+                type="button"
+                onClick={onOpenSignup || onEnterWorkspace}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-500 transition cursor-pointer"
+              >
+                <span>30일 무료체험 시작</span>
+                <ArrowRight className="size-3.5" />
+              </button>
+            </div>
+          </div>
+
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "VideoObject",
+                name: "TECHPLAN(테크플랜) 소방감리원 법정 배치기준 & 수주 의사결정 솔루션 사용가이드",
+                description:
+                  "건축물 용도와 연면적 입력만으로 소방감리 상주/일반감리 법정 배치기준을 1초 만에 산출하고, KFSIA 표준 일지와 비상주 5개소 중복배치를 관리하는 테크플랜 공식 가이드 영상.",
+                thumbnailUrl: "https://techplan-hazel.vercel.app/videos/techplan-poster.jpg",
+                contentUrl: "https://techplan-hazel.vercel.app/videos/techplan-promo.mp4",
+                uploadDate: "2026-12-02T06:00:00+09:00",
+                duration: "PT32S",
+              }),
+            }}
+          />
         </div>
       </section>
 
