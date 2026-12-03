@@ -125,7 +125,14 @@ export const DashboardOverview: React.FC<DashboardProps> = ({ onNavigate }) => {
               TECHPLAN의 특급 알고리즘과 수주 시뮬레이터를 즉시 체험해보실 수 있도록 표준 엔지니어링 샘플 데이터를 불러올 수 있습니다.
             </p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              onClick={() => onNavigate("excel")}
+              className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-500 transition shadow-xs flex items-center gap-1.5"
+            >
+              <Sparkles className="size-3.5" />
+              <span>회사 엑셀 올리고 30초 진단</span>
+            </button>
             <button
               onClick={() => onNavigate("personnel")}
               className="rounded-lg bg-white border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition shadow-2xs"
@@ -134,10 +141,9 @@ export const DashboardOverview: React.FC<DashboardProps> = ({ onNavigate }) => {
             </button>
             <button
               onClick={loadSampleData}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-500 transition shadow-xs flex items-center gap-1.5"
+              className="rounded-lg bg-white border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition shadow-2xs"
             >
-              <Sparkles className="size-3.5" />
-              <span>표준 샘플 데이터 불러오기</span>
+              샘플 데이터 체험
             </button>
           </div>
         </div>

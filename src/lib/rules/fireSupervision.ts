@@ -269,6 +269,14 @@ export function checkScheduleConflicts(
   const nStart = new Date(newStart).getTime();
   const nEnd = new Date(newEnd).getTime();
 
+  if (Number.isNaN(nStart) || Number.isNaN(nEnd) || nStart > nEnd) {
+    return {
+      hasConflict: false,
+      conflictingProjects: [],
+      detail: "배치 기간 날짜 형식이 유효하지 않아 일정 충돌을 별도 확인하세요.",
+    };
+  }
+
   // 해당 직원의 기간 겹치는 기존 배치 검색
   const overlaps: { assignment: Assignment; project?: Project }[] = [];
 
@@ -276,6 +284,7 @@ export function checkScheduleConflicts(
     if (a.employeeId !== employeeId) continue;
     const aStart = new Date(a.startDate).getTime();
     const aEnd = new Date(a.endDate).getTime();
+    if (Number.isNaN(aStart) || Number.isNaN(aEnd)) continue;
 
     // 두 기간이 겹치는지 검사: max(start1, start2) <= min(end1, end2)
     if (Math.max(nStart, aStart) <= Math.min(nEnd, aEnd)) {
@@ -385,5 +394,226 @@ export function calculateCandidateCostAndProfit(
     totalCost,
     grossProfit,
     profitMargin,
+  };
+}
+
+export interface ComplianceFinding {
+  id: string;
+  severity: "CRITICAL" | "WARNING";
+  type:
+    | "RESIDENT_COLLISION"
+    | "MAX_SITES_EXCEEDED"
+    | "MAX_AREA_EXCEEDED"
+    | "UNDERQUALIFIED";
+  employeeId: string;
+  employeeName: string;
+  projectIds: string[];
+  projectNames: string[];
+  detail: string;
+}
+
+export interface CompanyComplianceAudit {
+  totalEmployees: number;
+  activeEmployees: number;
+  totalProjects: number;
+  residentProjectsCount: number;
+  generalProjectsCount: number;
+  availableByGrade: Record<TechnicalGrade, number>;
+  totalImmediatelyAvailable: number;
+  findings: ComplianceFinding[];
+  criticalCount: number;
+}
+
+/**
+ * 사내 전체 인력·현장·배치 현황에 대한 소방시설공사업법 [별표 2]·[별표 3] 30초 일괄 진단
+ */
+export function auditCompanyCompliance(
+  employees: Employee[],
+  projects: Project[],
+  assignments: Assignment[],
+  referenceDate: string = new Date().toISOString().split("T")[0]
+): CompanyComplianceAudit {
+  const projectsMap = new Map<string, Project>();
+  const projectReqMap = new Map<string, ProjectLegalRequirement>();
+
+  let residentProjectsCount = 0;
+  let generalProjectsCount = 0;
+
+  for (const p of projects) {
+    projectsMap.set(p.id, p);
+    const req = calculateFireSupervisionRequirements(p);
+    projectReqMap.set(p.id, req);
+    if (req.supervisionType === "상주감리") {
+      residentProjectsCount++;
+    } else {
+      generalProjectsCount++;
+    }
+  }
+
+  const findings: ComplianceFinding[] = [];
+  const availableByGrade: Record<TechnicalGrade, number> = {
+    특급: 0,
+    고급: 0,
+    중급: 0,
+    초급: 0,
+  };
+
+  const activeEmployeesList = employees.filter((e) => e.status === "재직");
+
+  for (const emp of employees) {
+    const empAssignments = assignments.filter((a) => a.employeeId === emp.id);
+
+    // 1) 개별 배치 건 자격 등급 미달 여부 확인
+    for (const asn of empAssignments) {
+      const proj = projectsMap.get(asn.projectId);
+      const req = projectReqMap.get(asn.projectId);
+      if (!proj || !req) continue;
+
+      const role: "책임감리원" | "보조감리원" =
+        asn.role === "보조감리원" ? "보조감리원" : "책임감리원";
+      const qual = evaluateEmployeeQualification(emp, req, role);
+
+      if (!qual.isEligible) {
+        findings.push({
+          id: `QUAL-${emp.id}-${proj.id}`,
+          severity: "CRITICAL",
+          type: "UNDERQUALIFIED",
+          employeeId: emp.id,
+          employeeName: emp.name,
+          projectIds: [proj.id],
+          projectNames: [proj.name],
+          detail: `${emp.name} (${role}): ${proj.name} - ${qual.reason}`,
+        });
+      }
+    }
+
+    // 2) 기간이 겹치는 배치(기준 시점 또는 상호 중복)별 상주 중복 및 비상주 5개소/10만㎡ 한도 확인
+    const checkedPairs = new Set<string>();
+    for (const asn of empAssignments) {
+      const proj = projectsMap.get(asn.projectId);
+      const req = projectReqMap.get(asn.projectId);
+      if (!proj || !req) continue;
+
+      const aStart = new Date(asn.startDate).getTime();
+      const aEnd = new Date(asn.endDate).getTime();
+      if (Number.isNaN(aStart) || Number.isNaN(aEnd)) continue;
+
+      const concurrent = empAssignments.filter((other) => {
+        const oStart = new Date(other.startDate).getTime();
+        const oEnd = new Date(other.endDate).getTime();
+        if (Number.isNaN(oStart) || Number.isNaN(oEnd)) return false;
+        return Math.max(aStart, oStart) <= Math.min(aEnd, oEnd);
+      });
+
+      if (concurrent.length <= 1) continue;
+
+      const concurrentProjIds = Array.from(
+        new Set(concurrent.map((c) => c.projectId))
+      ).sort();
+      const groupKey = `${emp.id}:${concurrentProjIds.join(",")}`;
+      if (checkedPairs.has(groupKey)) continue;
+      checkedPairs.add(groupKey);
+
+      const concurrentProjects = concurrentProjIds
+        .map((id) => projectsMap.get(id))
+        .filter((p): p is Project => Boolean(p));
+
+      const hasResident = concurrentProjects.some(
+        (p) => projectReqMap.get(p.id)?.supervisionType === "상주감리"
+      );
+
+      if (hasResident) {
+        findings.push({
+          id: `RES-${groupKey}`,
+          severity: "CRITICAL",
+          type: "RESIDENT_COLLISION",
+          employeeId: emp.id,
+          employeeName: emp.name,
+          projectIds: concurrentProjIds,
+          projectNames: concurrentProjects.map((p) => p.name),
+          detail: `${emp.name}: 상주감리 현장 포함 ${concurrentProjects.length}개 현장 기간 중복 (법적 상주 전담 위반)`,
+        });
+        continue;
+      }
+
+      if (concurrentProjects.length > 5) {
+        findings.push({
+          id: `SITE-${groupKey}`,
+          severity: "CRITICAL",
+          type: "MAX_SITES_EXCEEDED",
+          employeeId: emp.id,
+          employeeName: emp.name,
+          projectIds: concurrentProjIds,
+          projectNames: concurrentProjects.map((p) => p.name),
+          detail: `${emp.name}: 일반감리 동시 배치 ${concurrentProjects.length}개소 (법정 최대 5개소 초과)`,
+        });
+      }
+
+      const totalArea = concurrentProjects.reduce(
+        (sum, p) => sum + (p.grossFloorArea || 0),
+        0
+      );
+      if (totalArea >= 100000) {
+        findings.push({
+          id: `AREA-${groupKey}`,
+          severity: "CRITICAL",
+          type: "MAX_AREA_EXCEEDED",
+          employeeId: emp.id,
+          employeeName: emp.name,
+          projectIds: concurrentProjIds,
+          projectNames: concurrentProjects.map((p) => p.name),
+          detail: `${emp.name}: 일반감리 합산 연면적 ${totalArea.toLocaleString()}㎡ (법정 상한 100,000㎡ 미만 위반)`,
+        });
+      }
+    }
+
+    // 3) 기준일 기준 즉시 신규 투입 가능 여부 (상주 미배치 + 재직)
+    if (emp.status === "재직") {
+      const refMs = new Date(referenceDate).getTime();
+      const activeResident = empAssignments.some((asn) => {
+        const s = new Date(asn.startDate).getTime();
+        const e = new Date(asn.endDate).getTime();
+        if (Number.isNaN(s) || Number.isNaN(e) || Number.isNaN(refMs)) return false;
+        if (refMs < s || refMs > e) return false;
+        return projectReqMap.get(asn.projectId)?.supervisionType === "상주감리";
+      });
+
+      if (!activeResident) {
+        const hasPe = emp.qualifications.some((q) => q.name.includes("소방기술사"));
+        let bestGrade: TechnicalGrade | null = hasPe ? "특급" : null;
+        let bestRank = hasPe ? GRADE_RANKS["특급"] : 0;
+
+        for (const g of emp.grades) {
+          if (g.industry === "소방감리" || g.authority === "한국소방시설협회") {
+            const rank = GRADE_RANKS[g.grade] || 0;
+            if (rank > bestRank) {
+              bestRank = rank;
+              bestGrade = g.grade;
+            }
+          }
+        }
+
+        if (bestGrade) {
+          availableByGrade[bestGrade] = (availableByGrade[bestGrade] || 0) + 1;
+        }
+      }
+    }
+  }
+
+  const totalImmediatelyAvailable = Object.values(availableByGrade).reduce(
+    (s, v) => s + v,
+    0
+  );
+
+  return {
+    totalEmployees: employees.length,
+    activeEmployees: activeEmployeesList.length,
+    totalProjects: projects.length,
+    residentProjectsCount,
+    generalProjectsCount,
+    availableByGrade,
+    totalImmediatelyAvailable,
+    findings,
+    criticalCount: findings.filter((f) => f.severity === "CRITICAL").length,
   };
 }

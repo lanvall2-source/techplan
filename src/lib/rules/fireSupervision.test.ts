@@ -4,6 +4,7 @@ import {
   evaluateEmployeeQualification,
   calculateCandidateCostAndProfit,
   checkScheduleConflicts,
+  auditCompanyCompliance,
 } from "./fireSupervision";
 import { Employee, Project, Assignment } from "@/types";
 
@@ -276,5 +277,88 @@ describe("소방감리 법정 배치기준 엔진 경계값 및 예외조건 전
     expect(fin.totalCost).toBe(46800000);
     expect(fin.grossProfit).toBe(53200000);
     expect(fin.profitMargin).toBe(53);
+  });
+
+  // 6. 30초 일괄 법정 진단 (auditCompanyCompliance) 경계값 및 최악 데이터 테스트
+  it("빈 회사 데이터(0명/0건) 입력 시 예외 없이 안전하게 0건 진단을 반환해야 한다", () => {
+    const emptyAudit = auditCompanyCompliance([], [], [], "2026-12-03");
+    expect(emptyAudit.totalEmployees).toBe(0);
+    expect(emptyAudit.totalImmediatelyAvailable).toBe(0);
+    expect(emptyAudit.criticalCount).toBe(0);
+    expect(emptyAudit.findings).toEqual([]);
+  });
+
+  it("일반감리 합산 연면적 99,999㎡는 적법, 100,000㎡ 이상은 법정 상한 위반으로 감지해야 한다", () => {
+    const emp: Employee = {
+      id: "EMP-A",
+      empNo: "E-01",
+      name: "홍감리",
+      department: "감리1부",
+      position: "과장",
+      status: "재직",
+      hireDate: "2022-01-01",
+      monthlySalary: 5000000,
+      overheadRate: 1.3,
+      qualifications: [],
+      grades: [
+        {
+          id: "G-1",
+          employeeId: "EMP-A",
+          authority: "한국소방시설협회",
+          industry: "소방감리",
+          field: "통합",
+          grade: "고급",
+          issueDate: "2022-01-01",
+        },
+      ],
+    };
+
+    const mkGenProject = (id: string, area: number): Project => ({
+      id,
+      code: id,
+      name: `일반현장 ${id}`,
+      industry: "소방감리",
+      status: "실제수행중",
+      buildingType: "일반건축물",
+      grossFloorArea: area,
+      floorsAbove: 5,
+      floorsBelow: 1,
+      hasSmokeControl: false,
+      hasWaterSpray: false,
+      hasUndergroundConduit: false,
+      constructionCost: 1000000000,
+      contractAmount: 30000000,
+      startDate: "2026-01-01",
+      expectedEndDate: "2026-12-31",
+      clientName: "발주처",
+    });
+
+    const projsUnder = [
+      mkGenProject("P1", 25000),
+      mkGenProject("P2", 25000),
+      mkGenProject("P3", 25000),
+      mkGenProject("P4", 24999),
+    ];
+    const asnsUnder: Assignment[] = projsUnder.map((p, idx) => ({
+      id: `A-${idx}`,
+      projectId: p.id,
+      employeeId: emp.id,
+      role: "책임감리원",
+      field: "통합",
+      startDate: "2026-01-01",
+      endDate: "2026-12-31",
+      type: "실제확정",
+      participationRate: 25,
+    }));
+
+    const auditPass = auditCompanyCompliance([emp], projsUnder, asnsUnder, "2026-06-01");
+    expect(auditPass.criticalCount).toBe(0);
+    expect(auditPass.availableByGrade["고급"]).toBe(1);
+
+    // 1㎡ 추가되어 정확히 100,000㎡ 도달 시 MAX_AREA_EXCEEDED 감지
+    const projsOver = [...projsUnder.slice(0, 3), mkGenProject("P4", 25000)];
+    const auditFail = auditCompanyCompliance([emp], projsOver, asnsUnder, "2026-06-01");
+    expect(auditFail.criticalCount).toBeGreaterThan(0);
+    expect(auditFail.findings.some((f) => f.type === "MAX_AREA_EXCEEDED")).toBe(true);
   });
 });

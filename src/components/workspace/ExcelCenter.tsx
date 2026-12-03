@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import {
   FileSpreadsheet,
   Upload,
@@ -6,13 +6,13 @@ import {
   CheckCircle2,
   AlertTriangle,
   ArrowRight,
-  RefreshCw,
-  FileText,
-  Layers,
   Database,
-  RotateCcw,
+  ShieldAlert,
+  ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 import { useTechPlan } from "@/lib/store/techPlanStore";
+import { SidebarMenuId } from "@/components/layout/Sidebar";
 import {
   parseExcelWorkbook,
   ParsedSheetInfo,
@@ -20,26 +20,47 @@ import {
   mapSheetToProjects,
 } from "@/lib/excel/importer";
 import { exportEmployeesToExcel, exportProjectsToExcel } from "@/lib/excel/exporter";
+import { auditCompanyCompliance } from "@/lib/rules/fireSupervision";
 
-export const ExcelCenter: React.FC = () => {
+interface ExcelCenterProps {
+  onNavigate?: (menu: SidebarMenuId) => void;
+}
+
+export const ExcelCenter: React.FC<ExcelCenterProps> = ({ onNavigate }) => {
   const {
+    company,
+    isDemoMode,
     employees,
     projects,
-    addEmployee,
-    addProject,
-    resetToDemo,
+    effectiveEmployees,
+    effectiveProjects,
+    effectiveAssignments,
+    importEmployees,
+    importProjects,
   } = useTechPlan();
 
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [sheets, setSheets] = useState<ParsedSheetInfo[]>([]);
   const [selectedSheetIndex, setSelectedSheetIndex] = useState<number>(0);
   const [targetType, setTargetType] = useState<"employee" | "project">("employee");
+  const [replaceExisting, setReplaceExisting] = useState<boolean>(isDemoMode);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [parseError, setParseError] = useState<string | null>(null);
   const [importPreview, setImportPreview] = useState<{
     valid: any[];
     invalid: { row: any; errors: string[] }[];
   } | null>(null);
   const [importSuccessMessage, setImportSuccessMessage] = useState<string | null>(null);
+
+  const complianceAudit = useMemo(
+    () =>
+      auditCompanyCompliance(
+        effectiveEmployees,
+        effectiveProjects,
+        effectiveAssignments
+      ),
+    [effectiveEmployees, effectiveProjects, effectiveAssignments]
+  );
 
   // File Upload Handler
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -48,6 +69,7 @@ export const ExcelCenter: React.FC = () => {
 
     setUploadedFile(file);
     setIsProcessing(true);
+    setParseError(null);
     setImportSuccessMessage(null);
     setImportPreview(null);
 
@@ -57,12 +79,23 @@ export const ExcelCenter: React.FC = () => {
       if (parsed.sheets.length > 0) {
         setSelectedSheetIndex(0);
         const firstSheet = parsed.sheets[0];
-        if (firstSheet.detectedType !== "unknown") {
-          setTargetType(firstSheet.detectedType);
-        }
+        const nextType =
+          firstSheet.detectedType !== "unknown"
+            ? firstSheet.detectedType
+            : targetType;
+        setTargetType(nextType);
+        // Generate immediate preview so user gets 30-second flow with zero extra clicks
+        setImportPreview(
+          nextType === "employee"
+            ? mapSheetToEmployees(firstSheet)
+            : mapSheetToProjects(firstSheet)
+        );
       }
     } catch (err: any) {
-      alert(`엑셀 파일 파싱 실패: ${err.message}`);
+      setSheets([]);
+      setParseError(
+        `엑셀 파일 파싱 실패: ${err?.message || "파일 형식을 확인할 수 없습니다."}`
+      );
     } finally {
       setIsProcessing(false);
     }
@@ -72,13 +105,12 @@ export const ExcelCenter: React.FC = () => {
   const handleGeneratePreview = () => {
     const sheet = sheets[selectedSheetIndex];
     if (!sheet) return;
+    setParseError(null);
 
     if (targetType === "employee") {
-      const result = mapSheetToEmployees(sheet);
-      setImportPreview(result);
+      setImportPreview(mapSheetToEmployees(sheet));
     } else {
-      const result = mapSheetToProjects(sheet);
-      setImportPreview(result);
+      setImportPreview(mapSheetToProjects(sheet));
     }
   };
 
@@ -86,19 +118,17 @@ export const ExcelCenter: React.FC = () => {
   const handleCommitImport = () => {
     if (!importPreview || importPreview.valid.length === 0) return;
 
-    let importedCount = 0;
+    const importedCount = importPreview.valid.length;
     if (targetType === "employee") {
-      for (const emp of importPreview.valid) {
-        addEmployee(emp);
-        importedCount++;
-      }
-      setImportSuccessMessage(`총 ${importedCount}명의 기술인력 정보가 성공적으로 반영되었습니다.`);
+      importEmployees(importPreview.valid, replaceExisting);
+      setImportSuccessMessage(
+        `총 ${importedCount}명의 기술인력 정보가 반영되었습니다. 아래 30초 법정 배치 진단 결과를 확인하고 신규 입찰 감리원 추천을 바로 진행하세요.`
+      );
     } else {
-      for (const proj of importPreview.valid) {
-        addProject(proj);
-        importedCount++;
-      }
-      setImportSuccessMessage(`총 ${importedCount}건의 프로젝트 정보가 성공적으로 등록되었습니다.`);
+      importProjects(importPreview.valid, replaceExisting);
+      setImportSuccessMessage(
+        `총 ${importedCount}건의 프로젝트 정보가 반영되었습니다. 아래 30초 법정 배치 진단 결과를 확인하고 신규 입찰 감리원 추천을 바로 진행하세요.`
+      );
     }
 
     setImportPreview(null);
@@ -114,8 +144,6 @@ export const ExcelCenter: React.FC = () => {
     link.click();
   };
 
-  const activeSheet = sheets[selectedSheetIndex];
-
   return (
     <div className="space-y-5">
       {/* Top Banner */}
@@ -125,34 +153,156 @@ export const ExcelCenter: React.FC = () => {
             <div className="flex items-center gap-2">
               <span className="flex items-center gap-1.5 rounded-md bg-blue-100 px-2.5 py-1 text-xs font-bold text-blue-700">
                 <FileSpreadsheet className="size-3.5" />
-                <span>엑셀 스마트 연동 & 양방향 동기화 센터</span>
+                <span>30초 엑셀 업로드 → 법정 배치 진단</span>
               </span>
-              <span className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-500 font-mono">
-                XLSX / CSV 스마트 헤더 자동 매핑
+              <span className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600 font-mono">
+                XLSX / XLS / CSV 자동 매핑
               </span>
             </div>
             <h2 className="mt-2 text-lg font-bold text-slate-900">
-              회사의 기존 엑셀 명부를 그대로 가져와 중복 입력을 완전히 제거합니다
+              회사 기존 엑셀 명부를 올리면 법정 위반 진단과 신규 수주 투입 후보를 즉시 도출합니다
             </h2>
             <p className="mt-0.5 text-xs text-slate-500">
-              별칭 사전을 통해 회사마다 다른 열 이름(성명, 이름, 담당자 / 사번, 직원번호 등)을 자동으로 인식하며, 오류 검증 후 안전하게 저장합니다.
+              ERP 교체 없이 기존 인력·현장 엑셀(성명·이름, 사번·직원번호, 등급, 연면적 등)을 그대로 업로드하세요. 데이터는 서버에 전송되지 않고 브라우저에만 안전하게 보관됩니다.
             </p>
           </div>
 
-          <button
-            onClick={handleDownloadStandardTemplate}
-            className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition shadow-2xs"
-          >
-            <Download className="size-4 text-blue-600" />
-            <span>표준 엑셀 템플릿 다운로드</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              onClick={handleDownloadStandardTemplate}
+              className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition shadow-2xs"
+            >
+              <Download className="size-4 text-blue-600" />
+              <span>표준 양식 다운로드</span>
+            </button>
+            <button
+              onClick={() => exportEmployeesToExcel(employees)}
+              disabled={employees.length === 0}
+              className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition shadow-2xs"
+            >
+              <Download className="size-3.5 text-emerald-600" />
+              <span>인력 내보내기 ({employees.length})</span>
+            </button>
+            <button
+              onClick={() => exportProjectsToExcel(projects)}
+              disabled={projects.length === 0}
+              className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition shadow-2xs"
+            >
+              <Download className="size-3.5 text-indigo-600" />
+              <span>현장 내보내기 ({projects.length})</span>
+            </button>
+          </div>
         </div>
       </div>
 
+      {/* Inline Parse Error (Zero silent failures) */}
+      {parseError && (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs font-semibold text-rose-800"
+        >
+          <AlertTriangle className="size-5 text-rose-600 shrink-0 mt-0.5" />
+          <div>
+            <div>{parseError}</div>
+            <div className="mt-1 font-normal text-rose-700">
+              상단 '표준 양식 다운로드' 파일로 열 구성을 확인하거나, 첫 행에 '성명', '기술등급' 등의 제목 행이 있는지 확인해주세요.
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 30-Second Compliance Audit & Direct Simulator Bridge */}
+      <div className="rounded-xl border border-blue-200 bg-gradient-to-r from-slate-900 via-[#14283F] to-slate-900 p-5 text-white shadow-sm space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 text-xs">
+              <span className="rounded-full bg-blue-500/20 border border-blue-400/30 px-2.5 py-0.5 font-bold text-blue-200">
+                {isDemoMode ? "샘플 데이터 진단 중 (한빛소방기술단)" : `${company.name} 실데이터 진단 결과`}
+              </span>
+              <span className="text-slate-300">
+                소방시설공사업법 시행령 [별표 2]·[별표 3] 기준
+              </span>
+            </div>
+            <h3 className="mt-1.5 text-base font-bold flex items-center gap-2">
+              {complianceAudit.criticalCount > 0 ? (
+                <>
+                  <ShieldAlert className="size-5 text-amber-400 shrink-0" />
+                  <span>
+                    법정 배치 위반/충돌 의심 {complianceAudit.criticalCount}건 감지 · 즉시 투입 가능 {complianceAudit.totalImmediatelyAvailable}명
+                  </span>
+                </>
+              ) : (
+                <>
+                  <ShieldCheck className="size-5 text-emerald-400 shrink-0" />
+                  <span>
+                    배치 위반 0건 · 즉시 신규 투입 가능 기술인력 {complianceAudit.totalImmediatelyAvailable}명 (총 {complianceAudit.activeEmployees}명 재직)
+                  </span>
+                </>
+              )}
+            </h3>
+          </div>
+
+          {onNavigate && (
+            <button
+              type="button"
+              onClick={() => onNavigate("simulator")}
+              className="flex items-center justify-center gap-2 rounded-xl bg-blue-500 hover:bg-blue-400 px-5 py-3 text-xs font-bold text-white shadow-md transition shrink-0"
+            >
+              <Sparkles className="size-4" />
+              <span>이 인력으로 신규 입찰 · 감리원 추천 바로 하기</span>
+              <ArrowRight className="size-4" />
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
+          {(["특급", "고급", "중급", "초급"] as const).map((grade) => (
+            <div
+              key={grade}
+              className="rounded-lg bg-white/10 border border-white/10 px-3 py-2 flex items-center justify-between"
+            >
+              <span className="text-slate-300 font-medium">가용 {grade}</span>
+              <span className="font-mono font-bold text-white">
+                {complianceAudit.availableByGrade[grade]}명
+              </span>
+            </div>
+          ))}
+          <div className="rounded-lg bg-white/10 border border-white/10 px-3 py-2 flex items-center justify-between col-span-2 sm:col-span-1">
+            <span className="text-slate-300 font-medium">관리 현장</span>
+            <span className="font-mono font-bold text-white">
+              상주 {complianceAudit.residentProjectsCount} · 일반 {complianceAudit.generalProjectsCount}
+            </span>
+          </div>
+        </div>
+
+        {complianceAudit.findings.length > 0 && (
+          <div className="rounded-lg bg-amber-500/10 border border-amber-400/30 p-3 space-y-1.5 text-xs">
+            <div className="font-bold text-amber-300">주요 법정 충돌 감지 내역 (상위 4건):</div>
+            <ul className="space-y-1 text-slate-200 list-disc pl-4">
+              {complianceAudit.findings.slice(0, 4).map((f) => (
+                <li key={f.id}>{f.detail}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+
       {importSuccessMessage && (
-        <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-800">
-          <CheckCircle2 className="size-5 text-emerald-600 shrink-0" />
-          <span>{importSuccessMessage}</span>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-800">
+          <div className="flex items-center gap-2.5">
+            <CheckCircle2 className="size-5 text-emerald-600 shrink-0" />
+            <span>{importSuccessMessage}</span>
+          </div>
+          {onNavigate && (
+            <button
+              type="button"
+              onClick={() => onNavigate("simulator")}
+              className="rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition shrink-0 flex items-center gap-1.5"
+            >
+              <span>신규 입찰 감리원 추천으로 이동</span>
+              <ArrowRight className="size-3.5" />
+            </button>
+          )}
         </div>
       )}
 
@@ -338,19 +488,33 @@ export const ExcelCenter: React.FC = () => {
                   </table>
                 </div>
 
-                {/* Final Commit Button */}
-                <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-                  <span className="text-xs text-slate-500">
-                    반영될 정상 데이터: <strong className="text-slate-800">{importPreview.valid.length}</strong>건
-                  </span>
-                  <button
-                    onClick={handleCommitImport}
-                    disabled={importPreview.valid.length === 0}
-                    className="flex items-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50 transition shadow-2xs"
-                  >
-                    <CheckCircle2 className="size-4" />
-                    <span>데이터 최종 저장 및 시스템 반영</span>
-                  </button>
+                {/* Final Commit Controls */}
+                <div className="space-y-3 pt-2 border-t border-slate-100">
+                  <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={replaceExisting}
+                      onChange={(e) => setReplaceExisting(e.target.checked)}
+                      className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                    />
+                    <span>
+                      <strong>기존 데이터(데모 포함) 비우고</strong> 이번 엑셀 파일 기준으로 새로 교체 (권장)
+                    </span>
+                  </label>
+
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-slate-500">
+                      반영될 정상 데이터: <strong className="text-slate-800">{importPreview.valid.length}</strong>건
+                    </span>
+                    <button
+                      onClick={handleCommitImport}
+                      disabled={importPreview.valid.length === 0 || isProcessing}
+                      className="flex items-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50 transition shadow-2xs"
+                    >
+                      <CheckCircle2 className="size-4" />
+                      <span>데이터 저장 및 30초 법정 진단 실행</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             )}

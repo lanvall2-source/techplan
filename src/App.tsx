@@ -126,7 +126,7 @@ const WorkspaceContent: React.FC<{
       case "timeline":
         return <AssignmentTimeline />;
       case "simulator":
-        return <NewProjectSimulator />;
+        return <NewProjectSimulator onNavigate={(m) => setActiveMenu(m)} />;
       case "scenarios":
         return <ScenarioSimulator />;
       case "financials":
@@ -134,7 +134,7 @@ const WorkspaceContent: React.FC<{
       case "reports":
         return <ReportsCenter />;
       case "excel":
-        return <ExcelCenter />;
+        return <ExcelCenter onNavigate={(m) => setActiveMenu(m)} />;
       case "grist":
         return <GristSyncCenter />;
       case "legal":

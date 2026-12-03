@@ -16,6 +16,42 @@ export interface ParsedSheetInfo {
 }
 
 /**
+ * 다양한 한국 실무 엑셀 날짜 표기(YYYY.MM.DD, YYYY/MM/DD, YYYYMMDD, 엑셀 시리얼값)를 YYYY-MM-DD로 정규화
+ */
+export function normalizeExcelDate(raw: unknown, fallbackDate: string): string {
+  if (raw instanceof Date && !Number.isNaN(raw.getTime())) {
+    return raw.toISOString().split("T")[0];
+  }
+  const str = String(raw ?? "").trim();
+  if (!str) return fallbackDate;
+
+  // YYYY-MM-DD / YYYY.MM.DD / YYYY/MM/DD
+  const sepMatch = str.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+  if (sepMatch) {
+    const [, y, m, d] = sepMatch;
+    return `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
+  }
+
+  // YYYYMMDD
+  const compactMatch = str.match(/^(\d{4})(\d{2})(\d{2})$/);
+  if (compactMatch) {
+    const [, y, m, d] = compactMatch;
+    return `${y}-${m}-${d}`;
+  }
+
+  // Excel serial number (approx days since 1899-12-30)
+  if (/^\d{5}$/.test(str)) {
+    const serial = Number(str);
+    if (serial > 20000 && serial < 80000) {
+      const utcMs = Date.UTC(1899, 11, 30) + serial * 86400000;
+      return new Date(utcMs).toISOString().split("T")[0];
+    }
+  }
+
+  return fallbackDate;
+}
+
+/**
  * 엑셀 파일 파싱 및 시트별 헤더 행 자동 탐지
  */
 export async function parseExcelWorkbook(file: File): Promise<{
@@ -23,6 +59,9 @@ export async function parseExcelWorkbook(file: File): Promise<{
   fileName: string;
 }> {
   const buffer = await file.arrayBuffer();
+  if (!buffer || buffer.byteLength === 0) {
+    throw new Error("빈 파일입니다. 내용이 포함된 엑셀(.xlsx, .xls, .csv) 파일을 선택해주세요.");
+  }
   const workbook = XLSX.read(buffer, { type: "array", cellDates: true });
 
   const sheetInfos: ParsedSheetInfo[] = [];
@@ -79,10 +118,10 @@ export async function parseExcelWorkbook(file: File): Promise<{
     const rawRows: Record<string, any>[] = [];
     for (let r = bestHeaderRowIndex + 1; r < data.length; r++) {
       const row = data[r];
-      if (!Array.isArray(row) || row.every((c) => c === undefined || c === null || c === "")) {
+      if (!Array.isArray(row) || row.every((c) => c === undefined || c === null || String(c).trim() === "")) {
         continue;
       }
-      const obj: Record<string, any> = {};
+      const obj: Record<string, any> = { __excelRow: r + 1 };
       headers.forEach((h, idx) => {
         if (h) obj[h] = row[idx];
       });
@@ -97,6 +136,10 @@ export async function parseExcelWorkbook(file: File): Promise<{
       rawRows,
       detectedType,
     });
+  }
+
+  if (sheetInfos.length === 0) {
+    throw new Error("읽을 수 있는 데이터 시트가 없습니다. 첫 행에 컬럼 제목(성명, 등급 등)이 있는지 확인해주세요.");
   }
 
   return {
@@ -294,11 +337,13 @@ export function mapSheetToEmployees(sheet: ParsedSheetInfo): {
 
   const valid: Employee[] = [];
   const invalid: { row: any; errors: string[] }[] = [];
+  const todayStr = new Date().toISOString().split("T")[0];
 
   sheet.rawRows.forEach((row, idx) => {
+    const excelRow = row.__excelRow || sheet.headerRowIndex + idx + 2;
     const name = String(row[columnMap["name"] || "성명"] || "").trim();
     if (!name) {
-      invalid.push({ row, errors: ["성명이 누락되었습니다."] });
+      invalid.push({ row, errors: [`${excelRow}행: 성명이 누락되었습니다.`] });
       return;
     }
     const empNo =
@@ -312,15 +357,38 @@ export function mapSheetToEmployees(sheet: ParsedSheetInfo): {
     else if (rawGrade.includes("중급")) grade = "중급";
     else if (rawGrade.includes("초급")) grade = "초급";
 
+    const rawStatus = String(row[columnMap["status"] || "재직상태"] || "재직").trim();
+    const status: Employee["status"] = rawStatus.includes("퇴사")
+      ? "퇴사"
+      : rawStatus.includes("휴직")
+      ? "휴직"
+      : "재직";
+
     const position = String(row[columnMap["position"] || "직급"] || "기술인").trim();
     const department = String(row[columnMap["department"] || "소속부서"] || "감리부").trim();
     const salaryVal = Number(String(row[columnMap["monthlySalary"] || "월인건비"] || "0").replace(/[^0-9]/g, ""));
     const monthlySalary = salaryVal > 0 ? salaryVal : 5000000;
 
-    const rawHireDate = String(row[columnMap["hireDate"] || "입사일자"] || "").trim();
-    const hireDate = /^\d{4}-\d{2}-\d{2}$/.test(rawHireDate)
-      ? rawHireDate
-      : new Date().toISOString().split("T")[0];
+    const hireDate = normalizeExcelDate(
+      row[columnMap["hireDate"] || "입사일자"],
+      todayStr
+    );
+
+    const rawQuals = String(row[columnMap["qualifications"] || "보유자격증"] || "").trim();
+    const qualifications = rawQuals
+      ? rawQuals
+          .split(/[,;\n]/)
+          .map((q) => q.trim())
+          .filter(Boolean)
+          .map((qName, qIdx) => ({
+            id: `Q-IMP-${idx}-${qIdx}`,
+            employeeId: empNo,
+            name: qName,
+            field: "기계" as const,
+            certNumber: `CERT-${idx}-${qIdx}`,
+            acquireDate: hireDate,
+          }))
+      : [];
 
     valid.push({
       id: empNo,
@@ -329,10 +397,10 @@ export function mapSheetToEmployees(sheet: ParsedSheetInfo): {
       department,
       position,
       hireDate,
-      status: "재직",
+      status,
       monthlySalary,
       overheadRate: 1.3,
-      qualifications: [],
+      qualifications,
       grades: [
         {
           id: `G-IMP-${idx}`,
@@ -370,11 +438,16 @@ export function mapSheetToProjects(sheet: ParsedSheetInfo): {
 
   const valid: Project[] = [];
   const invalid: { row: any; errors: string[] }[] = [];
+  const todayStr = new Date().toISOString().split("T")[0];
+  const defaultEndStr = new Date(Date.now() + 180 * 24 * 60 * 60 * 1000)
+    .toISOString()
+    .split("T")[0];
 
   sheet.rawRows.forEach((row, idx) => {
+    const excelRow = row.__excelRow || sheet.headerRowIndex + idx + 2;
     const name = String(row[columnMap["name"] || "프로젝트명"] || "").trim();
     if (!name) {
-      invalid.push({ row, errors: ["프로젝트명이 누락되었습니다."] });
+      invalid.push({ row, errors: [`${excelRow}행: 프로젝트명이 누락되었습니다.`] });
       return;
     }
 
@@ -391,15 +464,14 @@ export function mapSheetToProjects(sheet: ParsedSheetInfo): {
     const rawAmount = Number(String(row[columnMap["contractAmount"] || "용역수주액"] || "0").replace(/[^0-9]/g, ""));
     const contractAmount = rawAmount > 0 ? rawAmount : 50000000;
 
-    const rawStart = String(row[columnMap["startDate"] || "착공일"] || "").trim();
-    const startDate = /^\d{4}-\d{2}-\d{2}$/.test(rawStart)
-      ? rawStart
-      : new Date().toISOString().split("T")[0];
-
-    const rawEnd = String(row[columnMap["expectedEndDate"] || "준공예정일"] || "").trim();
-    const expectedEndDate = /^\d{4}-\d{2}-\d{2}$/.test(rawEnd)
-      ? rawEnd
-      : new Date(Date.now() + 180 * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
+    const startDate = normalizeExcelDate(
+      row[columnMap["startDate"] || "착공일"],
+      todayStr
+    );
+    const expectedEndDate = normalizeExcelDate(
+      row[columnMap["expectedEndDate"] || "준공예정일"],
+      defaultEndStr
+    );
 
     const clientName = String(row[columnMap["clientName"] || "발주처"] || "자체/민간").trim();
 

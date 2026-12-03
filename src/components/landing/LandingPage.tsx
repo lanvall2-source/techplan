@@ -171,8 +171,8 @@ export const LandingPage: React.FC<LandingProps> = ({
       a: "초기 버전의 모든 데이터는 외부 유료 서버로 전송되지 않고 사용자의 웹 브라우저(LocalStorage / IndexedDB)에만 로컬 보관됩니다. 인터넷 연결 없이도 동작하며 데이터 백업 파일을 직접 다운로드하여 관리하실 수 있습니다.",
     },
     {
-      q: "소방감리 외에 건축설계, 토목, 정보통신감리 등 타 업종도 지원되나요?",
-      a: "TECHPLAN의 핵심 엔진은 10개 엔지니어링 업종을 수용할 수 있도록 정규화 설계되어 있습니다. 현재 초기 릴리즈에서는 가장 기준이 명확한 '소방감리' 룰셋이 완성되어 제공되며, 추후 정보통신감리와 건설사업관리(건기법) 룰셋이 순차적으로 업데이트됩니다.",
+      q: "소방감리 외에 전기·통신·건축 등 타 공종도 지원되나요?",
+      a: "현재 TECHPLAN은 법적 기준이 가장 엄격하고 배치 사고 리스크가 큰 '소방공사감리(소방시설공사업법 시행령 별표 2·3)'에 100% 집중해 정밀도와 안정성을 극대화했습니다. 타 공종 확장은 소방감리 고객사의 실무 검증이 충분히 쌓인 뒤 순차 로드맵으로 검토합니다.",
     },
   ];
 
@@ -781,27 +781,23 @@ export const LandingPage: React.FC<LandingProps> = ({
                 <div className="font-bold text-slate-800">엔터프라이즈 전용 제공:</div>
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span>복합 공종(소방, 전기, 정보통신, 토목, 건축) 통합 인력 풀</span>
+                  <span>소방감리 전사 기술인력·현장 무제한 통합 관리</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span>사내 ERP / 인사 시스템 / 그룹웨어 DB 양방향 API 연동</span>
+                  <span>사내 기존 엑셀 대량 입출력 및 로컬 백업/복원 (ERP 교체 불필요)</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span>전자결재(기안-검토-승인) 연동 및 부서별 권한 제어</span>
+                  <span>KFSIA 감리원 배치신고서 및 경영진 A4 보고서 무제한 출력</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span>사내 취업규칙 및 배치 룰셋 커스텀 엔진 구축</span>
+                  <span>100% 브라우저 로컬 보안 (급여·계약금 외부 서버 미전송)</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span>전담 기술지원 매니저(TAM) 배정 및 현장 방문 교육</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span>SLA 99.9% 보증 및 보안 감사 로그</span>
+                  <span>전담 기술지원 및 초기 엑셀 셋업 온보딩</span>
                 </div>
               </div>
             </div>
@@ -936,10 +932,10 @@ export const LandingPage: React.FC<LandingProps> = ({
                   <td className="py-2.5 px-4 text-center text-blue-600 font-bold">● 지원</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 px-4 font-medium">사내 ERP / 그룹웨어 DB 양방향 API 연동</td>
-                  <td className="py-2.5 px-4 text-center text-slate-400">-</td>
-                  <td className="py-2.5 px-4 text-center text-slate-400 bg-blue-50/30">-</td>
-                  <td className="py-2.5 px-4 text-center text-blue-600 font-bold">● 전용 연동</td>
+                  <td className="py-2.5 px-4 font-medium">로컬 JSON 전체 백업 및 복원</td>
+                  <td className="py-2.5 px-4 text-center text-blue-600 font-bold">● 지원</td>
+                  <td className="py-2.5 px-4 text-center text-blue-600 font-bold bg-blue-50/30">● 지원</td>
+                  <td className="py-2.5 px-4 text-center text-blue-600 font-bold">● 지원</td>
                 </tr>
 
                 {/* Section 5 */}

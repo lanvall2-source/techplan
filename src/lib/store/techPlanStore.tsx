@@ -82,10 +82,12 @@ interface TechPlanContextType {
   // Data Mutators
   updateEmployee: (id: string, updates: Partial<Employee>) => void;
   addEmployee: (emp: Employee) => void;
+  importEmployees: (items: Employee[], replaceExisting?: boolean) => void;
   deleteEmployee: (id: string) => void;
 
   updateProject: (id: string, updates: Partial<Project>) => void;
   addProject: (proj: Project) => void;
+  importProjects: (items: Project[], replaceExisting?: boolean) => void;
   deleteProject: (id: string) => void;
 
   addAssignment: (assignment: Assignment) => void;
@@ -664,6 +666,32 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
     setEmployees((prev) => [emp, ...prev]);
   };
 
+  const importEmployees = (items: Employee[], replaceExisting = false) => {
+    if (replaceExisting) {
+      setEmployees(items);
+      if (isDemoMode) {
+        const demoProjIds = new Set(DEMO_PROJECTS.map((p) => p.id));
+        setProjects((prev) => prev.filter((p) => !demoProjIds.has(p.id)));
+        const validEmpIds = new Set(items.map((e) => e.id));
+        setAssignments((prev) => prev.filter((a) => validEmpIds.has(a.employeeId)));
+        setIsDemoMode(false);
+        setCompany((prev) => ({ ...prev, isDemo: false }));
+      } else {
+        const validEmpIds = new Set(items.map((e) => e.id));
+        setAssignments((prev) => prev.filter((a) => validEmpIds.has(a.employeeId)));
+      }
+      return;
+    }
+
+    setEmployees((prev) => {
+      const byEmpNo = new Map(prev.map((e) => [e.empNo, e]));
+      for (const item of items) {
+        byEmpNo.set(item.empNo, item);
+      }
+      return Array.from(byEmpNo.values());
+    });
+  };
+
   const deleteEmployee = (id: string) => {
     setEmployees((prev) => prev.filter((e) => e.id !== id));
     setAssignments((prev) => prev.filter((a) => a.employeeId !== id));
@@ -677,6 +705,32 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const addProject = (proj: Project) => {
     setProjects((prev) => [proj, ...prev]);
+  };
+
+  const importProjects = (items: Project[], replaceExisting = false) => {
+    if (replaceExisting) {
+      setProjects(items);
+      if (isDemoMode) {
+        const demoEmpIds = new Set(DEMO_EMPLOYEES.map((e) => e.id));
+        setEmployees((prev) => prev.filter((e) => !demoEmpIds.has(e.id)));
+        const validProjIds = new Set(items.map((p) => p.id));
+        setAssignments((prev) => prev.filter((a) => validProjIds.has(a.projectId)));
+        setIsDemoMode(false);
+        setCompany((prev) => ({ ...prev, isDemo: false }));
+      } else {
+        const validProjIds = new Set(items.map((p) => p.id));
+        setAssignments((prev) => prev.filter((a) => validProjIds.has(a.projectId)));
+      }
+      return;
+    }
+
+    setProjects((prev) => {
+      const byCode = new Map(prev.map((p) => [p.code, p]));
+      for (const item of items) {
+        byCode.set(item.code, item);
+      }
+      return Array.from(byCode.values());
+    });
   };
 
   const deleteProject = (id: string) => {
@@ -825,9 +879,11 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
         effectiveAssignments,
         updateEmployee,
         addEmployee,
+        importEmployees,
         deleteEmployee,
         updateProject,
         addProject,
+        importProjects,
         deleteProject,
         addAssignment,
         updateAssignment,

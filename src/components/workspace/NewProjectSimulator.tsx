@@ -22,11 +22,13 @@ import {
   Zap,
 } from "lucide-react";
 import { useTechPlan } from "@/lib/store/techPlanStore";
+import { SidebarMenuId } from "@/components/layout/Sidebar";
 import { Project, TechnicalGrade, Employee } from "@/types";
 import { LegalReportModal } from "@/components/common/LegalReportModal";
 import {
   calculateFireSupervisionRequirements,
   evaluateEmployeeQualification,
+  checkScheduleConflicts,
   calculateCandidateCostAndProfit,
 } from "@/lib/rules/fireSupervision";
 
@@ -124,9 +126,14 @@ const PORTFOLIO_PRESETS: PortfolioCandidate[] = [
   },
 ];
 
-export const NewProjectSimulator: React.FC = () => {
+interface NewProjectSimulatorProps {
+  onNavigate?: (menu: SidebarMenuId) => void;
+}
+
+export const NewProjectSimulator: React.FC<NewProjectSimulatorProps> = ({ onNavigate }) => {
   const {
     company,
+    isDemoMode,
     effectiveEmployees,
     effectiveProjects,
     effectiveAssignments,
@@ -404,6 +411,8 @@ export const NewProjectSimulator: React.FC = () => {
   const candidateRankings = useMemo(() => {
     const simStart = new Date(startDate).getTime();
     const simEnd = new Date(endDate).getTime();
+    const projectsMap = new Map(effectiveProjects.map((p) => [p.id, p]));
+    const isNewResident = legalReq.supervisionType === "상주감리";
 
     const list = effectiveEmployees.map((emp) => {
       // Legal qualification check
@@ -414,21 +423,22 @@ export const NewProjectSimulator: React.FC = () => {
         if (a.employeeId !== emp.id) return false;
         const aStart = new Date(a.startDate).getTime();
         const aEnd = new Date(a.endDate).getTime();
+        if (Number.isNaN(simStart) || Number.isNaN(simEnd) || Number.isNaN(aStart) || Number.isNaN(aEnd)) {
+          return false;
+        }
         return Math.max(simStart, aStart) <= Math.min(simEnd, aEnd);
       });
 
-      // Check if overlapping assignments include resident supervision
-      let hasResidentOverlap = false;
-      for (const asn of overlappingAsns) {
-        const proj = effectiveProjects.find((p) => p.id === asn.projectId);
-        if (proj) {
-          const pReq = calculateFireSupervisionRequirements(proj);
-          if (pReq.supervisionType === "상주감리") {
-            hasResidentOverlap = true;
-            break;
-          }
-        }
-      }
+      const conflictCheck = checkScheduleConflicts(
+        emp.id,
+        startDate,
+        endDate,
+        isNewResident,
+        grossFloorArea,
+        effectiveAssignments,
+        projectsMap
+      );
+      const hasResidentOverlap = conflictCheck.conflictType === "RESIDENT_COLLISION";
 
       // Financials if this engineer is deployed
       const financial = calculateCandidateCostAndProfit(emp, contractAmount, durationMonths);
@@ -443,12 +453,12 @@ export const NewProjectSimulator: React.FC = () => {
       } else if (!qualCheck.isEligible) {
         tier = "배치불가";
         statusDesc = `자격 미달 (필요: ${legalReq.chiefMinGrade} 이상 / 보유: ${qualCheck.matchedGrade || "없음"})`;
-      } else if (legalReq.supervisionType === "상주감리" && hasResidentOverlap) {
+      } else if (conflictCheck.hasConflict) {
         tier = "배치불가";
-        statusDesc = `법정 상주감리 일정 충돌 (기존 상주 현장과 중복 불가)`;
+        statusDesc = conflictCheck.detail;
       } else if (overlappingAsns.length > 0) {
         tier = "2순위";
-        statusDesc = `일정 부분 중복 (${overlappingAsns.length}건, 일정 조율 필요)`;
+        statusDesc = conflictCheck.detail;
       } else {
         tier = "1순위";
         statusDesc = `자격 충족 + 일정 100% 가용`;
@@ -475,7 +485,7 @@ export const NewProjectSimulator: React.FC = () => {
     });
 
     return list;
-  }, [effectiveEmployees, effectiveProjects, effectiveAssignments, legalReq, startDate, endDate, contractAmount, durationMonths]);
+  }, [effectiveEmployees, effectiveProjects, effectiveAssignments, legalReq, startDate, endDate, grossFloorArea, contractAmount, durationMonths]);
 
   // Chosen engineer candidate
   const activeCandidate = useMemo(() => {
@@ -535,10 +545,10 @@ export const NewProjectSimulator: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Top Explanatory Header */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="flex items-center gap-1.5 rounded-md bg-blue-100 px-2.5 py-1 text-xs font-bold text-blue-700">
                 <Sparkles className="size-3.5" />
                 <span>규칙 기반 지능형 수주 의사결정 시뮬레이터</span>
@@ -546,14 +556,45 @@ export const NewProjectSimulator: React.FC = () => {
               <span className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600 font-mono">
                 소방시설공사업법 별표 2·3
               </span>
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                  isDemoMode
+                    ? "bg-amber-50 text-amber-800 border border-amber-200"
+                    : "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                }`}
+              >
+                {isDemoMode ? "샘플 인력" : company.name} ({effectiveEmployees.length}명 기준)
+              </span>
             </div>
             <h2 className="mt-2 text-lg font-bold text-slate-900">
               신규 프로젝트 입찰 및 수주 타당성 즉시 검토
             </h2>
             <p className="mt-0.5 text-xs text-slate-500">
-              신규 사업 건축 스펙을 입력하면 법정 감리원 배치기준을 자동 산출하고, 사내 기술인력 중 최적 후보 추천, 상주 중복 규제 검증 및 포트폴리오 영업이익을 즉시 시뮬레이션합니다.
+              신규 사업 건축 스펙을 입력하면 법정 감리원 배치기준을 자동 산출하고, 사내 기술인력 중 최적 후보 추천, 상주 중복·비상주 5개소/10만㎡ 규제 검증을 즉시 수행합니다.
             </p>
           </div>
+
+          {onNavigate && (
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => onNavigate("excel")}
+                className="flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-bold text-blue-700 hover:bg-blue-100 transition"
+              >
+                <span>내 회사 엑셀 명부 업로드</span>
+                <ArrowRight className="size-3.5" />
+              </button>
+              {effectiveEmployees.length === 0 && (
+                <button
+                  type="button"
+                  onClick={loadSampleData}
+                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+                >
+                  샘플 인력 불러오기
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
 

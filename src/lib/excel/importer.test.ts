@@ -3,6 +3,7 @@ import {
   mapSheetToEmployees,
   mapSheetToProjects,
   compareEmployeesDiff,
+  normalizeExcelDate,
   ParsedSheetInfo,
 } from "./importer";
 import { Employee } from "@/types";
@@ -132,5 +133,12 @@ describe("스마트 엑셀 임포트 & 매핑 유효성 검사 테스트", () =>
 
     expect(diff.unchanged.length).toBe(1);
     expect(diff.unchanged[0].empNo).toBe("EMP-002");
+  });
+
+  it("한국 실무 엑셀의 다양한 날짜 표기(점, 슬래시, 8자리, 시리얼넘버)가 YYYY-MM-DD로 정규화되어야 한다", () => {
+    expect(normalizeExcelDate("2025.3.5", "2026-01-01")).toBe("2025-03-05");
+    expect(normalizeExcelDate("2025/04/19", "2026-01-01")).toBe("2025-04-19");
+    expect(normalizeExcelDate("20251201", "2026-01-01")).toBe("2025-12-01");
+    expect(normalizeExcelDate("잘못된날짜", "2026-01-01")).toBe("2026-01-01");
   });
 });

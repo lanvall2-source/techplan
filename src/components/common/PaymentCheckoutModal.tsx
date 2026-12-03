@@ -35,7 +35,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
 }) => {
   const { company, currentUser } = useTechPlan();
 
-  const [paymentMethodTab, setPaymentMethodTab] = useState<"card" | "tax_invoice">("card");
+  const [paymentMethodTab, setPaymentMethodTab] = useState<"card" | "tax_invoice">("tax_invoice");
   const [selectedPgMethod, setSelectedPgMethod] = useState<"card" | "kakaopay" | "tosspay" | "naverpay">("card");
   // Start completely blank - no dummy/example prefill
   const [companyName, setCompanyName] = useState("");
@@ -221,55 +221,99 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
   };
 
   // B2B Tax Invoice & Bank Transfer Submit
-  const handleTaxInvoiceSubmit = (e: React.FormEvent) => {
+  const submitTaxInvoiceToCrm = async (details: {
+    invoiceNo: string;
+    companyName: string;
+    ceoName: string;
+    taxEmail: string;
+    bizNumber: string;
+    amount: number;
+    appliedAt: string;
+  }): Promise<{ synced: boolean; error?: string }> => {
+    try {
+      const res = await fetch("/api/grist-crm", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          service: "테크플랜",
+          source: "tax_invoice",
+          id: details.invoiceNo,
+          companyName: details.companyName,
+          managerName: details.ceoName,
+          email: details.taxEmail,
+          bizNumber: details.bizNumber,
+          industry: "소방감리",
+          plan: `${selectedPlanInfo.name} (${billingCycle})`,
+          amount: details.amount,
+          status: "세금계산서발행대기",
+          createdAt: details.appliedAt,
+        }),
+      });
+      if (!res.ok) {
+        return {
+          synced: false,
+          error: `CRM 접수 서버 응답 오류 (HTTP ${res.status})`,
+        };
+      }
+      return { synced: true };
+    } catch {
+      return {
+        synced: false,
+        error: "네트워크 연결 지연으로 자동 CRM 전송에 실패했습니다.",
+      };
+    }
+  };
+
+  const handleTaxInvoiceSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isProcessing) return;
     if (!validateForm()) {
       return;
     }
     setIsProcessing(true);
 
-    setTimeout(async () => {
-      setIsProcessing(false);
-      const details = {
-        paymentType: "tax_invoice",
-        invoiceNo: `INV-${Date.now().toString().slice(-8)}`,
-        companyName: companyName.trim(),
-        bizNumber: bizNumber.trim(),
-        ceoName: ceoName.trim(),
-        taxEmail: taxEmail.trim(),
-        amount: totalAmount,
-        supplyAmount,
-        vatAmount,
-        dueDate: dueDateStr,
-        account: "카카오뱅크 3333-17-1196633 김성우(트리니티)",
-        appliedAt: new Date().toISOString(),
-      };
-      try {
-        await fetch("/api/grist-crm", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            service: "테크플랜",
-            source: "tax_invoice",
-            id: details.invoiceNo,
-            companyName: details.companyName,
-            managerName: details.ceoName,
-            email: details.taxEmail,
-            bizNumber: details.bizNumber,
-            industry: "소방감리",
-            plan: `${selectedPlanInfo.name} (${billingCycle})`,
-            amount: details.amount,
-            status: "세금계산서발행대기",
-            createdAt: details.appliedAt,
-          }),
-        });
-      } catch {
-        // non-blocking CRM log
-      }
-      setCompletedDetails(details);
-      setIsCompleted(true);
-      onSuccess("tax_invoice", details);
-    }, 600);
+    const details = {
+      paymentType: "tax_invoice" as const,
+      invoiceNo: `INV-${Date.now().toString().slice(-8)}`,
+      companyName: companyName.trim(),
+      bizNumber: bizNumber.trim(),
+      ceoName: ceoName.trim(),
+      taxEmail: taxEmail.trim(),
+      amount: totalAmount,
+      supplyAmount,
+      vatAmount,
+      dueDate: dueDateStr,
+      account: "카카오뱅크 3333-17-1196633 김성우(트리니티)",
+      appliedAt: new Date().toISOString(),
+    };
+
+    const crmResult = await submitTaxInvoiceToCrm(details);
+    const fullDetails = {
+      ...details,
+      crmSynced: crmResult.synced,
+      crmError: crmResult.error,
+    };
+
+    setIsProcessing(false);
+    setCompletedDetails(fullDetails);
+    setIsCompleted(true);
+    onSuccess("tax_invoice", fullDetails);
+  };
+
+  const handleRetryCrmSync = async () => {
+    if (!completedDetails || isProcessing) return;
+    setIsProcessing(true);
+    const crmResult = await submitTaxInvoiceToCrm(completedDetails);
+    setIsProcessing(false);
+    setCompletedDetails((prev: any) =>
+      prev
+        ? {
+            ...prev,
+            crmSynced: crmResult.synced,
+            crmError: crmResult.error,
+          }
+        : prev
+    );
   };
 
   const handleCopyAccount = () => {
@@ -331,9 +375,25 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
               </div>
             </div>
 
-            {/* Payment Method Switcher Tabs */}
+            {/* Payment Method Switcher Tabs (B2B Tax Invoice Default First) */}
             <div className="flex border-b border-slate-200">
               <button
+                type="button"
+                onClick={() => setPaymentMethodTab("tax_invoice")}
+                className={`flex-1 py-3 text-xs font-bold border-b-2 flex items-center justify-center gap-2 transition ${
+                  paymentMethodTab === "tax_invoice"
+                    ? "border-emerald-600 text-emerald-800 bg-emerald-50/40"
+                    : "border-transparent text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                <Receipt className="size-4 text-emerald-600" />
+                <span>B2B 전자세금계산서 & 법인계좌 입금</span>
+                <span className="rounded bg-emerald-100 px-1.5 py-0.2 text-[10px] font-bold text-emerald-800">
+                  기본 · 수수료 0원
+                </span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setPaymentMethodTab("card")}
                 className={`flex-1 py-3 text-xs font-bold border-b-2 flex items-center justify-center gap-2 transition ${
                   paymentMethodTab === "card"
@@ -342,21 +402,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
                 }`}
               >
                 <CreditCard className="size-4" />
-                <span>온라인 카드 / 간편결제 (포트원 연동)</span>
-              </button>
-              <button
-                onClick={() => setPaymentMethodTab("tax_invoice")}
-                className={`flex-1 py-3 text-xs font-bold border-b-2 flex items-center justify-center gap-2 transition ${
-                  paymentMethodTab === "tax_invoice"
-                    ? "border-blue-600 text-blue-700 bg-blue-50/30"
-                    : "border-transparent text-slate-500 hover:text-slate-800"
-                }`}
-              >
-                <Receipt className="size-4 text-emerald-600" />
-                <span>B2B 전자세금계산서 & 법인계좌 입금</span>
-                <span className="rounded bg-emerald-100 px-1.5 py-0.2 text-[10px] font-bold text-emerald-800">
-                  수수료 0원
-                </span>
+                <span>카드 / 간편결제 (테스트 연동)</span>
               </button>
             </div>
 
@@ -617,6 +663,30 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
                   : `입금 전이라도 7일간 선지급 유예로 ${selectedPlanInfo.name}이 즉시 활성화되었습니다. 기한 내에 입금해주시면 홈택스 세금계산서가 발행됩니다.`}
               </p>
             </div>
+
+            {completedDetails.paymentType === "tax_invoice" &&
+              completedDetails.crmSynced === false && (
+                <div
+                  role="alert"
+                  className="mx-auto max-w-md rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-left text-xs text-amber-900 space-y-2"
+                >
+                  <div className="font-bold flex items-center gap-1.5">
+                    <AlertCircle className="size-4 text-amber-600 shrink-0" />
+                    <span>CRM 자동 접수 전송이 완료되지 않았습니다</span>
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-amber-800">
+                    {completedDetails.crmError || "서버 전송이 지연되었습니다."} 로컬 플랜은 즉시 사용 가능하며, 아래 '다시 전송'을 누르시거나 청구 번호({completedDetails.invoiceNo})를 support@techplan.kr 로 전달해주세요.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleRetryCrmSync}
+                    disabled={isProcessing}
+                    className="rounded-md bg-amber-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-amber-700 disabled:opacity-50 transition"
+                  >
+                    {isProcessing ? "전송 중..." : "CRM 서버로 다시 전송"}
+                  </button>
+                </div>
+              )}
 
             {/* Receipt Summary Card */}
             <div className="mx-auto max-w-md rounded-xl border border-slate-200 bg-slate-50 p-4 text-left text-xs space-y-2">
