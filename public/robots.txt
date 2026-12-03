@@ -1,5 +1,5 @@
 # TECHPLAN Robots.txt
-# https://techplan-hazel.vercel.app/
+# https://techplan.kr/
 
 User-agent: *
 Allow: /
@@ -18,4 +18,4 @@ User-agent: Bingbot
 Allow: /
 
 # Sitemaps
-Sitemap: https://techplan-hazel.vercel.app/sitemap.xml
+Sitemap: https://techplan.kr/sitemap.xml

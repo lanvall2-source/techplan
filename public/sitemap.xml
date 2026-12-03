@@ -1,49 +1,49 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://techplan-hazel.vercel.app/</loc>
+    <loc>https://techplan.kr/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://techplan-hazel.vercel.app/calculator</loc>
+    <loc>https://techplan.kr/calculator</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://techplan-hazel.vercel.app/pricing</loc>
+    <loc>https://techplan.kr/pricing</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://techplan-hazel.vercel.app/guide</loc>
+    <loc>https://techplan.kr/guide</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://techplan-hazel.vercel.app/guide/fire-manager-appointment-standard</loc>
+    <loc>https://techplan.kr/guide/fire-manager-appointment-standard</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://techplan-hazel.vercel.app/guide/kfsia-daily-log-rules</loc>
+    <loc>https://techplan.kr/guide/kfsia-daily-log-rules</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://techplan-hazel.vercel.app/guide/fire-supervision-grading-guide</loc>
+    <loc>https://techplan.kr/guide/fire-supervision-grading-guide</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://techplan-hazel.vercel.app/guide/fire-career-certificate-guide</loc>
+    <loc>https://techplan.kr/guide/fire-career-certificate-guide</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>

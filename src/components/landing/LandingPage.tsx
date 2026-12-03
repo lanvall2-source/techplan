@@ -187,10 +187,10 @@ export const LandingPage: React.FC<LandingProps> = ({
     }
 
     const canonicalUrl = path.startsWith("/guide/")
-      ? `https://techplan-hazel.vercel.app/guide/${current.slug}`
+      ? `https://techplan.kr/guide/${current.slug}`
       : path === "/calculator" || path === "/pricing" || path === "/guide"
-      ? `https://techplan-hazel.vercel.app${path}`
-      : "https://techplan-hazel.vercel.app/";
+      ? `https://techplan.kr${path}`
+      : "https://techplan.kr/";
     const canonical = document.querySelector('link[rel="canonical"]');
     if (canonical) canonical.setAttribute("href", canonicalUrl);
     const ogUrl = document.querySelector('meta[property="og:url"]');
@@ -384,8 +384,8 @@ export const LandingPage: React.FC<LandingProps> = ({
                 name: "TECHPLAN(테크플랜) 소방감리원 법정 배치기준 & 수주 의사결정 솔루션 사용가이드",
                 description:
                   "건축물 용도와 연면적 입력만으로 소방감리 상주/일반감리 법정 배치기준을 1초 만에 산출하고, KFSIA 표준 일지와 비상주 5개소 중복배치를 관리하는 테크플랜 공식 가이드 영상.",
-                thumbnailUrl: "https://techplan-hazel.vercel.app/videos/techplan-poster.jpg",
-                contentUrl: "https://techplan-hazel.vercel.app/videos/techplan-promo.mp4",
+                thumbnailUrl: "https://techplan.kr/videos/techplan-poster.jpg",
+                contentUrl: "https://techplan.kr/videos/techplan-promo.mp4",
                 uploadDate: "2026-12-02T06:00:00+09:00",
                 duration: "PT32S",
               }),
@@ -1319,7 +1319,7 @@ export const LandingPage: React.FC<LandingProps> = ({
                   description: art.summary,
                   datePublished: art.date,
                   dateModified: art.date,
-                  mainEntityOfPage: `https://techplan-hazel.vercel.app/guide/${art.slug}`,
+                  mainEntityOfPage: `https://techplan.kr/guide/${art.slug}`,
                   author: {
                     "@type": "Organization",
                     name: art.author,
@@ -1327,7 +1327,7 @@ export const LandingPage: React.FC<LandingProps> = ({
                   publisher: {
                     "@type": "Organization",
                     name: "TECHPLAN (테크플랜)",
-                    url: "https://techplan-hazel.vercel.app/",
+                    url: "https://techplan.kr/",
                   },
                   keywords: art.tags.join(", "),
                 })),
