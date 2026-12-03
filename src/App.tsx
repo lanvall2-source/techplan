@@ -52,7 +52,10 @@ const WorkspaceContent: React.FC<{
           setActiveMenu={(m) => setActiveMenu(m as SidebarMenuId)}
         />
         <LandingPage
-          onEnterWorkspace={() => {
+          onEnterWorkspace={(initialMenu?: SidebarMenuId) => {
+            if (initialMenu) {
+              setActiveMenu(initialMenu);
+            }
             if (isAuthenticated) {
               setCurrentView("workspace");
             } else {

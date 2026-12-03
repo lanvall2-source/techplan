@@ -26,9 +26,10 @@ import {
 } from "lucide-react";
 import { calculateFireSupervisionRequirements } from "@/lib/rules/fireSupervision";
 import { TECHPLAN_SEO_ARTICLES, SeoArticle } from "@/data/seoArticles";
+import { SidebarMenuId } from "@/components/layout/Sidebar";
 
 interface LandingProps {
-  onEnterWorkspace: () => void;
+  onEnterWorkspace: (initialMenu?: SidebarMenuId) => void;
   onOpenSignup?: () => void;
 }
 
@@ -87,6 +88,60 @@ export const LandingPage: React.FC<LandingProps> = ({
     return TECHPLAN_SEO_ARTICLES[0].id;
   });
   const [policyModal, setPolicyModal] = useState<"terms" | "privacy" | "tax" | null>(null);
+
+  // Concierge setup request state (initial 10-firm pilot offer)
+  const [conciergeCompany, setConciergeCompany] = useState("");
+  const [conciergeContact, setConciergeContact] = useState("");
+  const [conciergeSize, setConciergeSize] = useState("10~30인");
+  const [conciergeStatus, setConciergeStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [conciergeMsg, setConciergeMsg] = useState<string | null>(null);
+
+  const handleConciergeSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (conciergeStatus === "sending") return;
+    if (!conciergeCompany.trim() || !conciergeContact.trim()) {
+      setConciergeStatus("error");
+      setConciergeMsg("업체명과 연락처(이메일 또는 전화번호)를 모두 입력해주세요.");
+      return;
+    }
+    setConciergeStatus("sending");
+    setConciergeMsg(null);
+    const contactVal = conciergeContact.trim();
+    const isEmail = contactVal.includes("@");
+    try {
+      const res = await fetch("/api/grist-crm", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          service: "테크플랜",
+          source: "concierge_setup",
+          id: `CON-${Date.now().toString().slice(-8)}`,
+          companyName: conciergeCompany.trim(),
+          managerName: "무료세팅신청",
+          email: isEmail ? contactVal : "concierge@techplan.kr",
+          phone: isEmail ? "" : contactVal,
+          industry: "소방감리",
+          teamSize: conciergeSize,
+          plan: "초기 10개사 무료 엑셀 세팅 대행",
+          amount: 0,
+          status: "무료세팅대행요청",
+          createdAt: new Date().toISOString(),
+        }),
+      });
+      if (!res.ok) {
+        setConciergeStatus("error");
+        setConciergeMsg(`접수 서버 오류(HTTP ${res.status})가 발생했습니다. support@techplan.kr 로 엑셀 또는 연락처를 보내주시면 바로 연락드리겠습니다.`);
+        return;
+      }
+      setConciergeStatus("sent");
+      setConciergeMsg("접수되었습니다! 영업일 기준 2시간 내로 support@techplan.kr 또는 남겨주신 연락처로 회신드리겠습니다.");
+      setConciergeCompany("");
+      setConciergeContact("");
+    } catch {
+      setConciergeStatus("error");
+      setConciergeMsg("네트워크 연결에 실패했습니다. support@techplan.kr 로 직접 문의해주시면 즉시 세팅 도와드리겠습니다.");
+    }
+  };
 
   useEffect(() => {
     const syncRoute = () => {
@@ -184,57 +239,60 @@ export const LandingPage: React.FC<LandingProps> = ({
         
         <div className="relative mx-auto max-w-5xl text-center space-y-6">
           <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/30 bg-blue-500/10 px-3.5 py-1 text-xs font-semibold text-blue-300">
-            <Sparkles className="size-3.5" />
-            <span>건설·소방·감리·엔지니어링 전문 의사결정 SaaS</span>
+            <ShieldCheck className="size-3.5" />
+            <span>소방공사감리 전문 · 소방시설공사업법 시행령 별표 2·3 현행 기준</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-            “우리 회사의 기술인력으로<br className="hidden sm:inline" />
-            <span className="text-blue-400"> 얼마나 더 수주할 수 있을까요?</span>”
+            “이번 달 우리 회사 감리 배치,<br className="hidden sm:inline" />
+            <span className="text-blue-400"> 비상주 5개소·10만㎡ 위반은 없나요?”</span>
           </h1>
 
           <p className="mx-auto max-w-2xl text-base sm:text-lg text-slate-300 leading-relaxed font-normal">
-            기술인력 배치부터 신규 수주 검토까지,<br className="sm:hidden" /> 법령과 데이터를 기반으로 더 나은 의사결정을.
+            사내 엑셀 명부를 올리면 30초 만에 법정 배치 위반(상주 중복·비상주 한도·등급 미달)을 적발하고,<br className="hidden sm:inline" /> 다음 입찰에 합법적으로 투입할 적격 감리원을 바로 찾아줍니다.
           </p>
 
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3.5">
             <button
-              onClick={onOpenSignup || onEnterWorkspace}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-7 py-3.5 text-sm font-bold text-white hover:bg-blue-500 transition shadow-lg shadow-blue-600/30"
+              type="button"
+              onClick={() => onEnterWorkspace("excel")}
+              className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-7 py-3.5 text-sm font-bold text-white hover:bg-blue-500 transition shadow-lg shadow-blue-600/30 cursor-pointer"
             >
-              <UserPlus className="size-4" />
-              <span>신규 기업 회원가입 시작</span>
+              <FileSpreadsheet className="size-4" />
+              <span>로그인 없이 내 엑셀 30초 무료 점검</span>
               <ArrowRight className="size-4" />
-            </button>
-
-            <button
-              onClick={onEnterWorkspace}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl border border-slate-600 bg-slate-800/80 px-6 py-3.5 text-sm font-semibold text-slate-200 hover:bg-slate-700 transition"
-            >
-              <Sparkles className="size-4 text-amber-400" />
-              <span>가상 회사 데모 바로 체험</span>
             </button>
 
             <a
               href="#free-calculator"
-              className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/40 px-5 py-3.5 text-sm font-medium text-slate-300 hover:text-white transition"
+              className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl border border-slate-500 bg-slate-800/80 px-6 py-3.5 text-sm font-semibold text-slate-100 hover:bg-slate-700 transition"
             >
-              <span>무료 법령 계산기</span>
+              <Scale className="size-4 text-emerald-400" />
+              <span>무료 법령 배치 계산기</span>
             </a>
+
+            <button
+              type="button"
+              onClick={() => onEnterWorkspace("dashboard")}
+              className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/40 px-5 py-3.5 text-sm font-medium text-slate-300 hover:text-white transition cursor-pointer"
+            >
+              <Sparkles className="size-4 text-amber-400" />
+              <span>가상 회사 데모 체험</span>
+            </button>
           </div>
 
-          <div className="pt-6 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-400 font-medium">
+          <div className="pt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-300 font-medium">
             <span className="flex items-center gap-1.5">
               <CheckCircle2 className="size-4 text-emerald-400" />
-              소방시설공사업법 별표 2·3 완벽 반영
+              시행령 별표 2·3 조문 원문 기준 판정
             </span>
             <span className="flex items-center gap-1.5">
               <CheckCircle2 className="size-4 text-emerald-400" />
-              기존 회사 엑셀 100% 호환
+              인력·급여 엑셀 서버 전송 0바이트 (내 PC 브라우저 내 처리)
             </span>
             <span className="flex items-center gap-1.5">
               <CheckCircle2 className="size-4 text-emerald-400" />
-              로컬 보안 보장 (외부 유료 API 무사용)
+              운영·공급: 트리니티 (사업자 412-11-52425 · support@techplan.kr)
             </span>
           </div>
         </div>
@@ -308,7 +366,7 @@ export const LandingPage: React.FC<LandingProps> = ({
               </a>
               <button
                 type="button"
-                onClick={onOpenSignup || onEnterWorkspace}
+                onClick={() => (onOpenSignup ? onOpenSignup() : onEnterWorkspace("excel"))}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-500 transition cursor-pointer"
               >
                 <span>30일 무료체험 시작</span>
@@ -466,19 +524,35 @@ export const LandingPage: React.FC<LandingProps> = ({
                   </div>
                 </div>
 
-                <div className="mt-3 rounded-lg bg-white/80 p-3 text-xs text-purple-900 leading-relaxed border border-purple-100">
-                  <div className="font-bold text-purple-950 mb-0.5">판정 근거 법령:</div>
+                <div className="mt-3 rounded-lg bg-white/80 p-3 text-xs text-purple-900 leading-relaxed border border-purple-100 space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-purple-950">판정 근거 법령 (조문 원문 기준):</span>
+                    <span className="rounded bg-purple-100 px-2 py-0.5 text-[11px] font-mono font-bold text-purple-800">
+                      {freeCalcResult.appliedRuleId}
+                    </span>
+                  </div>
                   <div>{freeCalcResult.statutoryBasis}</div>
                 </div>
               </div>
 
-              <button
-                onClick={onEnterWorkspace}
-                className="w-full flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 py-2.5 text-xs font-bold text-white hover:bg-blue-700 transition"
-              >
-                <span>우리 회사 기술인력 매칭 확인하러 가기</span>
-                <ArrowRight className="size-3.5" />
-              </button>
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => onEnterWorkspace("excel")}
+                  className="w-full flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 py-2.5 text-xs font-bold text-white hover:bg-blue-700 transition cursor-pointer"
+                >
+                  <FileSpreadsheet className="size-3.5" />
+                  <span>이 조건에 맞는 우리 회사 감리원 엑셀로 30초 찾기</span>
+                  <ArrowRight className="size-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onEnterWorkspace("simulator")}
+                  className="w-full flex items-center justify-center gap-1.5 rounded-lg border border-purple-200 bg-white py-2 text-xs font-semibold text-purple-900 hover:bg-purple-50 transition cursor-pointer"
+                >
+                  <span>가상 인력으로 신규 수주 손익까지 시뮬레이션 →</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -535,6 +609,126 @@ export const LandingPage: React.FC<LandingProps> = ({
               “수석감리원이 퇴사하면?”, “현장 공기가 3개월 지연되면?” 등의 가설을 독립 스냅샷에 주입하여 책임감리원 결원 리스크와 추가 인건비 부담을 미리 시뮬레이션합니다.
             </p>
           </div>
+        </div>
+      </section>
+
+      {/* 3.5 Trust & Industry Reality + Initial 10-Company Concierge Onboarding */}
+      <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto space-y-8">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-6">
+          <div className="text-center space-y-1.5">
+            <span className="text-xs font-bold text-emerald-700 uppercase tracking-wider">
+              신뢰 기준 및 실무 검증 포인트
+            </span>
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
+              왜 소방감리 업체가 엑셀·단톡방 대신 테크플랜을 쓰나요?
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2">
+              <div className="font-bold text-slate-900 text-sm">
+                1. 실무 배치 사고 선제 차단
+              </div>
+              <p className="text-slate-600 leading-relaxed">
+                제연설비·물분무등소화설비 1만㎡ 이상 상주 놓침(별표 2), 일반감리 동시 5개소·합산 10만㎡ 초과 위반을 입찰·배치신고 전에 즉시 잡아냅니다.
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2">
+              <div className="font-bold text-slate-900 text-sm">
+                2. 급여·인력 정보 서버 전송 0바이트
+              </div>
+              <p className="text-slate-600 leading-relaxed">
+                민감한 기술인력 경력·급여·계약금액 엑셀은 외부 서버에 저장하지 않고 대표님 PC 브라우저 내부에서만 안전하게 계산됩니다.
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2">
+              <div className="font-bold text-slate-900 text-sm">
+                3. KFSIA 현업 기준 그대로
+              </div>
+              <p className="text-slate-600 leading-relaxed">
+                한국소방시설협회 감리원 등급(특급·고급·중급·초급, 소방기술사 포함)과 배치신고서 실무 항목에 맞춰 바로 활용할 수 있습니다.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Concierge Offer for Initial 10 Firms */}
+        <div
+          id="free-concierge"
+          className="rounded-2xl border border-blue-300 bg-gradient-to-br from-[#14283F] via-[#1B3554] to-[#14283F] p-6 sm:p-8 text-white shadow-md grid grid-cols-1 lg:grid-cols-12 gap-6 items-center"
+        >
+          <div className="lg:col-span-7 space-y-3">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 border border-amber-300/40 px-3 py-1 text-xs font-bold text-amber-300">
+              <Sparkles className="size-3.5" />
+              <span>초기 도입 10개사 한정 무료 지원</span>
+            </span>
+            <h3 className="text-xl sm:text-2xl font-extrabold leading-snug">
+              엑셀 정리할 시간이 없으시면,<br />
+              저희가 직접 1차 세팅·위반 검수를 대신해 드립니다
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+              사내 인력/현장 엑셀 양식이 제각각이라 바로 올리기 부담스러우신가요? 연락처를 남겨주시거나{" "}
+              <strong className="text-white">support@techplan.kr</strong>로 회신해 주시면, 운영사 트리니티(412-11-52425)가 무료로 초기 세팅과 비상주 5개소·10만㎡ 리스크 검수 리포트를 정리해 드립니다.
+            </p>
+          </div>
+
+          <form
+            onSubmit={handleConciergeSubmit}
+            className="lg:col-span-5 rounded-xl bg-white/10 border border-white/15 p-4 sm:p-5 space-y-3 text-xs backdrop-blur-xs"
+          >
+            <div>
+              <label className="block font-semibold text-slate-200 mb-1">업체명</label>
+              <input
+                type="text"
+                value={conciergeCompany}
+                onChange={(e) => setConciergeCompany(e.target.value)}
+                placeholder="예: (주)○○소방엔지니어링"
+                className="w-full rounded-lg border border-white/20 bg-white px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:outline-hidden"
+              />
+            </div>
+            <div>
+              <label className="block font-semibold text-slate-200 mb-1">회신받을 연락처 또는 이메일</label>
+              <input
+                type="text"
+                value={conciergeContact}
+                onChange={(e) => setConciergeContact(e.target.value)}
+                placeholder="예: 010-0000-0000 또는 manager@company.co.kr"
+                className="w-full rounded-lg border border-white/20 bg-white px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:outline-hidden"
+              />
+            </div>
+            <div>
+              <label className="block font-semibold text-slate-200 mb-1">보유 기술인력 규모</label>
+              <select
+                value={conciergeSize}
+                onChange={(e) => setConciergeSize(e.target.value)}
+                className="w-full rounded-lg border border-white/20 bg-white px-3 py-2 text-slate-900 focus:outline-hidden"
+              >
+                <option value="1~10인">1~10인</option>
+                <option value="10~30인">10~30인</option>
+                <option value="30~50인">30~50인</option>
+                <option value="50인 이상">50인 이상</option>
+              </select>
+            </div>
+            {conciergeMsg && (
+              <div
+                role={conciergeStatus === "error" ? "alert" : "status"}
+                className={`rounded-lg p-2.5 text-[11px] leading-relaxed ${
+                  conciergeStatus === "error"
+                    ? "bg-rose-500/20 border border-rose-300/40 text-rose-100"
+                    : "bg-emerald-500/20 border border-emerald-300/40 text-emerald-100"
+                }`}
+              >
+                {conciergeMsg}
+              </div>
+            )}
+            <button
+              type="submit"
+              disabled={conciergeStatus === "sending"}
+              className="w-full rounded-lg bg-amber-400 hover:bg-amber-300 py-2.5 text-xs font-extrabold text-slate-950 transition disabled:opacity-50 cursor-pointer"
+            >
+              {conciergeStatus === "sending" ? "접수 중..." : "무료 엑셀 세팅 · 1차 점검 신청하기"}
+            </button>
+          </form>
         </div>
       </section>
 
@@ -670,7 +864,8 @@ export const LandingPage: React.FC<LandingProps> = ({
 
             <div className="mt-6 pt-5 border-t border-slate-100">
               <button
-                onClick={onOpenSignup || onEnterWorkspace}
+                type="button"
+                onClick={() => (onOpenSignup ? onOpenSignup() : onEnterWorkspace("excel"))}
                 className="w-full rounded-xl border border-slate-300 bg-white py-3 text-xs font-bold text-slate-800 hover:bg-slate-50 transition shadow-2xs flex items-center justify-center gap-1.5"
               >
                 <span>30일 무료 체험 시작</span>
@@ -741,7 +936,8 @@ export const LandingPage: React.FC<LandingProps> = ({
 
             <div className="mt-6 pt-5 border-t border-slate-100">
               <button
-                onClick={onOpenSignup || onEnterWorkspace}
+                type="button"
+                onClick={() => (onOpenSignup ? onOpenSignup() : onEnterWorkspace("excel"))}
                 className="w-full rounded-xl bg-blue-600 py-3 text-xs font-bold text-white hover:bg-blue-500 transition shadow-md shadow-blue-600/20 flex items-center justify-center gap-1.5"
               >
                 <span>30일 무료 체험으로 시작</span>
@@ -804,7 +1000,8 @@ export const LandingPage: React.FC<LandingProps> = ({
 
             <div className="mt-6 pt-5 border-t border-slate-100">
               <button
-                onClick={onOpenSignup || onEnterWorkspace}
+                type="button"
+                onClick={() => (onOpenSignup ? onOpenSignup() : onEnterWorkspace("excel"))}
                 className="w-full rounded-xl border border-slate-300 bg-white py-3 text-xs font-bold text-slate-800 hover:bg-slate-50 transition shadow-2xs flex items-center justify-center gap-1.5"
               >
                 <span>30일 무료 체험 / 견적 상담</span>
@@ -1099,7 +1296,8 @@ export const LandingPage: React.FC<LandingProps> = ({
                     <p className="text-xs text-blue-200 mt-0.5">건축물 규모만 넣으면 상주/비상주 감리 및 안전관리자 법정 기준 자동 판정</p>
                   </div>
                   <button
-                    onClick={onEnterWorkspace}
+                    type="button"
+                    onClick={() => onEnterWorkspace("simulator")}
                     className="px-5 py-2.5 rounded-xl bg-white text-blue-900 font-bold text-xs hover:bg-blue-50 transition shrink-0 cursor-pointer shadow-sm"
                   >
                     무료 법정 시뮬레이터 실행 →
