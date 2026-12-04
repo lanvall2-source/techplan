@@ -316,7 +316,7 @@ export const ExcelCenter: React.FC<ExcelCenterProps> = ({ onNavigate }) => {
               <span>1단계: 엑셀 파일 업로드</span>
             </h3>
 
-            {/* Drag & Drop Upload Zone */}
+            <p className="text-xs text-slate-600">자료는 이 브라우저에 저장됩니다. PC를 바꾸기 전 설정에서 백업하세요.</p>
             <label className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/60 p-6 text-center cursor-pointer hover:border-blue-500 hover:bg-blue-50/20 transition">
               <FileSpreadsheet className="size-10 text-slate-400 mb-2" />
               <span className="text-xs font-bold text-slate-800">

@@ -184,40 +184,31 @@ export const LandingPage: React.FC<LandingProps> = ({
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-            “이번 달 우리 회사 감리 배치,<br className="hidden sm:inline" />
-            <span className="text-blue-400"> 비상주 5개소·10만㎡ 위반은 없나요?”</span>
+            새 용역에 배치할 수 있는 감리원을 확인하세요
           </h1>
 
           <p className="mx-auto max-w-2xl text-base sm:text-lg text-slate-300 leading-relaxed font-normal">
-            사내 엑셀 명부를 올리면 30초 만에 법정 배치 위반(상주 중복·비상주 한도·등급 미달)을 적발하고,<br className="hidden sm:inline" /> 다음 입찰에 합법적으로 투입할 적격 감리원을 바로 찾아줍니다.
+            현장 조건과 기간을 입력하고, 후보별 자격등급과 기존 배치 일정을 비교하세요.
           </p>
 
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3.5">
             <button
               type="button"
-              onClick={() => onEnterWorkspace("excel")}
+              onClick={() => onEnterWorkspace("simulator")}
               className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-7 py-3.5 text-sm font-bold text-white hover:bg-blue-500 transition shadow-lg shadow-blue-600/30 cursor-pointer"
             >
               <FileSpreadsheet className="size-4" />
-              <span>로그인 없이 내 엑셀 30초 무료 점검</span>
+              <span>샘플로 배치 검토하기</span>
               <ArrowRight className="size-4" />
             </button>
 
-            <a
-              href="#free-calculator"
-              className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl border border-slate-500 bg-slate-800/80 px-6 py-3.5 text-sm font-semibold text-slate-100 hover:bg-slate-700 transition"
-            >
-              <Scale className="size-4 text-emerald-400" />
-              <span>무료 법령 배치 계산기</span>
-            </a>
-
             <button
               type="button"
-              onClick={() => onEnterWorkspace("dashboard")}
+              onClick={() => onEnterWorkspace("excel")}
               className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/40 px-5 py-3.5 text-sm font-medium text-slate-300 hover:text-white transition cursor-pointer"
             >
               <Sparkles className="size-4 text-amber-400" />
-              <span>가상 회사 데모 체험</span>
+              <span>회사 엑셀 불러오기</span>
             </button>
           </div>
 

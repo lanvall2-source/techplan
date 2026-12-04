@@ -69,41 +69,31 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const { effectiveEmployees, effectiveProjects, currentUser, licenses } = useTechPlan();
 
+  const [expanded, setExpanded] = React.useState<string | null>(null);
   const menuGroups: MenuGroup[] = [
     {
-      group: "핵심 관리",
+      group: "배치 업무",
       items: [
-        { id: "dashboard", label: "종합현황", icon: LayoutDashboard, ready: true },
-        {
-          id: "personnel",
-          label: "기술인력 관리",
-          icon: Users,
-          ready: true,
-          count: effectiveEmployees.length,
-        },
-        {
-          id: "projects",
-          label: "프로젝트 관리",
-          icon: Briefcase,
-          ready: true,
-          count: effectiveProjects.length,
-        },
-        { id: "timeline", label: "배치 타임라인", icon: CalendarDays, ready: true },
+        { id: "dashboard", label: "배치 현황", icon: LayoutDashboard, ready: true },
+        { id: "simulator", label: "신규 용역 검토", icon: Sparkles, ready: true },
       ],
     },
     {
-      group: "수주 및 의사결정",
+      group: "인력·현장 관리",
       items: [
-        { id: "simulator", label: "신규 수주 검토", icon: Sparkles, ready: true, badge: "법정기준" },
+        { id: "personnel", label: "기술인력", icon: Users, ready: true, count: effectiveEmployees.length },
+        { id: "projects", label: "현장", icon: Briefcase, ready: true, count: effectiveProjects.length },
+        { id: "timeline", label: "배치 타임라인", icon: CalendarDays, ready: true },
+        { id: "excel", label: "회사 엑셀 불러오기", icon: FileSpreadsheet, ready: true },
+        { id: "settings", label: "설정 및 백업", icon: Settings, ready: true },
+      ],
+    },
+    {
+      group: "더보기",
+      items: [
         { id: "scenarios", label: "가상 시뮬레이션", icon: GitBranch, ready: true, badge: "스냅샷" },
         { id: "financials", label: "수익성 분석", icon: TrendingUp, ready: true },
         { id: "reports", label: "경영 및 법정 보고서", icon: FileText, ready: true, badge: "A4공문" },
-      ],
-    },
-    {
-      group: "데이터 및 법령",
-      items: [
-        { id: "excel", label: "엑셀 연동 센터", icon: FileSpreadsheet, ready: true },
         { id: "grist", label: "Grist DB 연동", icon: Database, ready: true, badge: "Sync" },
         { id: "legal", label: "법령센터 (소방감리)", icon: BookOpen, ready: true },
         { id: "licenses", label: "면허 관리", icon: Award, ready: true, count: licenses.length },
@@ -117,7 +107,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               ? `D-${currentUser.subscription.trialDaysLeft}`
               : "구독중",
         },
-        { id: "settings", label: "설정 및 백업", icon: Settings, ready: true },
+
       ],
     },
   ];
@@ -141,12 +131,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className="flex-1 overflow-y-auto py-4 px-2.5 space-y-6">
         {menuGroups.map((grp) => (
           <div key={grp.group}>
-            {!collapsed && (
-              <div className="px-3 mb-2 text-xs font-bold tracking-wider text-slate-500 uppercase">
-                {grp.group}
-              </div>
+            {grp.group !== "배치 업무" && (
+              <button type="button" aria-expanded={expanded === grp.group}
+                title={grp.group} className="w-full text-left px-3 py-2 text-sm font-semibold"
+                onClick={() => {
+                  if (collapsed) setCollapsed(false);
+                  setExpanded(expanded === grp.group ? null : grp.group);
+                }}>
+                {collapsed && !mobileOpen ? grp.group.slice(0, 2) : grp.group}
+              </button>
             )}
-            <div className="space-y-1">
+            <div className="space-y-1" hidden={grp.group !== "배치 업무" && expanded !== grp.group}>
               {grp.items.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeMenu === item.id;
