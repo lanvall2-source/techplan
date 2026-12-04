@@ -201,6 +201,13 @@ describe("소방감리 법정 배치기준 엔진 경계값 및 예외조건 전
 
     expect(conflict.hasConflict).toBe(true);
     expect(conflict.conflictType).toBe("RESIDENT_COLLISION");
+    expect(conflict.conflictingProjects[0]).toMatchObject({
+      projectName: "여의도 타워", period: "2026-06-01 ~ 2026-11-30",
+    });
+    const boundary = checkScheduleConflicts("EMP-001", "2026-12-31", "2027-01-31",
+      true, 40000, existingAssignments, new Map([[residentProject.id, residentProject]]));
+    expect(boundary.conflictingProjects[0].period).toBe("2026-12-31");
+
   });
 
   it("일반감리(비상주) 5개소를 초과하여 6번째 현장을 배치하려 하면 법정 초과 충돌로 판정되어야 한다", () => {

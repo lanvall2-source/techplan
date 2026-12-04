@@ -263,7 +263,7 @@ export function checkScheduleConflicts(
 ): {
   hasConflict: boolean;
   conflictType?: "RESIDENT_COLLISION" | "MAX_SITES_EXCEEDED" | "MAX_AREA_EXCEEDED";
-  conflictingProjects: { projectName: string; period: string }[];
+  conflictingProjects: { assignmentId: string; projectName: string; period: string }[];
   detail: string;
 } {
   const nStart = new Date(newStart).getTime();
@@ -303,6 +303,16 @@ export function checkScheduleConflicts(
     };
   }
 
+  const conflictingProjects = overlaps.map(({ assignment, project }) => {
+    const start = new Date(Math.max(nStart, Date.parse(assignment.startDate))).toISOString().slice(0, 10);
+    const end = new Date(Math.min(nEnd, Date.parse(assignment.endDate))).toISOString().slice(0, 10);
+    return {
+      assignmentId: assignment.id,
+      projectName: project?.name || assignment.projectId,
+      period: start === end ? start : `${start} ~ ${end}`,
+    };
+  });
+
   // 1. 신규가 상주감리이거나, 기존 겹치는 것 중 상주감리가 있는 경우 -> 즉시 위법 충돌
   const existingResidents = overlaps.filter((o) => {
     const p = o.project;
@@ -315,10 +325,7 @@ export function checkScheduleConflicts(
     return {
       hasConflict: true,
       conflictType: "RESIDENT_COLLISION",
-      conflictingProjects: overlaps.map((o) => ({
-        projectName: o.project?.name || "알 수 없는 프로젝트",
-        period: `${o.assignment.startDate} ~ ${o.assignment.endDate}`,
-      })),
+      conflictingProjects,
       detail:
         "소방시설공사업법상 상주감리는 100% 현장 상주가 원칙이므로 다른 프로젝트와 동시 배치가 불가합니다.",
     };
@@ -335,10 +342,7 @@ export function checkScheduleConflicts(
     return {
       hasConflict: true,
       conflictType: "MAX_SITES_EXCEEDED",
-      conflictingProjects: overlaps.map((o) => ({
-        projectName: o.project?.name || "알 수 없는 프로젝트",
-        period: `${o.assignment.startDate} ~ ${o.assignment.endDate}`,
-      })),
+      conflictingProjects,
       detail: `일반감리 법정 최대 현장 수(5개소 이하)를 초과합니다. (동시 배치 예정: ${totalSites}개소)`,
     };
   }
@@ -347,10 +351,7 @@ export function checkScheduleConflicts(
     return {
       hasConflict: true,
       conflictType: "MAX_AREA_EXCEEDED",
-      conflictingProjects: overlaps.map((o) => ({
-        projectName: o.project?.name || "알 수 없는 프로젝트",
-        period: `${o.assignment.startDate} ~ ${o.assignment.endDate}`,
-      })),
+      conflictingProjects,
       detail: `일반감리 담당 현장 총 연면적 합계(10만㎡ 미만)를 초과합니다. (합계: ${totalArea.toLocaleString()}㎡)`,
     };
   }
@@ -358,10 +359,7 @@ export function checkScheduleConflicts(
   // 법정 기준 내 일반감리 복수배치 가능
   return {
     hasConflict: false,
-    conflictingProjects: overlaps.map((o) => ({
-      projectName: o.project?.name || "기존 일반감리",
-      period: `${o.assignment.startDate} ~ ${o.assignment.endDate}`,
-    })),
+    conflictingProjects,
     detail: `일반감리 법정 복수배치 기준 충족 (동시 ${totalSites}개소 / 합계 ${totalArea.toLocaleString()}㎡ < 100,000㎡)`,
   };
 }

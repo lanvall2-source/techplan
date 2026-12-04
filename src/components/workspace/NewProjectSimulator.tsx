@@ -409,8 +409,6 @@ export const NewProjectSimulator: React.FC<NewProjectSimulatorProps> = ({ onNavi
 
   // 2. Candidate Evaluation & Ranking
   const candidateRankings = useMemo(() => {
-    const simStart = new Date(startDate).getTime();
-    const simEnd = new Date(endDate).getTime();
     const projectsMap = new Map(effectiveProjects.map((p) => [p.id, p]));
     const isNewResident = legalReq.supervisionType === "상주감리";
 
@@ -419,16 +417,6 @@ export const NewProjectSimulator: React.FC<NewProjectSimulatorProps> = ({ onNavi
       const qualCheck = evaluateEmployeeQualification(emp, legalReq, "책임감리원");
 
       // Check overlap with existing assignments
-      const overlappingAsns = effectiveAssignments.filter((a) => {
-        if (a.employeeId !== emp.id) return false;
-        const aStart = new Date(a.startDate).getTime();
-        const aEnd = new Date(a.endDate).getTime();
-        if (Number.isNaN(simStart) || Number.isNaN(simEnd) || Number.isNaN(aStart) || Number.isNaN(aEnd)) {
-          return false;
-        }
-        return Math.max(simStart, aStart) <= Math.min(simEnd, aEnd);
-      });
-
       const conflictCheck = checkScheduleConflicts(
         emp.id,
         startDate,
@@ -438,6 +426,7 @@ export const NewProjectSimulator: React.FC<NewProjectSimulatorProps> = ({ onNavi
         effectiveAssignments,
         projectsMap
       );
+      const overlappingProjects = conflictCheck.conflictingProjects;
       const hasResidentOverlap = conflictCheck.conflictType === "RESIDENT_COLLISION";
 
       // Financials if this engineer is deployed
@@ -456,7 +445,7 @@ export const NewProjectSimulator: React.FC<NewProjectSimulatorProps> = ({ onNavi
       } else if (conflictCheck.hasConflict) {
         tier = "배치불가";
         statusDesc = conflictCheck.detail;
-      } else if (overlappingAsns.length > 0) {
+      } else if (overlappingProjects.length > 0) {
         tier = "2순위";
         statusDesc = conflictCheck.detail;
       } else {
@@ -467,7 +456,7 @@ export const NewProjectSimulator: React.FC<NewProjectSimulatorProps> = ({ onNavi
       return {
         emp,
         qualCheck,
-        overlappingAsns,
+        overlappingProjects,
         hasResidentOverlap,
         financial,
         tier,
@@ -1009,9 +998,9 @@ export const NewProjectSimulator: React.FC<NewProjectSimulatorProps> = ({ onNavi
                                 <AlertTriangle className="size-3.5" />
                                 상주감리 중복 위법
                               </span>
-                            ) : c.overlappingAsns.length > 0 ? (
+                            ) : c.overlappingProjects.length > 0 ? (
                               <span className="text-amber-800 font-semibold">
-                                {c.overlappingAsns.length}개 사업 진행중
+                                {c.overlappingProjects.length}개 사업 진행중
                               </span>
                             ) : (
                               <span className="text-emerald-700 font-bold flex items-center gap-1">
@@ -1019,6 +1008,11 @@ export const NewProjectSimulator: React.FC<NewProjectSimulatorProps> = ({ onNavi
                                 100% 가용
                               </span>
                             )}
+                            {c.overlappingProjects.map(project => (
+                              <div key={project.assignmentId} className="mt-1 text-xs text-slate-600">
+                                {project.projectName} · {project.period}
+                              </div>
+                            ))}
                           </div>
                         </td>
 
@@ -1405,7 +1399,7 @@ export const NewProjectSimulator: React.FC<NewProjectSimulatorProps> = ({ onNavi
               startDate,
               endDate,
               participationRate: 100,
-              concurrentProjectsCount: activeCandidate.overlappingAsns.length,
+              concurrentProjectsCount: activeCandidate.overlappingProjects.length,
             },
           ]}
           company={company}
