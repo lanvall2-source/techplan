@@ -382,13 +382,13 @@ export const DashboardOverview: React.FC<DashboardProps> = ({ onNavigate }) => {
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
               <Clock className="size-4 text-blue-600" />
-              <span>종료 임박 (신규 투입 가능)</span>
+              <span>배치 종료 예정 인력</span>
             </h2>
             <span className="text-xs text-slate-500">향후 60일 내</span>
           </div>
 
           <p className="text-xs text-slate-500">
-            기존 사업 준공에 따라 다음 분기 신규 수주에 투입할 수 있는 고급/특급 핵심 인력입니다.
+            향후 60일 이내에 현재 배치가 종료될 예정인 인력입니다.
           </p>
 
           <div className="space-y-2.5">

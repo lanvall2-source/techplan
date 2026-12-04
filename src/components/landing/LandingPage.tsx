@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useRef } from "react";
 import {
   Building2,
   Sparkles,
@@ -25,17 +25,19 @@ import {
   VolumeX,
 } from "lucide-react";
 import { calculateFireSupervisionRequirements } from "@/lib/rules/fireSupervision";
-import { TECHPLAN_SEO_ARTICLES, SeoArticle } from "@/data/seoArticles";
+import { TECHPLAN_SEO_ARTICLES } from "@/data/seoArticles";
 import { SidebarMenuId } from "@/components/layout/Sidebar";
 
 interface LandingProps {
   onEnterWorkspace: (initialMenu?: SidebarMenuId) => void;
+  path?: string;
   onOpenSignup?: () => void;
 }
 
 export const LandingPage: React.FC<LandingProps> = ({
   onEnterWorkspace,
   onOpenSignup,
+  path = window.location.pathname.replace(/\/+$/, "") || "/",
 }) => {
   const [pricingCycle, setPricingCycle] = useState<"monthly" | "yearly">("yearly");
   const promoVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -75,18 +77,10 @@ export const LandingPage: React.FC<LandingProps> = ({
 
   // FAQ Accordion open states
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [selectedArticleId, setSelectedArticleId] = useState<string>(() => {
-    if (typeof window !== "undefined") {
-      const m = window.location.pathname.match(/^\/guide\/([^/]+)/);
-      if (m) {
-        const found = TECHPLAN_SEO_ARTICLES.find(
-          (a) => a.slug === decodeURIComponent(m[1]) || a.id === decodeURIComponent(m[1])
-        );
-        if (found) return found.id;
-      }
-    }
-    return TECHPLAN_SEO_ARTICLES[0].id;
-  });
+  const article = TECHPLAN_SEO_ARTICLES.find(item => path === `/guide/${item.slug}`);
+  const home = path === "/";
+  const SectionHeading = home ? "h2" : "h1";
+  const ArticleHeading = article ? "h1" : "h3";
   const [policyModal, setPolicyModal] = useState<"terms" | "privacy" | "tax" | null>(null);
 
   // Concierge setup request state (initial 10-firm pilot offer)
@@ -143,60 +137,6 @@ export const LandingPage: React.FC<LandingProps> = ({
     }
   };
 
-  useEffect(() => {
-    const syncRoute = () => {
-      const path = window.location.pathname.replace(/\/+$/, "") || "/";
-      const m = path.match(/^\/guide\/([^/]+)/);
-      if (m) {
-        const found = TECHPLAN_SEO_ARTICLES.find(
-          (a) => a.slug === decodeURIComponent(m[1]) || a.id === decodeURIComponent(m[1])
-        );
-        if (found) setSelectedArticleId(found.id);
-      }
-
-      let targetId = "";
-      if (path === "/calculator") targetId = "free-calculator";
-      else if (path === "/pricing") targetId = "pricing";
-      else if (path === "/guide" || m) targetId = "knowledge-hub";
-
-      if (targetId) {
-        setTimeout(() => {
-          document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
-        }, 120);
-      }
-    };
-
-    syncRoute();
-    window.addEventListener("popstate", syncRoute);
-    return () => window.removeEventListener("popstate", syncRoute);
-  }, []);
-
-  useEffect(() => {
-    const current =
-      TECHPLAN_SEO_ARTICLES.find((a) => a.id === selectedArticleId) || TECHPLAN_SEO_ARTICLES[0];
-    const path = window.location.pathname.replace(/\/+$/, "") || "/";
-    const isGuideRoute = path === "/guide" || path.startsWith("/guide/");
-    const pageTitle = isGuideRoute
-      ? `${current.title} | TECHPLAN 테크플랜`
-      : "TECHPLAN (테크플랜) | 소방감리원 법정 배치기준 & 기술인력 수주 의사결정 솔루션";
-    document.title = pageTitle;
-
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc && isGuideRoute) {
-      metaDesc.setAttribute("content", current.summary);
-    }
-
-    const canonicalUrl = path.startsWith("/guide/")
-      ? `https://techplan.kr/guide/${current.slug}`
-      : path === "/calculator" || path === "/pricing" || path === "/guide"
-      ? `https://techplan.kr${path}`
-      : "https://techplan.kr/";
-    const canonical = document.querySelector('link[rel="canonical"]');
-    if (canonical) canonical.setAttribute("href", canonicalUrl);
-    const ogUrl = document.querySelector('meta[property="og:url"]');
-    if (ogUrl) ogUrl.setAttribute("content", canonicalUrl);
-  }, [selectedArticleId]);
-
   // Compute free calc result
   const freeCalcResult = React.useMemo(() => {
     return calculateFireSupervisionRequirements({
@@ -234,7 +174,7 @@ export const LandingPage: React.FC<LandingProps> = ({
   return (
     <div className="min-h-screen bg-[#F5F7FA] text-slate-800">
       {/* 1. Hero Section */}
-      <section className="relative overflow-hidden bg-[#14283F] py-20 px-4 sm:px-6 lg:px-8 text-white">
+{(home) && (      <section className="relative overflow-hidden bg-[#14283F] py-20 px-4 sm:px-6 lg:px-8 text-white">
         <div className="absolute inset-0 bg-[radial-gradient(#2563EB_1px,transparent_1px)] [background-size:24px_24px] opacity-15" />
         
         <div className="relative mx-auto max-w-5xl text-center space-y-6">
@@ -296,10 +236,10 @@ export const LandingPage: React.FC<LandingProps> = ({
             </span>
           </div>
         </div>
-      </section>
+      </section>)}
 
       {/* 1.5 Product Tour & Usage Guide Video (16:9 Showcase + VideoObject SEO) */}
-      <section id="product-tour" className="pt-14 pb-4 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+{(home) && (      <section id="product-tour" className="pt-14 pb-4 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
         <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div className="space-y-1">
@@ -392,18 +332,18 @@ export const LandingPage: React.FC<LandingProps> = ({
             }}
           />
         </div>
-      </section>
+      </section>)}
 
       {/* 2. Free Quick Legal Calculator (Interactive Tool) */}
-      <section id="free-calculator" className="py-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+{(home || path === "/calculator") && (      <section id="free-calculator" className="py-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
         <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
           <div className="text-center space-y-1.5">
             <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">
               로그인 없이 누구나 즉시 사용
             </span>
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
+            <SectionHeading className="text-xl sm:text-2xl font-bold text-slate-900">
               소방감리 법정 배치기준 간편 산출기
-            </h2>
+            </SectionHeading>
             <p className="text-xs text-slate-500">
               건축물 스펙을 입력하면 법정 감리 종류(상주/일반) 및 책임·보조감리원 최소 자격을 즉시 계산합니다.
             </p>
@@ -556,10 +496,10 @@ export const LandingPage: React.FC<LandingProps> = ({
             </div>
           </div>
         </div>
-      </section>
+      </section>)}
 
       {/* 3. 4 Core Features */}
-      <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+{(home) && (      <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
         <div className="text-center space-y-1.5 mb-10">
           <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">
             솔루션 핵심 기능
@@ -610,10 +550,10 @@ export const LandingPage: React.FC<LandingProps> = ({
             </p>
           </div>
         </div>
-      </section>
+      </section>)}
 
       {/* 3.5 Trust & Industry Reality + Initial 10-Company Concierge Onboarding */}
-      <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto space-y-8">
+{(home) && (      <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto space-y-8">
         <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-6">
           <div className="text-center space-y-1.5">
             <span className="text-xs font-bold text-emerald-700 uppercase tracking-wider">
@@ -730,10 +670,10 @@ export const LandingPage: React.FC<LandingProps> = ({
             </button>
           </form>
         </div>
-      </section>
+      </section>)}
 
       {/* 4. FAQ Accordion */}
-      <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+{(home) && (      <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
         <div className="text-center space-y-1.5 mb-8">
           <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">FAQ</span>
           <h2 className="text-2xl font-bold text-slate-900">자주 묻는 질문</h2>
@@ -761,18 +701,18 @@ export const LandingPage: React.FC<LandingProps> = ({
             </div>
           ))}
         </div>
-      </section>
+      </section>)}
 
       {/* 5. Pricing & 30-Day Trial Section */}
-      <section id="pricing" className="py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+{(home || path === "/pricing") && (      <section id="pricing" className="py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
         <div className="text-center space-y-2 mb-8">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
             <Sparkles className="size-3.5" />
             <span>30일 무료 체험 · 신용카드 등록 없이 즉시 시작</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+          <SectionHeading className="text-2xl sm:text-3xl font-extrabold text-slate-900">
             회사 규모에 따른 합리적인 기업용 요금제
-          </h2>
+          </SectionHeading>
           <p className="text-xs sm:text-sm text-slate-500 max-w-2xl mx-auto">
             가입 즉시 30일간 프로페셔널 플랜의 모든 기능을 무료로 체험할 수 있습니다.
             종료 후 보유 기술인력 규모에 최적화된 플랜으로 유료 전환하세요.
@@ -1164,19 +1104,20 @@ export const LandingPage: React.FC<LandingProps> = ({
             <span className="font-semibold text-slate-700">고객센터 문의: 02-1588-0000 | support@techplan.kr</span>
           </div>
         </div>
-      </section>
+      </section>)}
 
       {/* SEO Knowledge Hub & 소방 엔지니어링 실무 매거진 */}
-      <section id="knowledge-hub" className="border-t border-slate-200 bg-slate-50/80 py-16 px-4">
+{(home || path === "/guide" || article) && (      <section id="knowledge-hub" className="border-t border-slate-200 bg-slate-50/80 py-16 px-4">
         <div className="max-w-5xl mx-auto space-y-8">
+          {!article && (<>
           <div className="text-center max-w-2xl mx-auto space-y-2">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-bold">
               <BookOpen className="size-3.5" />
               <span>소방 엔지니어링 실무 매거진 &amp; SEO 지식 센터</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+            <SectionHeading className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
               소방안전관리자 &amp; 기술단 실무 필수 법정 가이드
-            </h2>
+            </SectionHeading>
             <p className="text-xs sm:text-sm text-slate-600">
               최신 소방시설법, 감리배치기준, KFSIA 업무일지 양식 및 자체점검 실무 노하우를 정기 수록합니다.
             </p>
@@ -1185,17 +1126,9 @@ export const LandingPage: React.FC<LandingProps> = ({
           {/* 아티클 선택 바 */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {TECHPLAN_SEO_ARTICLES.map((art) => {
-              const isSelected = art.id === selectedArticleId;
+              const isSelected = home && art === TECHPLAN_SEO_ARTICLES[0];
               return (
-                <button
-                  key={art.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedArticleId(art.id);
-                    if (typeof window !== "undefined") {
-                      window.history.pushState(null, "", `/guide/${art.slug}`);
-                    }
-                  }}
+                <a key={art.id} href={`/guide/${art.slug}`}
                   className={`p-4 rounded-2xl text-left transition-all border cursor-pointer flex flex-col justify-between ${
                     isSelected
                       ? "bg-white border-blue-600 shadow-sm ring-1 ring-blue-600/20"
@@ -1217,15 +1150,16 @@ export const LandingPage: React.FC<LandingProps> = ({
                     <span>{art.date}</span>
                     <span>{art.author}</span>
                   </div>
-                </button>
+                </a>
               );
             })}
           </div>
 
+          </>)}
           {/* 선택된 아티클 상세 리더 */}
-          {(() => {
+          {(home || article) && (() => {
             const currentArt =
-              TECHPLAN_SEO_ARTICLES.find((a) => a.id === selectedArticleId) ||
+              article ||
               TECHPLAN_SEO_ARTICLES[0];
 
             return (
@@ -1236,9 +1170,9 @@ export const LandingPage: React.FC<LandingProps> = ({
                     <span className="text-xs text-slate-300">·</span>
                     <span className="text-xs text-slate-500">{currentArt.date} 발행</span>
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">
+                  <ArticleHeading className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">
                     {currentArt.title}
-                  </h3>
+                  </ArticleHeading>
                   <p className="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-100">
                     {currentArt.summary}
                   </p>
@@ -1313,7 +1247,7 @@ export const LandingPage: React.FC<LandingProps> = ({
             dangerouslySetInnerHTML={{
               __html: JSON.stringify({
                 "@context": "https://schema.org",
-                "@graph": TECHPLAN_SEO_ARTICLES.map((art) => ({
+                "@graph": (article ? [article] : TECHPLAN_SEO_ARTICLES).map((art) => ({
                   "@type": "Article",
                   headline: art.title,
                   description: art.summary,
@@ -1334,30 +1268,9 @@ export const LandingPage: React.FC<LandingProps> = ({
               }),
             }}
           />
-          <div className="sr-only" aria-hidden="true">
-            {TECHPLAN_SEO_ARTICLES.filter((a) => a.id !== selectedArticleId).map((art) => (
-              <article key={art.id}>
-                <h2>{art.title}</h2>
-                <p>{art.summary}</p>
-                {art.content.map((sec, idx) => (
-                  <section key={idx}>
-                    <h3>{sec.heading}</h3>
-                    <p>{sec.body}</p>
-                  </section>
-                ))}
-                <dl>
-                  {art.faqs.map((faq, fIdx) => (
-                    <React.Fragment key={fIdx}>
-                      <dt>{faq.q}</dt>
-                      <dd>{faq.a}</dd>
-                    </React.Fragment>
-                  ))}
-                </dl>
-              </article>
-            ))}
-          </div>
+
         </div>
-      </section>
+      </section>)}
 
       {/* Footer */}
       <footer className="border-t border-slate-200 bg-white py-10 px-4 text-xs text-slate-500">
