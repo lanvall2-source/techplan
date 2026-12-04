@@ -667,17 +667,23 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   const importEmployees = (items: Employee[], replaceExisting = false) => {
+    const existingIds = new Map(employees.map(item => [item.empNo, item.id]));
+    const linkedItems = items.map(item => {
+      const id = existingIds.get(item.empNo);
+      if (!id || id === item.id) return item;
+      return { ...item, id, grades: item.grades.map(g => ({ ...g, employeeId: id })), qualifications: item.qualifications.map(q => ({ ...q, employeeId: id })) };
+    });
     if (replaceExisting) {
-      setEmployees(items);
+      setEmployees(linkedItems);
       if (isDemoMode) {
         const demoProjIds = new Set(DEMO_PROJECTS.map((p) => p.id));
         setProjects((prev) => prev.filter((p) => !demoProjIds.has(p.id)));
-        const validEmpIds = new Set(items.map((e) => e.id));
+        const validEmpIds = new Set(linkedItems.map((e) => e.id));
         setAssignments((prev) => prev.filter((a) => validEmpIds.has(a.employeeId)));
         setIsDemoMode(false);
         setCompany((prev) => ({ ...prev, isDemo: false }));
       } else {
-        const validEmpIds = new Set(items.map((e) => e.id));
+        const validEmpIds = new Set(linkedItems.map((e) => e.id));
         setAssignments((prev) => prev.filter((a) => validEmpIds.has(a.employeeId)));
       }
       return;
@@ -685,7 +691,7 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
 
     setEmployees((prev) => {
       const byEmpNo = new Map(prev.map((e) => [e.empNo, e]));
-      for (const item of items) {
+      for (const item of linkedItems) {
         byEmpNo.set(item.empNo, item);
       }
       return Array.from(byEmpNo.values());
@@ -708,17 +714,23 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   const importProjects = (items: Project[], replaceExisting = false) => {
+    const existingIds = new Map(projects.map(item => [item.code, item.id]));
+    const linkedItems = items.map(item => {
+      const id = existingIds.get(item.code);
+      if (!id || id === item.id) return item;
+      return { ...item, id };
+    });
     if (replaceExisting) {
-      setProjects(items);
+      setProjects(linkedItems);
       if (isDemoMode) {
         const demoEmpIds = new Set(DEMO_EMPLOYEES.map((e) => e.id));
         setEmployees((prev) => prev.filter((e) => !demoEmpIds.has(e.id)));
-        const validProjIds = new Set(items.map((p) => p.id));
+        const validProjIds = new Set(linkedItems.map((p) => p.id));
         setAssignments((prev) => prev.filter((a) => validProjIds.has(a.projectId)));
         setIsDemoMode(false);
         setCompany((prev) => ({ ...prev, isDemo: false }));
       } else {
-        const validProjIds = new Set(items.map((p) => p.id));
+        const validProjIds = new Set(linkedItems.map((p) => p.id));
         setAssignments((prev) => prev.filter((a) => validProjIds.has(a.projectId)));
       }
       return;
@@ -726,7 +738,7 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
 
     setProjects((prev) => {
       const byCode = new Map(prev.map((p) => [p.code, p]));
-      for (const item of items) {
+      for (const item of linkedItems) {
         byCode.set(item.code, item);
       }
       return Array.from(byCode.values());

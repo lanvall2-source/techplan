@@ -166,7 +166,7 @@ export function transformRowsToEmployees(
       `EMP-${Date.now().toString().slice(-4)}-${idx + 1}`;
 
     const rawGrade = String(row[columnMap["grade"]] || "").trim();
-    let grade: TechnicalGrade = "초급";
+    let grade: TechnicalGrade | undefined;
     if (rawGrade.includes("특급")) grade = "특급";
     else if (rawGrade.includes("고급")) grade = "고급";
     else if (rawGrade.includes("중급")) grade = "중급";
@@ -205,7 +205,7 @@ export function transformRowsToEmployees(
       monthlySalary,
       overheadRate: 1.3,
       qualifications,
-      grades: [
+      grades: grade ? [
         {
           id: `G-IMP-${idx}`,
           employeeId: empNo,
@@ -215,7 +215,7 @@ export function transformRowsToEmployees(
           grade,
           issueDate: hireDate,
         },
-      ],
+      ] : [],
       notes: "엑셀 파일 가져오기로 등록됨",
     });
   });
@@ -346,12 +346,14 @@ export function mapSheetToEmployees(sheet: ParsedSheetInfo): {
       invalid.push({ row, errors: [`${excelRow}행: 성명이 누락되었습니다.`] });
       return;
     }
-    const empNo =
-      String(row[columnMap["empNo"] || "사번"] || "").trim() ||
-      `EMP-${Date.now().toString().slice(-4)}-${idx + 1}`;
+    const empNo = String(row[columnMap["empNo"] || "사번"] || "").trim();
+    if (!empNo) {
+      invalid.push({ row, errors: [`${excelRow}행: 사번를 입력해야 기존 자료와 구분할 수 있습니다.`] });
+      return;
+    }
 
     const rawGrade = String(row[columnMap["grade"] || "기술등급"] || "").trim();
-    let grade: TechnicalGrade = "초급";
+    let grade: TechnicalGrade | undefined;
     if (rawGrade.includes("특급")) grade = "특급";
     else if (rawGrade.includes("고급")) grade = "고급";
     else if (rawGrade.includes("중급")) grade = "중급";
@@ -401,7 +403,7 @@ export function mapSheetToEmployees(sheet: ParsedSheetInfo): {
       monthlySalary,
       overheadRate: 1.3,
       qualifications,
-      grades: [
+      grades: grade ? [
         {
           id: `G-IMP-${idx}`,
           employeeId: empNo,
@@ -411,7 +413,7 @@ export function mapSheetToEmployees(sheet: ParsedSheetInfo): {
           grade,
           issueDate: hireDate,
         },
-      ],
+      ] : [],
       notes: "엑셀 파일 가져오기로 등록됨",
     });
   });
@@ -451,9 +453,11 @@ export function mapSheetToProjects(sheet: ParsedSheetInfo): {
       return;
     }
 
-    const code =
-      String(row[columnMap["code"] || "프로젝트코드"] || "").trim() ||
-      `PJ-IMP-${Date.now().toString().slice(-4)}-${idx + 1}`;
+    const code = String(row[columnMap["code"] || "프로젝트코드"] || "").trim();
+    if (!code) {
+      invalid.push({ row, errors: [`${excelRow}행: 프로젝트코드를 입력해야 기존 자료와 구분할 수 있습니다.`] });
+      return;
+    }
 
     const rawArea = Number(String(row[columnMap["grossFloorArea"] || "연면적"] || "0").replace(/[^0-9.]/g, ""));
     const grossFloorArea = rawArea > 0 ? rawArea : 10000;

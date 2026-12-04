@@ -28,9 +28,9 @@ export const SettingsCenter: React.FC<SettingsCenterProps> = ({ onNavigate }) =>
     updateCompany,
     resetToDemo,
     restoreFromBackup,
-    effectiveEmployees,
-    effectiveProjects,
-    effectiveAssignments,
+    employees,
+    projects,
+    assignments,
     scenarios,
     licenses,
   } = useTechPlan();
@@ -59,9 +59,9 @@ export const SettingsCenter: React.FC<SettingsCenterProps> = ({ onNavigate }) =>
       version: "1.0.0",
       timestamp: new Date().toISOString(),
       company,
-      employees: effectiveEmployees,
-      projects: effectiveProjects,
-      assignments: effectiveAssignments,
+      employees,
+      projects,
+      assignments,
       scenarios,
       licenses,
     };
@@ -283,9 +283,9 @@ export const SettingsCenter: React.FC<SettingsCenterProps> = ({ onNavigate }) =>
               <div className="rounded-lg bg-slate-50 p-3 border border-slate-200 space-y-1.5">
                 <div className="font-semibold text-slate-800">현재 보관 중인 로컬 데이터 현황</div>
                 <div className="grid grid-cols-3 gap-2 text-slate-600 font-mono text-xs pt-1">
-                  <div>기술인력: <strong>{effectiveEmployees.length}명</strong></div>
-                  <div>프로젝트: <strong>{effectiveProjects.length}개</strong></div>
-                  <div>배치내역: <strong>{effectiveAssignments.length}건</strong></div>
+                  <div>기술인력: <strong>{employees.length}명</strong></div>
+                  <div>프로젝트: <strong>{projects.length}개</strong></div>
+                  <div>배치내역: <strong>{assignments.length}건</strong></div>
                 </div>
               </div>
 
