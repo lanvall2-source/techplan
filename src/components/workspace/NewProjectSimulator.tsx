@@ -408,7 +408,11 @@ export const NewProjectSimulator: React.FC<NewProjectSimulatorProps> = ({ onNavi
   }, [startDate, endDate]);
 
   // 2. Candidate Evaluation & Ranking
+  const periodError = !startDate || !endDate
+    ? "착공일과 준공일을 모두 입력하세요."
+    : startDate > endDate ? "준공일은 착공일과 같거나 이후여야 합니다." : "";
   const candidateRankings = useMemo(() => {
+    if (periodError) return [];
     const projectsMap = new Map(effectiveProjects.map((p) => [p.id, p]));
     const isNewResident = legalReq.supervisionType === "상주감리";
 
@@ -474,7 +478,7 @@ export const NewProjectSimulator: React.FC<NewProjectSimulatorProps> = ({ onNavi
     });
 
     return list;
-  }, [effectiveEmployees, effectiveProjects, effectiveAssignments, legalReq, startDate, endDate, grossFloorArea, contractAmount, durationMonths]);
+  }, [effectiveEmployees, effectiveProjects, effectiveAssignments, legalReq, startDate, endDate, grossFloorArea, contractAmount, durationMonths, periodError]);
 
   // Chosen engineer candidate
   const activeCandidate = useMemo(() => {
@@ -486,7 +490,7 @@ export const NewProjectSimulator: React.FC<NewProjectSimulatorProps> = ({ onNavi
 
   // Convert to actual project
   const handleAdoptProject = () => {
-    if (!activeCandidate) return;
+    if (!activeCandidate || activeCandidate.tier === "배치불가") return;
 
     const newProjId = `PRJ-${Date.now()}`;
     const newProject: Project = {
@@ -512,20 +516,18 @@ export const NewProjectSimulator: React.FC<NewProjectSimulatorProps> = ({ onNavi
 
     addProject(newProject);
 
-    if (activeCandidate.tier !== "배치불가") {
-      const newAsn = {
-        id: `ASN-${Date.now()}`,
-        projectId: newProjId,
-        employeeId: activeCandidate.emp.id,
-        role: "책임감리원" as const,
-        field: "통합" as const,
-        startDate,
-        endDate,
-        type: "예정배치" as const,
-        participationRate: 100,
-      };
-      addAssignment(newAsn);
-    }
+    const newAsn = {
+      id: `ASN-${Date.now()}`,
+      projectId: newProjId,
+      employeeId: activeCandidate.emp.id,
+      role: "책임감리원" as const,
+      field: "통합" as const,
+      startDate,
+      endDate,
+      type: "예정배치" as const,
+      participationRate: 100,
+    };
+    addAssignment(newAsn);
 
     setAdoptToast(`'${projectName}' 프로젝트가 계약예정으로 등록되고 ${activeCandidate.emp.name} 감리원이 배치되었습니다.`);
     setTimeout(() => setAdoptToast(null), 4000);
@@ -822,7 +824,9 @@ export const NewProjectSimulator: React.FC<NewProjectSimulatorProps> = ({ onNavi
 
         {/* Right Column: Candidate Matching & Financial Simulation (7 Cols) */}
         <div className="lg:col-span-7 space-y-4">
-          {effectiveEmployees.length === 0 ? (
+          {periodError ? (
+            <p role="alert" className="rounded-lg bg-amber-50 p-4 text-sm text-amber-900">{periodError}</p>
+          ) : effectiveEmployees.length === 0 ? (
             <div className="rounded-xl border border-slate-200 bg-white p-10 text-center shadow-xs space-y-4">
               <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-blue-50 text-blue-600">
                 <Users className="size-7" />
@@ -878,8 +882,9 @@ export const NewProjectSimulator: React.FC<NewProjectSimulatorProps> = ({ onNavi
                   </button>
 
                   <button
+                    disabled={activeCandidate.tier === "배치불가"}
                     onClick={handleAdoptProject}
-                    className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 shadow-xs transition"
+                    className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50 shadow-xs transition"
                   >
                     <PlusCircle className="size-4" />
                     <span>이 후보로 수주 확정 등록</span>
