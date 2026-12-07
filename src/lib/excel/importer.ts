@@ -223,6 +223,31 @@ export function transformRowsToEmployees(
   return result;
 }
 
+function importBuildingType(raw: unknown, name: string): Project["buildingType"] {
+  switch (String(raw ?? "").replace(/\s+/g, "")) {
+    case "아파트":
+      return "아파트";
+    case "일반건축물":
+      return "일반건축물";
+    case "공장":
+    case "창고":
+    case "공장및창고":
+      return "공장및창고";
+    case "특수시설":
+      return "특수시설";
+    default:
+      return name.includes("아파트") ? "아파트" : "일반건축물";
+  }
+}
+
+function importHouseholdCount(raw: unknown): number | undefined {
+  const value = String(raw ?? "").trim().replace(/\s*세대$/, "");
+  if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(value)) return undefined;
+  const count = Number(value.replace(/,/g, ""));
+  return Number.isSafeInteger(count) ? count : undefined;
+}
+
+
 /**
  * 사용자 열 매핑 설정에 따라 프로젝트 데이터 변환 및 정규화
  */
@@ -267,7 +292,8 @@ export function transformRowsToProjects(
       name,
       industry: "소방감리",
       status: "실제수행중",
-      buildingType: name.includes("아파트") ? "아파트" : "일반건축물",
+      buildingType: importBuildingType(row[columnMap["buildingType"]], name),
+      householdCount: importHouseholdCount(row[columnMap["householdCount"]]),
       grossFloorArea,
       floorsAbove,
       floorsBelow,
@@ -485,7 +511,8 @@ export function mapSheetToProjects(sheet: ParsedSheetInfo): {
       name,
       industry: "소방감리",
       status: "실제수행중",
-      buildingType: name.includes("아파트") ? "아파트" : "일반건축물",
+      buildingType: importBuildingType(row[columnMap["buildingType"]], name),
+      householdCount: importHouseholdCount(row[columnMap["householdCount"]]),
       grossFloorArea,
       floorsAbove,
       floorsBelow,
