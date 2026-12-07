@@ -15,8 +15,8 @@ import {
   FileText,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   HelpCircle,
-  Database,
 } from "lucide-react";
 import { useTechPlan } from "@/lib/store/techPlanStore";
 
@@ -69,7 +69,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const { effectiveEmployees, effectiveProjects, currentUser, licenses } = useTechPlan();
 
-  const [expanded, setExpanded] = React.useState<string | null>(null);
+  const [expandedGroups, setExpandedGroups] = React.useState<Record<string, boolean>>({
+    "인력·현장 관리": true,
+    "더보기": true,
+  });
   const menuGroups: MenuGroup[] = [
     {
       group: "배치 업무",
@@ -94,7 +97,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
         { id: "scenarios", label: "가상 시뮬레이션", icon: GitBranch, ready: true, badge: "스냅샷" },
         { id: "financials", label: "수익성 분석", icon: TrendingUp, ready: true },
         { id: "reports", label: "경영 및 법정 보고서", icon: FileText, ready: true, badge: "A4공문" },
-        { id: "grist", label: "Grist DB 연동", icon: Database, ready: true, badge: "Sync" },
         { id: "legal", label: "법령센터 (소방감리)", icon: BookOpen, ready: true },
         { id: "licenses", label: "면허 관리", icon: Award, ready: true, count: licenses.length },
         {
@@ -128,20 +130,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
         } ${collapsed && !mobileOpen ? "md:w-18" : "md:w-64"}`}
       >
       {/* Group Lists */}
-      <div className="flex-1 overflow-y-auto py-4 px-2.5 space-y-6">
-        {menuGroups.map((grp) => (
-          <div key={grp.group}>
-            {grp.group !== "배치 업무" && (
-              <button type="button" aria-expanded={expanded === grp.group}
-                title={grp.group} className="w-full text-left px-3 py-2 text-sm font-semibold"
-                onClick={() => {
-                  if (collapsed) setCollapsed(false);
-                  setExpanded(expanded === grp.group ? null : grp.group);
-                }}>
-                {collapsed && !mobileOpen ? grp.group.slice(0, 2) : grp.group}
-              </button>
-            )}
-            <div className="space-y-1" hidden={grp.group !== "배치 업무" && expanded !== grp.group}>
+      <div className="flex-1 overflow-y-auto py-3 px-2.5 space-y-4">
+        {menuGroups.map((grp) => {
+          const isExpanded = grp.group === "배치 업무" || (expandedGroups[grp.group] ?? true);
+          return (
+            <div key={grp.group}>
+              {grp.group !== "배치 업무" && (
+                <button
+                  type="button"
+                  aria-expanded={isExpanded}
+                  title={grp.group}
+                  className="flex w-full items-center justify-between px-3 py-1.5 text-left text-xs font-bold tracking-wide text-slate-500 hover:text-slate-700 transition"
+                  onClick={() => {
+                    if (collapsed) setCollapsed(false);
+                    setExpandedGroups((prev) => ({ ...prev, [grp.group]: !isExpanded }));
+                  }}
+                >
+                  <span>{collapsed && !mobileOpen ? grp.group.slice(0, 2) : grp.group}</span>
+                  {(!collapsed || mobileOpen) && (
+                    isExpanded ? (
+                      <ChevronDown className="size-3.5 text-slate-400" />
+                    ) : (
+                      <ChevronRight className="size-3.5 text-slate-400" />
+                    )
+                  )}
+                </button>
+              )}
+              <div className="space-y-1 mt-0.5" hidden={!isExpanded}>
               {grp.items.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeMenu === item.id;
@@ -202,9 +217,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   </button>
                 );
               })}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Collapse Toggle Footer */}
