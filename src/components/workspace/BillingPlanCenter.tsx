@@ -86,11 +86,17 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
   };
   const handleOpenCheckout = handlePlanSelect;
 
-  const handleCheckoutSuccess = () => {
-    updateSubscription(targetPlanTier, billingCycle, "active", calcEngineers);
-    const planLabel = normalizePlanTier(targetPlanTier) === "starter" ? "스타터" : "프로페셔널";
+  const handleCheckoutSuccess = (_paymentType: "tax_invoice", details?: any) => {
+    const finalPlan = normalizePlanTier(details?.planTier ?? targetPlanTier);
+    const finalCycle: BillingCycle = details?.billingCycle ?? billingCycle;
+    const finalSeats: number = details?.seatCount ?? calcEngineers;
+    setTargetPlanTier(finalPlan);
+    setBillingCycle(finalCycle);
+    setCalcEngineers(finalSeats);
+    updateSubscription(finalPlan, finalCycle, "active", finalSeats);
+    const planLabel = finalPlan === "starter" ? "스타터" : "프로페셔널";
     showToast(
-      `'${planLabel}' 플랜 (${calcEngineers}인 기준) 전자세금계산서 청구가 접수되었습니다. (7일간 선지급 유예로 즉시 이용 가능)`
+      `'${planLabel}' 플랜 (${finalSeats}인 기준) 전자세금계산서 청구가 접수되었습니다. (7일간 선지급 유예로 즉시 이용 가능)`
     );
   };
 
@@ -178,11 +184,13 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
 
           <div className="flex items-center gap-2 shrink-0">
             <button
-              onClick={() => handleOpenCheckout(normalizePlanTier(sub.plan))}
-              className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-blue-700 transition"
+              onClick={() => handleOpenCheckout(targetPlanTier)}
+              className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-blue-700 transition cursor-pointer"
             >
               <Receipt className="size-3.5" />
-              <span>전자세금계산서 청구 신청</span>
+              <span>
+                {normalizePlanTier(targetPlanTier) === "starter" ? "스타터" : "프로페셔널"} 전자세금계산서 청구 신청
+              </span>
             </button>
           </div>
         </div>
@@ -340,15 +348,17 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
         {/* 2-Tier Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {plans.map((plan) => {
-            const isCurrent = normalizePlanTier(sub.plan) === plan.id && sub.status === "active";
+            const isActivePlan = normalizePlanTier(sub.plan) === plan.id && sub.status === "active";
+            const isSelected = normalizePlanTier(targetPlanTier) === plan.id;
             const pricing = calculatePlanPrice(plan.id, billingCycle, calcEngineers);
 
             return (
               <div
                 key={plan.id}
-                className={`relative flex flex-col justify-between rounded-xl border bg-white p-6 shadow-xs transition ${
-                  plan.isPopular
-                    ? "border-2 border-blue-600 shadow-md ring-1 ring-blue-600/20"
+                onClick={() => setTargetPlanTier(plan.id)}
+                className={`relative flex flex-col justify-between rounded-xl border bg-white p-6 shadow-xs transition cursor-pointer ${
+                  isSelected
+                    ? "border-2 border-blue-600 shadow-md ring-2 ring-blue-600/20"
                     : "border-slate-200 hover:border-slate-300"
                 }`}
               >
@@ -360,7 +370,21 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
 
                 <div>
                   <div className="space-y-1">
-                    <h3 className="text-base font-bold text-slate-900">{plan.name}</h3>
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-base font-bold text-slate-900">{plan.name}</h3>
+                      <div className="flex items-center gap-1.5">
+                        {isActivePlan && (
+                          <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+                            이용 중
+                          </span>
+                        )}
+                        {isSelected && (
+                          <span className="rounded-full bg-blue-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                            선택됨
+                          </span>
+                        )}
+                      </div>
+                    </div>
                     <p className="text-xs text-slate-500 min-h-[32px]">{plan.target}</p>
                   </div>
 
@@ -414,27 +438,25 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
 
                 {/* Plan Action Button */}
                 <div className="mt-6 pt-4 border-t border-slate-100">
-                  {isCurrent ? (
-                    <button
-                      disabled
-                      className="w-full rounded-lg bg-slate-100 py-2.5 text-xs font-bold text-slate-500 cursor-default flex items-center justify-center gap-1.5"
-                    >
-                      <Check className="size-4" />
-                      <span>현재 이용 중인 플랜</span>
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => handlePlanSelect(plan.id)}
-                      className={`w-full rounded-lg py-2.5 text-xs font-bold transition flex items-center justify-center gap-1.5 ${
-                        plan.isPopular
-                          ? "bg-blue-600 text-white shadow-xs hover:bg-blue-700"
-                          : "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
-                      }`}
-                    >
-                      <span>{calcEngineers}인 기준 전자세금계산서 청구</span>
-                      <ArrowRight className="size-3.5" />
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handlePlanSelect(plan.id);
+                    }}
+                    className={`w-full rounded-lg py-2.5 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
+                      isSelected
+                        ? "bg-blue-600 text-white shadow-xs hover:bg-blue-700"
+                        : "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
+                    }`}
+                  >
+                    <span>
+                      {isActivePlan
+                        ? `${calcEngineers}인 기준 연장·인원변경 청구`
+                        : `${calcEngineers}인 기준 전자세금계산서 청구`}
+                    </span>
+                    <ArrowRight className="size-3.5" />
+                  </button>
                 </div>
               </div>
             );

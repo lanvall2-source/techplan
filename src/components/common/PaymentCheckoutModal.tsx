@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { useTechPlan } from "@/lib/store/techPlanStore";
 import { PlanTier, BillingCycle } from "@/types";
-import { calculatePlanPrice } from "@/lib/pricing";
+import { ActivePlanTier, calculatePlanPrice, normalizePlanTier } from "@/lib/pricing";
 
 interface PaymentCheckoutModalProps {
   isOpen: boolean;
@@ -33,6 +33,13 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
   onSuccess,
 }) => {
   const { company, currentUser, effectiveEmployees } = useTechPlan();
+
+  const activeEngineers = effectiveEmployees.filter((e) => e.status === "재직").length;
+  const initialSeats = Math.max(5, seatCount ?? (activeEngineers || 10));
+
+  const [selectedPlan, setSelectedPlan] = useState<ActivePlanTier>(() => normalizePlanTier(planTier));
+  const [selectedCycle, setSelectedCycle] = useState<BillingCycle>(billingCycle);
+  const [selectedSeats, setSelectedSeats] = useState<number>(initialSeats);
 
   // Start completely blank - no dummy/example prefill
   const [companyName, setCompanyName] = useState("");
@@ -54,6 +61,9 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
 
   useEffect(() => {
     if (isOpen) {
+      setSelectedPlan(normalizePlanTier(planTier));
+      setSelectedCycle(billingCycle);
+      setSelectedSeats(Math.max(5, seatCount ?? (activeEngineers || 10)));
       setIsCompleted(false);
       setIsProcessing(false);
       setFormErrors({});
@@ -63,11 +73,10 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
       setCeoName("");
       setTaxEmail("");
     }
-  }, [isOpen, planTier, billingCycle, seatCount]);
+  }, [isOpen, planTier, billingCycle, seatCount, activeEngineers]);
 
-  const activeEngineers = effectiveEmployees.filter((e) => e.status === "재직").length;
-  const effectiveSeats = Math.max(1, seatCount ?? (activeEngineers || 10));
-  const pricing = calculatePlanPrice(planTier, billingCycle, effectiveSeats);
+  const effectiveSeats = Math.max(1, selectedSeats);
+  const pricing = calculatePlanPrice(selectedPlan, selectedCycle, effectiveSeats);
   const supplyAmount = pricing.cycleSupplyAmount;
   const vatAmount = pricing.vatAmount;
   const totalAmount = pricing.totalAmount;
@@ -147,7 +156,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
           email: details.taxEmail,
           bizNumber: details.bizNumber,
           industry: "소방감리",
-          plan: `${pricing.spec.name} (${effectiveSeats}인 기준, ${billingCycle})`,
+          plan: `${pricing.spec.name} (${effectiveSeats}인 기준, ${selectedCycle})`,
           amount: details.amount,
           status: "세금계산서발행대기",
           createdAt: details.appliedAt,
@@ -188,6 +197,9 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
       vatAmount,
       dueDate: dueDateStr,
       account: "카카오뱅크 3333-17-1196633 김성우(트리니티)",
+      planTier: selectedPlan,
+      billingCycle: selectedCycle,
+      seatCount: effectiveSeats,
       appliedAt: new Date().toISOString(),
     };
 
@@ -230,9 +242,9 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs overflow-y-auto">
-      <div className="relative w-full max-w-2xl rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl bg-white shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-200 bg-[#14283F] px-6 py-4 text-white">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-[#14283F] px-6 py-4 text-white">
           <div className="flex items-center gap-3">
             <div className="flex size-10 items-center justify-center rounded-lg bg-blue-600 text-white shadow">
               <Receipt className="size-5" />
@@ -246,7 +258,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
               </div>
               <p className="text-xs text-slate-300">
                 {pricing.spec.name} ({effectiveSeats}인 기준) ·{" "}
-                {billingCycle === "yearly" ? `연간 일괄 (${pricing.spec.yearlyDiscountPct}% 할인)` : "월간 구독"}
+                {selectedCycle === "yearly" ? `연간 일괄 (${pricing.spec.yearlyDiscountPct}% 할인)` : "월간 구독"}
               </p>
             </div>
           </div>
@@ -261,6 +273,103 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
         {/* Content */}
         {!isCompleted ? (
           <div className="p-6 space-y-5">
+            {/* Interactive Plan / Cycle / Seat Selector */}
+            <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 space-y-3 text-xs">
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setSelectedPlan("starter")}
+                  className={`rounded-lg border p-2.5 text-left transition cursor-pointer ${
+                    selectedPlan === "starter"
+                      ? "border-blue-600 bg-white ring-2 ring-blue-600/20 shadow-2xs"
+                      : "border-slate-200 bg-white/70 hover:bg-white text-slate-600"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-slate-900">스타터 플랜</span>
+                    {selectedPlan === "starter" && (
+                      <span className="rounded bg-blue-600 px-1.5 py-0.2 text-[10px] font-bold text-white">선택됨</span>
+                    )}
+                  </div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">일상 배치·KFSIA 서식 (기본 5인)</div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedPlan("professional")}
+                  className={`rounded-lg border p-2.5 text-left transition cursor-pointer ${
+                    selectedPlan === "professional"
+                      ? "border-blue-600 bg-white ring-2 ring-blue-600/20 shadow-2xs"
+                      : "border-slate-200 bg-white/70 hover:bg-white text-slate-600"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-slate-900">프로페셔널 플랜</span>
+                    {selectedPlan === "professional" && (
+                      <span className="rounded bg-blue-600 px-1.5 py-0.2 text-[10px] font-bold text-white">선택됨</span>
+                    )}
+                  </div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">수주 시뮬레이터·수익성 (기본 10인)</div>
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/80">
+                <div className="inline-flex items-center rounded-lg border border-slate-200 bg-white p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCycle("monthly")}
+                    className={`rounded-md px-2.5 py-1 font-semibold transition cursor-pointer ${
+                      selectedCycle === "monthly" ? "bg-slate-900 text-white" : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    월간 정산
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCycle("yearly")}
+                    className={`rounded-md px-2.5 py-1 font-semibold transition cursor-pointer flex items-center gap-1 ${
+                      selectedCycle === "yearly" ? "bg-blue-600 text-white" : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    <span>연간 약정</span>
+                    <span className="rounded bg-amber-400 px-1 text-[10px] font-black text-slate-950">20%↓</span>
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <span className="text-slate-600 font-semibold">과금 인원:</span>
+                  <button
+                    type="button"
+                    aria-label="인원 감소"
+                    onClick={() => setSelectedSeats((s) => Math.max(5, s - 1))}
+                    className="size-7 rounded border border-slate-300 bg-white font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  >
+                    -
+                  </button>
+                  <input
+                    type="number"
+                    aria-label="청구 기준 인원 수"
+                    min={1}
+                    max={500}
+                    value={selectedSeats}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      if (Number.isFinite(val) && val >= 1) setSelectedSeats(Math.min(500, Math.round(val)));
+                    }}
+                    className="w-14 rounded border border-slate-300 bg-white py-1 text-center font-mono font-bold text-slate-900"
+                  />
+                  <span className="text-slate-600">명</span>
+                  <button
+                    type="button"
+                    aria-label="인원 증가"
+                    onClick={() => setSelectedSeats((s) => Math.min(500, s + 1))}
+                    className="size-7 rounded border border-slate-300 bg-white font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            </div>
+
             {/* Price Summary Banner */}
             <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
