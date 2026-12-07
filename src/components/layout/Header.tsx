@@ -96,7 +96,7 @@ export const Header: React.FC<HeaderProps> = ({
       <header className="sticky top-0 z-40 w-full border-b border-slate-700 bg-[#14283F] text-white shadow-md">
         <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between px-3 sm:px-6 gap-2 sm:gap-3">
           {/* Brand & Mode Switch */}
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             {currentView === "workspace" && onToggleMobileMenu && (
               <button
                 type="button"
@@ -118,11 +118,19 @@ export const Header: React.FC<HeaderProps> = ({
               <div>
                 <div className="flex items-center gap-1.5 font-bold tracking-tight text-white">
                   <span className={`text-sm sm:text-lg whitespace-nowrap ${currentView === "workspace" ? "hidden sm:inline" : ""}`}>TECHPLAN</span>
-                  <span className="hidden sm:inline rounded bg-blue-500/25 px-1.5 py-0.5 text-xs font-bold text-blue-300">
+                  <span
+                    className={`${
+                      currentView === "workspace" ? "hidden 2xl:inline" : "hidden sm:inline"
+                    } rounded bg-blue-500/25 px-1.5 py-0.5 text-xs font-bold text-blue-300`}
+                  >
                     SaaS
                   </span>
                 </div>
-                <p className="text-xs text-slate-300 hidden xl:block whitespace-nowrap">
+                <p
+                  className={`text-xs text-slate-300 whitespace-nowrap ${
+                    currentView === "landing" ? "hidden xl:block" : "hidden"
+                  }`}
+                >
                   기술인력 배치 최적화 & 수주 의사결정
                 </p>
               </div>
@@ -132,53 +140,53 @@ export const Header: React.FC<HeaderProps> = ({
             <div className="flex items-center rounded-lg bg-slate-900/70 p-0.5 sm:p-1 text-[11px] sm:text-xs shrink-0">
               <button
                 onClick={() => setCurrentView("landing")}
-                className={`rounded-md px-2 sm:px-3 py-1 sm:py-1.5 font-medium transition whitespace-nowrap ${
+                className={`rounded-md px-2 md:px-3 py-1 md:py-1.5 font-medium transition whitespace-nowrap ${
                   currentView === "landing"
                     ? "bg-blue-600 text-white shadow"
                     : "text-slate-300 hover:text-white"
                 }`}
               >
-                <span className="sm:hidden">소개</span>
-                <span className="hidden sm:inline">서비스 소개</span>
+                <span className="md:hidden">소개</span>
+                <span className="hidden md:inline">서비스 소개</span>
               </button>
               <button
                 onClick={handleNavigateWorkspace}
-                className={`flex items-center gap-1 sm:gap-1.5 rounded-md px-2 sm:px-3 py-1 sm:py-1.5 font-medium transition whitespace-nowrap ${
+                className={`flex items-center gap-1 md:gap-1.5 rounded-md px-2 md:px-3 py-1 md:py-1.5 font-medium transition whitespace-nowrap ${
                   currentView === "workspace"
                     ? "bg-blue-600 text-white shadow"
                     : "text-slate-300 hover:text-white"
                 }`}
               >
-                <Laptop className="size-3 sm:size-3.5 shrink-0" />
-                <span className="sm:hidden">워크스페이스</span>
-                <span className="hidden sm:inline">기업용 워크스페이스</span>
+                <Laptop className="size-3 md:size-3.5 shrink-0" />
+                <span className="md:hidden">워크스페이스</span>
+                <span className="hidden md:inline">기업용 워크스페이스</span>
               </button>
             </div>
           </div>
 
           {/* Center / Right KPIs & Actions */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 lg:gap-2 shrink-0">
             {/* Demo vs Real Badge */}
             {isDemoMode ? (
-              <div className="hidden xl:flex items-center gap-2 rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-1 text-xs text-amber-200">
-                <span className="relative flex size-2">
+              <div className="hidden xl:flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-xs text-amber-200 shrink-0 whitespace-nowrap">
+                <span className="relative flex size-2 shrink-0">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75"></span>
                   <span className="relative inline-flex size-2 rounded-full bg-amber-500"></span>
                 </span>
-                <span className="font-semibold text-amber-100">{company.name}</span>
+                <span className="font-semibold text-amber-100 max-w-[130px] truncate">{company.name}</span>
                 <span className="text-amber-300">(가상 데모 모드)</span>
               </div>
             ) : (
-              <div className="hidden xl:flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-200">
-                <CheckCircle2 className="size-4 text-emerald-400" />
-                <span className="font-semibold text-emerald-100">{company.name}</span>
+              <div className="hidden xl:flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-xs text-emerald-200 shrink-0 whitespace-nowrap">
+                <CheckCircle2 className="size-3.5 text-emerald-400 shrink-0" />
+                <span className="font-semibold text-emerald-100 max-w-[130px] truncate">{company.name}</span>
                 <span className="text-emerald-300">(실제 기업 모드)</span>
               </div>
             )}
 
             {/* Quick Metrics (visible in workspace) */}
             {currentView === "workspace" && (
-              <div className="hidden 2xl:flex items-center gap-3 text-xs text-slate-200 border-x border-slate-700 px-3 py-1 shrink-0">
+              <div className="hidden 2xl:flex items-center gap-3 text-xs text-slate-200 border-x border-slate-700 px-3 py-1 shrink-0 whitespace-nowrap">
                 <div className="flex items-center gap-1.5">
                   <Users className="size-3.5 text-blue-400" />
                   <span>기술인</span>
@@ -216,7 +224,7 @@ export const Header: React.FC<HeaderProps> = ({
 
             {/* Auth Section */}
             {isAuthenticated && currentUser ? (
-              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <div className="flex items-center gap-1.5 shrink-0">
                 {/* 30-Day Free Trial Badge */}
                 {currentUser.subscription?.status === "trial" && (
                   <button
@@ -225,7 +233,7 @@ export const Header: React.FC<HeaderProps> = ({
                       setActiveMenu("billing");
                     }}
                     title="30일 무료 체험 현황 및 요금제 관리"
-                    className="hidden sm:flex items-center gap-1.5 rounded-full border border-blue-400/50 bg-blue-500/20 px-2.5 py-1 text-xs text-blue-200 hover:bg-blue-500/30 transition shrink-0"
+                    className="hidden sm:flex items-center gap-1.5 rounded-full border border-blue-400/50 bg-blue-500/20 px-2.5 py-1 text-xs text-blue-200 hover:bg-blue-500/30 transition shrink-0 whitespace-nowrap"
                   >
                     <Clock className="size-3 text-blue-300" />
                     <span>무료체험</span>
@@ -238,16 +246,22 @@ export const Header: React.FC<HeaderProps> = ({
                 <div
                   className={`${
                     currentView === "landing" ? "hidden sm:flex" : "flex"
-                  } items-center gap-1.5 rounded-full border border-slate-700 bg-slate-800/90 px-2 sm:px-3 py-1 text-xs text-slate-200`}
+                  } items-center gap-1.5 rounded-full border border-slate-700 bg-slate-800/90 px-2 sm:px-2.5 py-1 text-xs text-slate-200 shrink-0 whitespace-nowrap`}
                 >
                   <User className="size-3.5 text-blue-400 shrink-0" />
-                  <span className="font-semibold text-white truncate max-w-[60px] sm:max-w-none">{currentUser.name}</span>
-                  <span className="text-slate-400 hidden sm:inline">({currentUser.companyName})</span>
+                  <span className="font-semibold text-white truncate max-w-[64px] sm:max-w-[90px]">{currentUser.name}</span>
+                  <span
+                    className={`text-slate-400 truncate max-w-[120px] ${
+                      currentView === "workspace" ? "hidden" : "hidden md:inline"
+                    }`}
+                  >
+                    ({currentUser.companyName})
+                  </span>
                 </div>
                 <button
                   onClick={handleLogout}
                   title="로그아웃"
-                  className="flex items-center gap-1 rounded-md px-1.5 sm:px-2 py-1.5 text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition whitespace-nowrap"
+                  className="flex items-center gap-1 rounded-md px-1.5 sm:px-2 py-1.5 text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition whitespace-nowrap shrink-0"
                 >
                   <LogOut className="size-3.5" />
                   <span className="hidden sm:inline">로그아웃</span>
