@@ -28,6 +28,7 @@ import {
 import { calculateFireSupervisionRequirements } from "@/lib/rules/fireSupervision";
 import { TECHPLAN_SEO_ARTICLES } from "@/data/seoArticles";
 import { SidebarMenuId } from "@/components/layout/Sidebar";
+import { calculatePlanPrice } from "@/lib/pricing";
 
 interface LandingProps {
   onEnterWorkspace: (initialMenu?: SidebarMenuId) => void;
@@ -41,6 +42,7 @@ export const LandingPage: React.FC<LandingProps> = ({
   path = window.location.pathname.replace(/\/+$/, "") || "/",
 }) => {
   const [pricingCycle, setPricingCycle] = useState<"monthly" | "yearly">("yearly");
+  const [pricingEngineers, setPricingEngineers] = useState<number>(15);
   const promoVideoRef = useRef<HTMLVideoElement | null>(null);
   const [isPromoMuted, setIsPromoMuted] = useState<boolean>(true);
   const [activePromoChapter, setActivePromoChapter] = useState<number>(0);
@@ -836,11 +838,11 @@ export const LandingPage: React.FC<LandingProps> = ({
             <span>30일 무료 체험 · 신용카드 등록 없이 즉시 시작</span>
           </div>
           <SectionHeading className="text-2xl sm:text-3xl font-extrabold text-slate-900">
-            회사 규모에 따른 합리적인 기업용 요금제
+            감리원 1인당 월 2,400원부터 · 현장 수 무제한
           </SectionHeading>
           <p className="text-xs sm:text-sm text-slate-500 max-w-2xl mx-auto">
-            가입 즉시 30일간 프로페셔널 플랜의 모든 기능을 무료로 체험할 수 있습니다.
-            종료 후 보유 기술인력 규모에 최적화된 플랜으로 유료 전환하세요.
+            가입 즉시 30일간 프로페셔널 플랜 전 기능을 무료 체험할 수 있습니다.
+            이후에는 등록된 재직 기술인 수만큼만 1인 단위로 공정하게 정산됩니다.
           </p>
 
           {/* Monthly / Yearly Billing Toggle */}
@@ -854,7 +856,7 @@ export const LandingPage: React.FC<LandingProps> = ({
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                월간 결제
+                월간 정산
               </button>
               <button
                 onClick={() => setPricingCycle("yearly")}
@@ -864,149 +866,213 @@ export const LandingPage: React.FC<LandingProps> = ({
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                <span>연간 결제</span>
+                <span>연간 약정</span>
                 <span className="rounded bg-amber-400 px-1.5 py-0.2 text-[10px] font-black text-slate-950">
-                  최대 23% 절감
+                  20% 할인
                 </span>
               </button>
+            </div>
+          </div>
+
+          {/* Interactive Engineer Count Calculator */}
+          <div className="pt-5 max-w-2xl mx-auto">
+            <div className="rounded-2xl border border-blue-200 bg-blue-50/60 p-4 sm:p-5 text-left space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-2 font-bold text-slate-900">
+                  <Users className="size-4 text-blue-600" />
+                  <span>우리 회사 재직 감리원 수</span>
+                  <span className="rounded-md bg-blue-600 px-2.5 py-0.5 text-sm font-black text-white">
+                    {pricingEngineers}명
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {[5, 10, 15, 20, 30, 50].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setPricingEngineers(preset)}
+                      className={`rounded-md px-2 py-1 text-[11px] font-semibold border transition cursor-pointer ${
+                        pricingEngineers === preset
+                          ? "border-blue-600 bg-blue-600 text-white"
+                          : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                      }`}
+                    >
+                      {preset}명
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <input
+                type="range"
+                aria-label="우리 회사 재직 감리원 수"
+                min={5}
+                max={60}
+                value={pricingEngineers}
+                onChange={(e) => setPricingEngineers(Number(e.target.value))}
+                className="w-full accent-blue-600 cursor-pointer"
+              />
+              <div className="flex justify-between text-[11px] text-slate-500 font-medium">
+                <span>5명 (소규모 기본)</span>
+                <span>20명 (표준 전문감리)</span>
+                <span>40명</span>
+                <span>60명+</span>
+              </div>
             </div>
           </div>
         </div>
 
         {/* 2-Tier Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto gap-6">
-          {/* Starter Plan */}
-          <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-xs hover:border-slate-300 transition">
-            <div>
-              <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                스타터 플랜
+        {(() => {
+          const starterPricing = calculatePlanPrice("starter", pricingCycle, pricingEngineers);
+          const proPricing = calculatePlanPrice("professional", pricingCycle, pricingEngineers);
+          return (
+            <div className="grid grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto gap-6">
+              {/* Starter Plan */}
+              <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-xs hover:border-slate-300 transition">
+                <div>
+                  <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                    스타터 플랜
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-3xl font-black text-slate-900">
+                        ₩{starterPricing.monthlySupplyAmount.toLocaleString()}
+                      </span>
+                      <span className="text-xs text-slate-500">/ 월 (VAT 별도)</span>
+                    </div>
+                    <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                      1인당 월 ₩{starterPricing.perEngineerMonthly.toLocaleString()}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-xs text-slate-500">
+                    소규모 감리업체 · 일상 배치 진단 및 법정 서식 관리
+                  </p>
+
+                  <div className="mt-2 text-[11px] font-medium text-blue-700 bg-blue-50/80 rounded px-2.5 py-1 inline-block">
+                    기본 {starterPricing.spec.includedSeats}인(₩{starterPricing.basePrice.toLocaleString()})
+                    {starterPricing.extraSeats > 0
+                      ? ` + 추가 ${starterPricing.extraSeats}인 × ₩${starterPricing.extraSeatPrice.toLocaleString()}`
+                      : " 포함 기본료"}
+                  </div>
+
+                  <div className="mt-4 rounded-lg bg-slate-50 p-2.5 text-xs text-slate-700 flex justify-between font-semibold border border-slate-200/60">
+                    <span>재직 인력 {pricingEngineers}명 기준</span>
+                    <span className="text-emerald-700">프로젝트: 무제한</span>
+                  </div>
+
+                  <div className="mt-5 space-y-2.5 text-xs text-slate-600">
+                    <div className="font-bold text-slate-800">핵심 제공 기능:</div>
+                    <div className="flex items-start gap-2">
+                      <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
+                      <span>엑셀 명부 불러오기 및 인력·현장 통합 관리</span>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
+                      <span>법정 배치기준(별표 2·3) 및 비상주 5개소·10만㎡ 자동 진단</span>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
+                      <span>전체 인력 배치 타임라인(간트 차트) 기간 조회</span>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
+                      <span>KFSIA 감리원 배치신고서 및 법정 서식 PDF 출력</span>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
+                      <span>로컬 브라우저 보안 및 전자세금계산서 발행</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-6 pt-5 border-t border-slate-100">
+                  <button
+                    type="button"
+                    onClick={() => (onOpenSignup ? onOpenSignup() : onEnterWorkspace("excel"))}
+                    className="w-full rounded-xl border border-slate-300 bg-white py-3 text-xs font-bold text-slate-800 hover:bg-slate-50 transition shadow-2xs flex items-center justify-center gap-1.5"
+                  >
+                    <span>30일 무료 체험 시작</span>
+                    <ArrowRight className="size-3.5" />
+                  </button>
+                </div>
               </div>
-              <div className="mt-2 flex items-baseline gap-1">
-                <span className="text-3xl font-black text-slate-900">
-                  ₩{pricingCycle === "yearly" ? "39,000" : "49,000"}
+
+              {/* Professional Plan (Most Popular) */}
+              <div className="relative flex flex-col justify-between rounded-2xl border-2 border-blue-600 bg-white p-6 sm:p-7 shadow-md ring-2 ring-blue-600/10">
+                <span className="absolute -top-3.5 right-6 rounded-full bg-blue-600 px-3.5 py-1 text-xs font-bold text-white uppercase shadow-sm">
+                  가장 추천 (표준 B2B)
                 </span>
-                <span className="text-xs text-slate-500">/ 월 (VAT 별도)</span>
-              </div>
-              <p className="mt-1 text-xs text-slate-500">
-                1~10인 소규모 감리업체 · 일상 배치 및 법정 서식 관리
-              </p>
 
-              {pricingCycle === "yearly" && (
-                <div className="mt-2 text-[11px] font-semibold text-blue-600 bg-blue-50/80 rounded px-2 py-0.5 inline-block">
-                  연 468,000원 일괄 결제 (20% 할인)
-                </div>
-              )}
+                <div>
+                  <div className="text-xs font-bold text-blue-600 uppercase tracking-wider">
+                    프로페셔널 플랜
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-3xl font-black text-slate-900">
+                        ₩{proPricing.monthlySupplyAmount.toLocaleString()}
+                      </span>
+                      <span className="text-xs text-slate-500">/ 월 (VAT 별도)</span>
+                    </div>
+                    <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                      1인당 월 ₩{proPricing.perEngineerMonthly.toLocaleString()}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-xs text-slate-500">
+                    중소·중견 감리전문회사 · 입찰 수주 및 수익 의사결정
+                  </p>
 
-              <div className="mt-4 rounded-lg bg-slate-50 p-2.5 text-xs text-slate-700 flex justify-between font-semibold border border-slate-200/60">
-                <span>기술인: 최대 10인</span>
-                <span>프로젝트: 최대 5건</span>
-              </div>
+                  <div className="mt-2 text-[11px] font-medium text-blue-700 bg-blue-50/80 rounded px-2.5 py-1 inline-block">
+                    기본 {proPricing.spec.includedSeats}인(₩{proPricing.basePrice.toLocaleString()})
+                    {proPricing.extraSeats > 0
+                      ? ` + 추가 ${proPricing.extraSeats}인 × ₩${proPricing.extraSeatPrice.toLocaleString()}`
+                      : " 포함 기본료"}
+                  </div>
 
-              <div className="mt-5 space-y-2.5 text-xs text-slate-600">
-                <div className="font-bold text-slate-800">핵심 제공 기능:</div>
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span>엑셀 명부 불러오기 및 인력·현장 통합 관리</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span>법정 배치기준(별표 2·3) 및 비상주 5개소·10만㎡ 자동 진단</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span>전체 인력 배치 타임라인(간트 차트) 기간 조회</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span>KFSIA 감리원 배치신고서 및 법정 서식 PDF 출력</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span>로컬 브라우저 보안 및 전자세금계산서 발행</span>
-                </div>
-              </div>
-            </div>
+                  <div className="mt-4 rounded-lg bg-blue-50/60 p-2.5 text-xs text-blue-900 flex justify-between font-semibold border border-blue-200/80">
+                    <span>재직 인력 {pricingEngineers}명 기준</span>
+                    <span className="text-emerald-700">프로젝트: 무제한</span>
+                  </div>
 
-            <div className="mt-6 pt-5 border-t border-slate-100">
-              <button
-                type="button"
-                onClick={() => (onOpenSignup ? onOpenSignup() : onEnterWorkspace("excel"))}
-                className="w-full rounded-xl border border-slate-300 bg-white py-3 text-xs font-bold text-slate-800 hover:bg-slate-50 transition shadow-2xs flex items-center justify-center gap-1.5"
-              >
-                <span>30일 무료 체험 시작</span>
-                <ArrowRight className="size-3.5" />
-              </button>
-            </div>
-          </div>
-
-          {/* Professional Plan (Most Popular) */}
-          <div className="relative flex flex-col justify-between rounded-2xl border-2 border-blue-600 bg-white p-6 sm:p-7 shadow-md ring-2 ring-blue-600/10">
-            <span className="absolute -top-3.5 right-6 rounded-full bg-blue-600 px-3.5 py-1 text-xs font-bold text-white uppercase shadow-sm">
-              가장 추천 (표준 B2B)
-            </span>
-
-            <div>
-              <div className="text-xs font-bold text-blue-600 uppercase tracking-wider">
-                프로페셔널 플랜
-              </div>
-              <div className="mt-2 flex items-baseline gap-1">
-                <span className="text-3xl font-black text-slate-900">
-                  ₩{pricingCycle === "yearly" ? "99,000" : "129,000"}
-                </span>
-                <span className="text-xs text-slate-500">/ 월 (VAT 별도)</span>
-              </div>
-              <p className="mt-1 text-xs text-slate-500">
-                10~50인 중소·중견 감리전문회사 · 수주·수익 의사결정
-              </p>
-
-              {pricingCycle === "yearly" && (
-                <div className="mt-2 text-[11px] font-semibold text-blue-600 bg-blue-50/80 rounded px-2 py-0.5 inline-block">
-                  연 1,188,000원 일괄 결제 (23% 할인)
+                  <div className="mt-5 space-y-2.5 text-xs text-slate-700">
+                    <div className="font-bold text-slate-900">스타터 전체 기능 포함 +</div>
+                    <div className="flex items-start gap-2">
+                      <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
+                      <span><strong>신규 수주 시뮬레이터</strong> (입찰 전 적격 감리원 추천 및 중복 검증)</span>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
+                      <span><strong>퇴사·공기연장 가상 시나리오</strong> 비교 분석</span>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
+                      <span><strong>현장별 노임원가 및 예상 이익률</strong> 분석</span>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
+                      <span>경영진용 A4 월간 보고서 출력 및 다중 면허 기준 점검</span>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
+                      <span>유선·메신저 우선 기술지원 및 초기 세팅 지원</span>
+                    </div>
+                  </div>
                 </div>
-              )}
 
-              <div className="mt-4 rounded-lg bg-blue-50/60 p-2.5 text-xs text-blue-900 flex justify-between font-semibold border border-blue-200/80">
-                <span>기술인: 최대 50인</span>
-                <span>프로젝트: 최대 20건</span>
-              </div>
-
-              <div className="mt-5 space-y-2.5 text-xs text-slate-700">
-                <div className="font-bold text-slate-900">스타터 전체 기능 포함 +</div>
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span><strong>신규 수주 시뮬레이터</strong> (입찰 전 적격 감리원 추천 및 중복 검증)</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span><strong>퇴사·공기연장 가상 시나리오</strong> 비교 분석</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span><strong>현장별 노임원가 및 예상 이익률</strong> 분석</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span>경영진용 A4 월간 보고서 출력 및 다중 면허 기준 점검</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span>유선·메신저 우선 기술지원 및 초기 세팅 지원</span>
+                <div className="mt-6 pt-5 border-t border-slate-100">
+                  <button
+                    type="button"
+                    onClick={() => (onOpenSignup ? onOpenSignup() : onEnterWorkspace("excel"))}
+                    className="w-full rounded-xl bg-blue-600 py-3 text-xs font-bold text-white hover:bg-blue-500 transition shadow-md shadow-blue-600/20 flex items-center justify-center gap-1.5"
+                  >
+                    <span>30일 무료 체험으로 시작</span>
+                    <ArrowRight className="size-3.5" />
+                  </button>
                 </div>
               </div>
             </div>
-
-            <div className="mt-6 pt-5 border-t border-slate-100">
-              <button
-                type="button"
-                onClick={() => (onOpenSignup ? onOpenSignup() : onEnterWorkspace("excel"))}
-                className="w-full rounded-xl bg-blue-600 py-3 text-xs font-bold text-white hover:bg-blue-500 transition shadow-md shadow-blue-600/20 flex items-center justify-center gap-1.5"
-              >
-                <span>30일 무료 체험으로 시작</span>
-                <ArrowRight className="size-3.5" />
-              </button>
-            </div>
-          </div>
-        </div>
+          );
+        })()}
 
         {/* Feature Comparison Matrix Table */}
         <div className="mt-14 max-w-4xl mx-auto rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
@@ -1034,18 +1100,23 @@ export const LandingPage: React.FC<LandingProps> = ({
                 {/* Section 1 */}
                 <tr className="bg-slate-50/30">
                   <td colSpan={3} className="py-2.5 px-4 font-bold text-slate-900 bg-slate-100/60">
-                    1. 인력 및 프로젝트 한도
+                    1. 인력 과금 및 프로젝트 한도
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 px-4 font-medium">관리 가능 기술인력 한도</td>
-                  <td className="py-2.5 px-4 text-center">최대 10인</td>
-                  <td className="py-2.5 px-4 text-center font-bold text-blue-700 bg-blue-50/30">최대 50인</td>
+                  <td className="py-2.5 px-4 font-medium">기본 요금 (포함 인원)</td>
+                  <td className="py-2.5 px-4 text-center">월 29,000원 (5인 포함)<br/><span className="text-[11px] text-blue-600">연간 23,200원</span></td>
+                  <td className="py-2.5 px-4 text-center font-bold text-blue-700 bg-blue-50/30">월 59,000원 (10인 포함)<br/><span className="text-[11px] text-blue-600">연간 47,200원</span></td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 px-4 font-medium">동시 수행 프로젝트 수</td>
-                  <td className="py-2.5 px-4 text-center">최대 5건</td>
-                  <td className="py-2.5 px-4 text-center font-bold text-blue-700 bg-blue-50/30">최대 20건</td>
+                  <td className="py-2.5 px-4 font-medium">추가 재직 기술인 1인당</td>
+                  <td className="py-2.5 px-4 text-center">월 3,000원 <span className="text-[11px] text-blue-600">(연 2,400원)</span></td>
+                  <td className="py-2.5 px-4 text-center font-bold text-blue-700 bg-blue-50/30">월 3,500원 <span className="text-[11px] text-blue-600">(연 2,800원)</span></td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 px-4 font-medium">프로젝트(현장) 및 퇴사자 이력 보관</td>
+                  <td className="py-2.5 px-4 text-center font-semibold text-emerald-700">무제한 / 무료</td>
+                  <td className="py-2.5 px-4 text-center font-semibold text-emerald-700 bg-blue-50/30">무제한 / 무료</td>
                 </tr>
 
                 {/* Section 2 */}

@@ -21,6 +21,7 @@ import {
   DEMO_ASSIGNMENTS,
   DEMO_LICENSES,
 } from "@/lib/data/demoCompany";
+import { calculatePlanPrice, normalizePlanTier, UNLIMITED_PROJECTS_LIMIT } from "@/lib/pricing";
 
 interface InspectorSelection {
   type: "employee" | "project" | "assignment" | "rule" | "simulation";
@@ -46,7 +47,8 @@ interface TechPlanContextType {
   updateSubscription: (
     plan: PlanTier,
     cycle: BillingCycle,
-    status?: "trial" | "active"
+    status?: "trial" | "active",
+    seatCount?: number
   ) => void;
   isAuthModalOpen: boolean;
   setIsAuthModalOpen: (open: boolean) => void;
@@ -142,9 +144,9 @@ const getDemoUser = (): UserAccount => {
       trialStartDate: now.toISOString().split("T")[0],
       trialEndDate: end.toISOString().split("T")[0],
       trialDaysLeft: 30,
-      monthlyAmount: 99000,
-      maxEngineers: 50,
-      maxProjects: 20,
+      monthlyAmount: 47200,
+      maxEngineers: 9999,
+      maxProjects: UNLIMITED_PROJECTS_LIMIT,
       autoRenew: false,
       taxInvoiceEmail: "demo@techplan.kr",
     },
@@ -366,9 +368,9 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
       trialStartDate: today.toISOString().split("T")[0],
       trialEndDate: endDate.toISOString().split("T")[0],
       trialDaysLeft: 30,
-      monthlyAmount: 99000,
-      maxEngineers: 50,
-      maxProjects: 20,
+      monthlyAmount: 47200,
+      maxEngineers: 9999,
+      maxProjects: UNLIMITED_PROJECTS_LIMIT,
       autoRenew: true,
       taxInvoiceEmail: trimmedEmail,
     };
@@ -540,32 +542,29 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
   const updateSubscription = (
     plan: PlanTier,
     cycle: BillingCycle,
-    status: "trial" | "active" = "active"
+    status: "trial" | "active" = "active",
+    seatCount?: number
   ) => {
     if (!currentUser) return;
-    const amounts: Record<PlanTier, { monthly: number; yearly: number }> = {
-      starter: { monthly: 49000, yearly: 39000 },
-      professional: { monthly: 129000, yearly: 99000 },
-      enterprise: { monthly: 390000, yearly: 290000 },
-    };
-    const maxLimits: Record<PlanTier, { emp: number; proj: number }> = {
-      starter: { emp: 10, proj: 5 },
-      professional: { emp: 50, proj: 20 },
-      enterprise: { emp: 9999, proj: 9999 },
-    };
+    const activeCount = Math.max(
+      1,
+      seatCount ?? employees.filter((e) => e.status === "재직").length ?? 10
+    );
+    const normalizedPlan = normalizePlanTier(plan);
+    const pricing = calculatePlanPrice(normalizedPlan, cycle, activeCount);
 
     const updatedUser: UserAccount = {
       ...currentUser,
       subscription: {
-        plan,
+        plan: normalizedPlan,
         billingCycle: cycle,
         status,
         trialStartDate: currentUser.subscription?.trialStartDate || new Date().toISOString().split("T")[0],
         trialEndDate: currentUser.subscription?.trialEndDate || new Date().toISOString().split("T")[0],
         trialDaysLeft: status === "active" ? 0 : (currentUser.subscription?.trialDaysLeft ?? 30),
-        monthlyAmount: amounts[plan][cycle],
-        maxEngineers: maxLimits[plan].emp,
-        maxProjects: maxLimits[plan].proj,
+        monthlyAmount: pricing.monthlySupplyAmount,
+        maxEngineers: 9999,
+        maxProjects: UNLIMITED_PROJECTS_LIMIT,
         autoRenew: true,
         taxInvoiceEmail: currentUser.subscription?.taxInvoiceEmail || currentUser.email,
       },

@@ -248,16 +248,14 @@ export const SettingsCenter: React.FC<SettingsCenterProps> = ({ onNavigate }) =>
                   <span>
                     {currentUser?.subscription?.plan === "starter"
                       ? "스타터 플랜"
-                      : currentUser?.subscription?.plan === "professional"
-                      ? "프로페셔널 플랜 (표준 B2B)"
-                      : "엔터프라이즈 맞춤 플랜"}
+                      : "프로페셔널 플랜 (표준 B2B)"}
                   </span>
                   <span className="rounded bg-blue-100 px-2 py-0.2 text-[10px] font-bold text-blue-700">
                     {currentUser?.subscription?.billingCycle === "yearly" ? "연간결제" : "월간결제"}
                   </span>
                 </div>
                 <div className="text-slate-500 mt-1">
-                  기술인력 한도: <strong>{currentUser?.subscription?.maxEngineers ?? 50}인</strong> · 프로젝트 한도: <strong>{currentUser?.subscription?.maxProjects ?? 20}건</strong>
+                  인력 과금: <strong>재직 인원 기준</strong> · 프로젝트 한도: <strong>무제한</strong>
                 </div>
               </div>
               {onNavigate && (

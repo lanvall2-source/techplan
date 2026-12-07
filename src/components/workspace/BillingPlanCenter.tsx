@@ -21,6 +21,7 @@ import {
 import { useTechPlan } from "@/lib/store/techPlanStore";
 import { PlanTier, BillingCycle } from "@/types";
 import { PaymentCheckoutModal } from "@/components/common/PaymentCheckoutModal";
+import { calculatePlanPrice, normalizePlanTier } from "@/lib/pricing";
 
 interface BillingPlanCenterProps {
   onNavigate?: (menu: any) => void;
@@ -49,6 +50,12 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
   );
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
+  const activeEmployeesCount = effectiveEmployees.filter((e) => e.status === "재직").length;
+  const retiredOrHoldCount = Math.max(0, effectiveEmployees.length - activeEmployeesCount);
+  const [calcEngineers, setCalcEngineers] = useState<number>(() =>
+    Math.max(5, activeEmployeesCount || 10)
+  );
+
   const sub = currentUser?.subscription || {
     plan: "professional",
     billingCycle: "yearly",
@@ -56,11 +63,17 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
     trialStartDate: "2026-11-29",
     trialEndDate: "2026-12-29",
     trialDaysLeft: 30,
-    monthlyAmount: 99000,
-    maxEngineers: 50,
-    maxProjects: 20,
+    monthlyAmount: 47200,
+    maxEngineers: 9999,
+    maxProjects: 9999,
     autoRenew: true,
   };
+
+  const currentPlanPricing = calculatePlanPrice(
+    sub.plan,
+    sub.billingCycle || billingCycle,
+    Math.max(1, activeEmployeesCount || calcEngineers)
+  );
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -73,13 +86,11 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
   };
   const handleOpenCheckout = handlePlanSelect;
 
-  const handleCheckoutSuccess = (paymentType: "card" | "tax_invoice") => {
-    updateSubscription(targetPlanTier, billingCycle, "active");
-    // Modal keeps open to display the completed receipt & Trinity account details, then closes on user confirmation
+  const handleCheckoutSuccess = () => {
+    updateSubscription(targetPlanTier, billingCycle, "active", calcEngineers);
+    const planLabel = normalizePlanTier(targetPlanTier) === "starter" ? "스타터" : "프로페셔널";
     showToast(
-      paymentType === "card"
-        ? `'${targetPlanTier === "starter" ? "스타터" : targetPlanTier === "professional" ? "프로페셔널" : "엔터프라이즈"}' 플랜 카드 결제가 승인되어 유료 구독이 활성화되었습니다!`
-        : `'${targetPlanTier === "starter" ? "스타터" : targetPlanTier === "professional" ? "프로페셔널" : "엔터프라이즈"}' 플랜 전자세금계산서 청구가 접수되었습니다. (7일간 선지급 유예로 즉시 이용 가능)`
+      `'${planLabel}' 플랜 (${calcEngineers}인 기준) 전자세금계산서 청구가 접수되었습니다. (7일간 선지급 유예로 즉시 이용 가능)`
     );
   };
 
@@ -88,30 +99,18 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
     showToast("전자세금계산서 발행 정보가 저장되었습니다.");
   };
 
-  // Pricing calculations
   const plans: {
-    id: PlanTier;
+    id: "starter" | "professional";
     name: string;
     target: string;
-    monthlyPrice: number;
-    yearlyMonthlyPrice: number;
-    discountPct: number;
     badge?: string;
     isPopular?: boolean;
-    maxEngineers: number;
-    maxProjects: number;
     features: string[];
-    excludedFeatures?: string[];
   }[] = [
     {
       id: "starter",
       name: "스타터 플랜",
-      target: "1~10인 소규모 감리업체 · 일상 배치 및 법정 서식 관리",
-      monthlyPrice: 49000,
-      yearlyMonthlyPrice: 39000,
-      discountPct: 20,
-      maxEngineers: 10,
-      maxProjects: 5,
+      target: "소규모 감리업체 · 일상 배치 진단 및 법정 서식 관리",
       features: [
         "엑셀 명부 불러오기 및 인력·현장 통합 관리",
         "법정 배치기준(별표 2·3) 및 비상주 5개소·10만㎡ 자동 진단",
@@ -123,14 +122,9 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
     {
       id: "professional",
       name: "프로페셔널 플랜",
-      target: "10~50인 중소·중견 감리전문회사 · 수주·수익 의사결정",
-      monthlyPrice: 129000,
-      yearlyMonthlyPrice: 99000,
-      discountPct: 23,
+      target: "중소·중견 감리전문회사 · 입찰 수주 및 수익 의사결정",
       isPopular: true,
       badge: "가장 추천 (표준 B2B)",
-      maxEngineers: 50,
-      maxProjects: 20,
       features: [
         "신규 수주 시뮬레이터 (입찰 전 적격 감리원 추천 및 중복 검증)",
         "퇴사·공기연장 가상 시나리오 비교 분석",
@@ -175,20 +169,20 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
             </div>
 
             <h1 className="text-xl font-bold text-slate-900">
-              {company.name} 구독 현황 및 회사 규모별 플랜 안내
+              {company.name} 구독 현황 및 인원별 요금 안내
             </h1>
             <p className="mt-1 text-xs text-slate-500">
-              가입일로부터 30일간 프로페셔널 플랜의 모든 기능이 무료로 완전 제공됩니다. 종료 전 원하시는 기업 규모에 맞는 플랜으로 자유롭게 전환하세요.
+              가입일로부터 30일간 프로페셔널 플랜 전 기능이 무료 제공됩니다. 이후에는 등록된 재직 기술인 수만큼만 공정하게 과금됩니다(현장 수 무제한).
             </p>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             <button
-              onClick={() => handleOpenCheckout(sub.plan === "starter" ? "starter" : "professional")}
+              onClick={() => handleOpenCheckout(normalizePlanTier(sub.plan))}
               className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-blue-700 transition"
             >
-              <Sparkles className="size-3.5" />
-              <span>유료 플랜 결제 / 세금계산서 청구</span>
+              <Receipt className="size-3.5" />
+              <span>전자세금계산서 청구 신청</span>
             </button>
           </div>
         </div>
@@ -199,71 +193,48 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
           <div className="rounded-lg bg-slate-50 p-4 border border-slate-200">
             <span className="text-slate-500 font-medium">현재 적용 플랜</span>
             <div className="mt-1 text-lg font-bold text-slate-900 flex items-center gap-2">
-              <span>
-                {sub.plan === "starter"
-                  ? "스타터"
-                  : sub.plan === "professional"
-                  ? "프로페셔널"
-                  : "엔터프라이즈"}
-              </span>
+              <span>{normalizePlanTier(sub.plan) === "starter" ? "스타터" : "프로페셔널"}</span>
               <span className="rounded bg-blue-100 px-2 py-0.5 text-[11px] font-bold text-blue-700">
                 {sub.status === "trial" ? "30일 체험" : "정기구독"}
               </span>
             </div>
             <p className="mt-1.5 text-slate-500 text-[11px]">
-              {sub.status === "trial" ? (
-                <>체험 만료 예정일: <strong className="text-slate-700">{sub.trialEndDate}</strong></>
-              ) : (
-                <>정기 결제 갱신일: <strong className="text-slate-700">{sub.trialEndDate}</strong></>
-              )}
+              재직 {activeEmployeesCount}명 기준 예상 ₩{currentPlanPricing.monthlySupplyAmount.toLocaleString()}/월 ·{" "}
+              {sub.status === "trial" ? `체험 만료 ${sub.trialEndDate}` : `갱신일 ${sub.trialEndDate}`}
             </p>
           </div>
 
-          {/* Meter 2: Engineers Meter */}
+          {/* Meter 2: Active Engineers Count */}
           <div className="rounded-lg bg-slate-50 p-4 border border-slate-200">
             <div className="flex justify-between items-center text-slate-500 font-medium">
-              <span>보유 기술인력 한도</span>
-              <span className="font-bold text-slate-800">
-                {effectiveEmployees.length} / {sub.maxEngineers >= 9999 ? "무제한" : `${sub.maxEngineers}명`}
-              </span>
+              <span>과금 기준 재직 기술인력</span>
+              <span className="font-bold text-blue-700">{activeEmployeesCount}명</span>
             </div>
             <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-200">
               <div
                 className="h-full bg-blue-600 rounded-full transition-all duration-300"
-                style={{
-                  width: `${Math.min(
-                    100,
-                    (effectiveEmployees.length / (sub.maxEngineers >= 9999 ? 100 : sub.maxEngineers)) * 100
-                  )}%`,
-                }}
+                style={{ width: "100%" }}
               />
             </div>
             <p className="mt-2 text-slate-500 text-[11px]">
-              {sub.maxEngineers - effectiveEmployees.length > 0 && sub.maxEngineers < 9999
-                ? `추가로 ${sub.maxEngineers - effectiveEmployees.length}명 등록 가능`
-                : sub.maxEngineers >= 9999
-                ? "제한 없이 등록 가능합니다"
-                : "인력 한도에 도달했습니다. 상위 플랜을 검토하세요."}
+              {retiredOrHoldCount > 0
+                ? `전체 ${effectiveEmployees.length}명 중 퇴사·휴직 ${retiredOrHoldCount}명은 무료 보관`
+                : "재직 인원만 월말 정산 · 인력 한도 제한 없음"}
             </p>
           </div>
 
-          {/* Meter 3: Projects Meter */}
+          {/* Meter 3: Unlimited Projects */}
           <div className="rounded-lg bg-slate-50 p-4 border border-slate-200">
             <div className="flex justify-between items-center text-slate-500 font-medium">
               <span>진행 프로젝트 한도</span>
-              <span className="font-bold text-slate-800">
-                {effectiveProjects.length} / {sub.maxProjects >= 9999 ? "무제한" : `${sub.maxProjects}개`}
+              <span className="font-bold text-emerald-700">
+                {effectiveProjects.length}건 · 무제한
               </span>
             </div>
             <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-200">
               <div
                 className="h-full bg-emerald-600 rounded-full transition-all duration-300"
-                style={{
-                  width: `${Math.min(
-                    100,
-                    (effectiveProjects.length / (sub.maxProjects >= 9999 ? 100 : sub.maxProjects)) * 100
-                  )}%`,
-                }}
+                style={{ width: "100%" }}
               />
             </div>
             <p className="mt-2 text-slate-500 text-[11px]">
@@ -278,10 +249,10 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-slate-900">
-              회사 규모에 맞춘 표준 요금제 선택
+              재직 기술인 수 기준 요금제 (현장 수 무제한)
             </h2>
             <p className="text-xs text-slate-500">
-              보유 기술인력 규모와 프로젝트 건수에 따라 가장 합리적인 플랜을 선택하세요. (부가세 별도)
+              기본료 + 초과 재직 인원 1인당 과금 방식입니다. 아래 슬라이더로 인원수별 실제 요금을 바로 확인하세요. (VAT 별도)
             </p>
           </div>
 
@@ -295,7 +266,7 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              월간 결제
+              월간 정산
             </button>
             <button
               onClick={() => setBillingCycle("yearly")}
@@ -305,20 +276,72 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <span>연간 결제</span>
+              <span>연간 약정</span>
               <span className="rounded bg-amber-400 px-1.5 py-0.2 text-[10px] font-black text-slate-950">
-                최대 23% 할인
+                20% 할인
               </span>
             </button>
+          </div>
+        </div>
+
+        {/* Interactive Per-Engineer Slider Calculator */}
+        <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-4 sm:p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2 font-bold text-slate-900">
+              <Users className="size-4 text-blue-600" />
+              <span>우리 회사 재직 기술인력 수</span>
+              <span className="rounded-md bg-blue-600 px-2.5 py-0.5 text-sm font-black text-white">
+                {calcEngineers}명
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              {activeEmployeesCount > 0 && calcEngineers !== activeEmployeesCount && (
+                <button
+                  type="button"
+                  onClick={() => setCalcEngineers(activeEmployeesCount)}
+                  className="rounded-md border border-blue-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-blue-700 hover:bg-blue-50 transition"
+                >
+                  현재 재직 인력({activeEmployeesCount}명) 적용
+                </button>
+              )}
+              {[5, 10, 15, 20, 30, 50].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setCalcEngineers(preset)}
+                  className={`hidden sm:inline-block rounded-md px-2 py-1 text-[11px] font-semibold border transition ${
+                    calcEngineers === preset
+                      ? "border-blue-600 bg-blue-600 text-white"
+                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                  }`}
+                >
+                  {preset}명
+                </button>
+              ))}
+            </div>
+          </div>
+          <input
+            type="range"
+            aria-label="재직 기술인력 수 선택"
+            min={5}
+            max={60}
+            value={calcEngineers}
+            onChange={(e) => setCalcEngineers(Number(e.target.value))}
+            className="w-full accent-blue-600 cursor-pointer"
+          />
+          <div className="flex justify-between text-[11px] text-slate-500 font-medium">
+            <span>5명 (소규모 기본)</span>
+            <span>20명 (표준 전문감리)</span>
+            <span>40명</span>
+            <span>60명+</span>
           </div>
         </div>
 
         {/* 2-Tier Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {plans.map((plan) => {
-            const isCurrent = sub.plan === plan.id;
-            const price =
-              billingCycle === "yearly" ? plan.yearlyMonthlyPrice : plan.monthlyPrice;
+            const isCurrent = normalizePlanTier(sub.plan) === plan.id && sub.status === "active";
+            const pricing = calculatePlanPrice(plan.id, billingCycle, calcEngineers);
 
             return (
               <div
@@ -329,15 +352,8 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
                     : "border-slate-200 hover:border-slate-300"
                 }`}
               >
-                {/* Popular / Badge */}
                 {plan.badge && (
-                  <span
-                    className={`absolute -top-3 right-6 rounded-full px-3 py-0.5 text-xs font-bold uppercase shadow-xs ${
-                      plan.isPopular
-                        ? "bg-blue-600 text-white"
-                        : "bg-slate-800 text-slate-100"
-                    }`}
-                  >
+                  <span className="absolute -top-3 right-6 rounded-full bg-blue-600 px-3 py-0.5 text-xs font-bold uppercase shadow-xs text-white">
                     {plan.badge}
                   </span>
                 )}
@@ -348,30 +364,38 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
                     <p className="text-xs text-slate-500 min-h-[32px]">{plan.target}</p>
                   </div>
 
-                  {/* Price */}
-                  <div className="mt-4 border-y border-slate-100 py-3">
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-3xl font-extrabold text-slate-900">
-                        ₩{price.toLocaleString()}
-                      </span>
-                      <span className="text-xs text-slate-500 font-medium">
-                        / 월 (VAT 별도)
-                      </span>
-                    </div>
-                    {billingCycle === "yearly" && (
-                      <div className="mt-1 flex items-center gap-1.5 text-xs text-blue-600 font-semibold">
-                        <span>연 {((price * 12) / 10000).toLocaleString()}만원 일괄 결제</span>
-                        <span className="rounded bg-blue-50 px-1.5 py-0.2 text-[10px] border border-blue-200">
-                          {plan.discountPct}% 절감
+                  {/* Dynamic Per-Engineer Price */}
+                  <div className="mt-4 border-y border-slate-100 py-3 space-y-1.5">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-3xl font-extrabold text-slate-900">
+                          ₩{pricing.monthlySupplyAmount.toLocaleString()}
+                        </span>
+                        <span className="text-xs text-slate-500 font-medium">
+                          / 월 (VAT 별도)
                         </span>
                       </div>
-                    )}
+                      <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                        1인당 월 ₩{pricing.perEngineerMonthly.toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-slate-600">
+                      기본 {pricing.spec.includedSeats}인 포함 ₩{pricing.basePrice.toLocaleString()}
+                      {pricing.extraSeats > 0
+                        ? ` + 추가 ${pricing.extraSeats}인 × ₩${pricing.extraSeatPrice.toLocaleString()}`
+                        : " (추가 인원 없음)"}
+                      {billingCycle === "yearly" && (
+                        <span className="ml-1.5 text-blue-600 font-semibold">
+                          · 연 ₩{pricing.cycleSupplyAmount.toLocaleString()} (20%↓)
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   {/* Limits Highlight */}
                   <div className="mt-4 rounded-lg bg-slate-50 p-2.5 text-xs text-slate-700 flex justify-between font-semibold border border-slate-200/80">
-                    <span>인력: {plan.maxEngineers >= 9999 ? "무제한" : `최대 ${plan.maxEngineers}인`}</span>
-                    <span>프로젝트: {plan.maxProjects >= 9999 ? "무제한" : `최대 ${plan.maxProjects}건`}</span>
+                    <span>과금 기준: 재직 {calcEngineers}인</span>
+                    <span className="text-emerald-700">프로젝트(현장): 무제한</span>
                   </div>
 
                   {/* Feature Checklist */}
@@ -407,7 +431,7 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
                           : "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
                       }`}
                     >
-                      <span>이 플랜 결제 / 세금계산서 청구</span>
+                      <span>{calcEngineers}인 기준 전자세금계산서 청구</span>
                       <ArrowRight className="size-3.5" />
                     </button>
                   )}
@@ -524,22 +548,23 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
             <div className="rounded-lg bg-slate-50 p-3 border border-slate-200/80">
               <div className="font-bold text-slate-900 flex items-center gap-1.5">
                 <span className="text-blue-600 font-black">Q.</span>
-                <span>법인카드 외에 통장 무통장입금 및 세금계산서 발행이 가능한가요?</span>
+                <span>인원 수가 매달 바뀌면 요금 정산은 어떻게 되나요?</span>
               </div>
               <p className="mt-1 text-slate-600 pl-4">
-                스타터·프로페셔널 연간 결제 시 법인카드 외에 법인 세금계산서 역발행 및 가상계좌 무통장입금을 지원합니다.
+                <strong>재직 중인 기술인력 수</strong>만 기준으로 정산되며 퇴사자 이력 보관은 무료입니다. 월중 입·퇴사 변동분은 월말 마감 기준으로 집계해 다음 청구일에 투명하게 반영됩니다.
               </p>
             </div>
           </div>
         </div>
       </div>
-      {/* PortOne Payment & B2B Tax Invoice Checkout Modal */}
+      {/* B2B Tax Invoice Checkout Modal */}
       {isCheckoutOpen && (
         <PaymentCheckoutModal
           isOpen={isCheckoutOpen}
           onClose={() => setIsCheckoutOpen(false)}
           planTier={targetPlanTier}
           billingCycle={billingCycle}
+          seatCount={calcEngineers}
           onSuccess={handleCheckoutSuccess}
         />
       )}
