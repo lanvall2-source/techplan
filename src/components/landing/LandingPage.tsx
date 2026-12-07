@@ -866,15 +866,15 @@ export const LandingPage: React.FC<LandingProps> = ({
               >
                 <span>연간 결제</span>
                 <span className="rounded bg-amber-400 px-1.5 py-0.2 text-[10px] font-black text-slate-950">
-                  최대 26% 절감
+                  최대 23% 절감
                 </span>
               </button>
             </div>
           </div>
         </div>
 
-        {/* 3-Tier Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* 2-Tier Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto gap-6">
           {/* Starter Plan */}
           <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-xs hover:border-slate-300 transition">
             <div>
@@ -888,7 +888,7 @@ export const LandingPage: React.FC<LandingProps> = ({
                 <span className="text-xs text-slate-500">/ 월 (VAT 별도)</span>
               </div>
               <p className="mt-1 text-xs text-slate-500">
-                1~10인 미만 소규모 전문감리 및 단일 공종 기업
+                1~10인 소규모 감리업체 · 일상 배치 및 법정 서식 관리
               </p>
 
               {pricingCycle === "yearly" && (
@@ -906,23 +906,23 @@ export const LandingPage: React.FC<LandingProps> = ({
                 <div className="font-bold text-slate-800">핵심 제공 기능:</div>
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span>소방감리 법정 배치기준(시행령 [별표 2]·[별표 3]) 자동 산출</span>
+                  <span>엑셀 명부 불러오기 및 인력·현장 통합 관리</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span>비상주 5개소 / 연면적 10만㎡ 상한선 법정 한도 검사</span>
+                  <span>법정 배치기준(별표 2·3) 및 비상주 5개소·10만㎡ 자동 진단</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span>기존 회사 표준 엑셀 1회 일괄 임포트</span>
+                  <span>전체 인력 배치 타임라인(간트 차트) 기간 조회</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span>기본 간트 배치 타임라인 및 기간 조회</span>
+                  <span>KFSIA 감리원 배치신고서 및 법정 서식 PDF 출력</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span>영업일 기준 이메일 기술지원</span>
+                  <span>로컬 브라우저 보안 및 전자세금계산서 발행</span>
                 </div>
               </div>
             </div>
@@ -956,7 +956,7 @@ export const LandingPage: React.FC<LandingProps> = ({
                 <span className="text-xs text-slate-500">/ 월 (VAT 별도)</span>
               </div>
               <p className="mt-1 text-xs text-slate-500">
-                10~50인 규모 중소·중견 감리전문회사 및 엔지니어링사
+                10~50인 중소·중견 감리전문회사 · 수주·수익 의사결정
               </p>
 
               {pricingCycle === "yearly" && (
@@ -971,30 +971,26 @@ export const LandingPage: React.FC<LandingProps> = ({
               </div>
 
               <div className="mt-5 space-y-2.5 text-xs text-slate-700">
-                <div className="font-bold text-slate-900">스타터 기능 전체 포함 및:</div>
+                <div className="font-bold text-slate-900">스타터 전체 기능 포함 +</div>
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span><strong>신규 수주 시뮬레이터</strong> (입찰 전 최적 감리원 조합 추천)</span>
+                  <span><strong>신규 수주 시뮬레이터</strong> (입찰 전 적격 감리원 추천 및 중복 검증)</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span><strong>가상 시나리오 분석</strong> (퇴사 결손·공기연장 스냅샷 비교)</span>
+                  <span><strong>퇴사·공기연장 가상 시나리오</strong> 비교 분석</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span><strong>수익성 및 원가 분석</strong> (직접인건비·제경비·예상이익률 산출)</span>
+                  <span><strong>현장별 노임원가 및 예상 이익률</strong> 분석</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span>한국소방시설협회 감리원 배치신고서 양식 출력 지원</span>
+                  <span>경영진용 A4 월간 보고서 출력 및 다중 면허 기준 점검</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span>스마트 엑셀 양방향 실시간 동기화 & 서식 매핑</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span>유선 및 전담 메신저 우선 기술지원</span>
+                  <span>유선·메신저 우선 기술지원 및 초기 세팅 지원</span>
                 </div>
               </div>
             </div>
@@ -1010,74 +1006,10 @@ export const LandingPage: React.FC<LandingProps> = ({
               </button>
             </div>
           </div>
-
-          {/* Enterprise Plan */}
-          <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-xs hover:border-slate-300 transition">
-            <div>
-              <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                엔터프라이즈
-              </div>
-              <div className="mt-2 flex items-baseline gap-1">
-                <span className="text-3xl font-black text-slate-900">
-                  ₩{pricingCycle === "yearly" ? "290,000" : "390,000"}
-                </span>
-                <span className="text-xs text-slate-500">~ / 월 (VAT 별도)</span>
-              </div>
-              <p className="mt-1 text-xs text-slate-500">
-                50인 이상 대형 종합건설·감리 법인 및 다수 면허 그룹사
-              </p>
-
-              {pricingCycle === "yearly" && (
-                <div className="mt-2 text-[11px] font-semibold text-blue-600 bg-blue-50/80 rounded px-2 py-0.5 inline-block">
-                  연간 계약 추가 할인 및 분기 정산 지원
-                </div>
-              )}
-
-              <div className="mt-4 rounded-lg bg-slate-50 p-2.5 text-xs text-slate-700 flex justify-between font-semibold border border-slate-200/60">
-                <span>기술인: 무제한</span>
-                <span>프로젝트: 무제한</span>
-              </div>
-
-              <div className="mt-5 space-y-2.5 text-xs text-slate-600">
-                <div className="font-bold text-slate-800">엔터프라이즈 전용 제공:</div>
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span>소방감리 전사 기술인력·현장 무제한 통합 관리</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span>사내 기존 엑셀 대량 입출력 및 로컬 백업/복원 (ERP 교체 불필요)</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span>KFSIA 감리원 배치신고서 및 경영진 A4 보고서 무제한 출력</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span>100% 브라우저 로컬 보안 (급여·계약금 외부 서버 미전송)</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                  <span>전담 기술지원 및 초기 엑셀 셋업 온보딩</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-6 pt-5 border-t border-slate-100">
-              <button
-                type="button"
-                onClick={() => (onOpenSignup ? onOpenSignup() : onEnterWorkspace("excel"))}
-                className="w-full rounded-xl border border-slate-300 bg-white py-3 text-xs font-bold text-slate-800 hover:bg-slate-50 transition shadow-2xs flex items-center justify-center gap-1.5"
-              >
-                <span>30일 무료 체험 / 견적 상담</span>
-                <ArrowRight className="size-3.5" />
-              </button>
-            </div>
-          </div>
         </div>
 
         {/* Feature Comparison Matrix Table */}
-        <div className="mt-14 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
+        <div className="mt-14 max-w-4xl mx-auto rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
           <div className="mb-5">
             <h3 className="text-base sm:text-lg font-bold text-slate-900">
               요금제별 기능 상세 비교표
@@ -1088,137 +1020,105 @@ export const LandingPage: React.FC<LandingProps> = ({
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-left text-xs border-collapse">
+            <table className="w-full min-w-[520px] text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50/80 text-slate-700">
-                  <th className="py-3 px-4 font-bold w-2/5">기능 및 서비스 항목</th>
-                  <th className="py-3 px-4 font-bold text-center w-1/5">스타터</th>
-                  <th className="py-3 px-4 font-bold text-center w-1/5 text-blue-700 bg-blue-50/50">
+                  <th className="py-3 px-4 font-bold w-1/2">기능 및 서비스 항목</th>
+                  <th className="py-3 px-4 font-bold text-center w-1/4">스타터</th>
+                  <th className="py-3 px-4 font-bold text-center w-1/4 text-blue-700 bg-blue-50/50">
                     프로페셔널
                   </th>
-                  <th className="py-3 px-4 font-bold text-center w-1/5">엔터프라이즈</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-slate-700">
                 {/* Section 1 */}
                 <tr className="bg-slate-50/30">
-                  <td colSpan={4} className="py-2.5 px-4 font-bold text-slate-900 bg-slate-100/60">
-                    1. 인력 및 프로젝트 규모
+                  <td colSpan={3} className="py-2.5 px-4 font-bold text-slate-900 bg-slate-100/60">
+                    1. 인력 및 프로젝트 한도
                   </td>
                 </tr>
                 <tr>
                   <td className="py-2.5 px-4 font-medium">관리 가능 기술인력 한도</td>
                   <td className="py-2.5 px-4 text-center">최대 10인</td>
                   <td className="py-2.5 px-4 text-center font-bold text-blue-700 bg-blue-50/30">최대 50인</td>
-                  <td className="py-2.5 px-4 text-center font-bold">무제한</td>
                 </tr>
                 <tr>
                   <td className="py-2.5 px-4 font-medium">동시 수행 프로젝트 수</td>
                   <td className="py-2.5 px-4 text-center">최대 5건</td>
                   <td className="py-2.5 px-4 text-center font-bold text-blue-700 bg-blue-50/30">최대 20건</td>
-                  <td className="py-2.5 px-4 text-center font-bold">무제한</td>
-                </tr>
-                <tr>
-                  <td className="py-2.5 px-4 font-medium">단일 법인 / 다중 면허 법인</td>
-                  <td className="py-2.5 px-4 text-center">단일 법인</td>
-                  <td className="py-2.5 px-4 text-center bg-blue-50/30">단일 법인</td>
-                  <td className="py-2.5 px-4 text-center font-bold">다중 면허·본지사 통합</td>
                 </tr>
 
                 {/* Section 2 */}
                 <tr className="bg-slate-50/30">
-                  <td colSpan={4} className="py-2.5 px-4 font-bold text-slate-900 bg-slate-100/60">
-                    2. 법정 검토 및 배치 엔진
+                  <td colSpan={3} className="py-2.5 px-4 font-bold text-slate-900 bg-slate-100/60">
+                    2. 법정 배치 진단 및 서식 출력
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 px-4 font-medium">소방감리 법정배치기준(시행령 [별표 2]·[별표 3])</td>
+                  <td className="py-2.5 px-4 font-medium">소방감리 법정배치기준(별표 2·3) &amp; 비상주 한도 자동 진단</td>
                   <td className="py-2.5 px-4 text-center text-blue-600 font-bold">● 지원</td>
                   <td className="py-2.5 px-4 text-center text-blue-600 font-bold bg-blue-50/30">● 지원</td>
-                  <td className="py-2.5 px-4 text-center text-blue-600 font-bold">● 지원</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 px-4 font-medium">비상주 5개소 / 연면적 10만㎡ 상한선 법정 한도 검사</td>
+                  <td className="py-2.5 px-4 font-medium">전체 인력 배치 타임라인(간트 차트) 조회</td>
                   <td className="py-2.5 px-4 text-center text-blue-600 font-bold">● 지원</td>
                   <td className="py-2.5 px-4 text-center text-blue-600 font-bold bg-blue-50/30">● 지원</td>
-                  <td className="py-2.5 px-4 text-center text-blue-600 font-bold">● 지원</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 px-4 font-medium">감리원 배치신고서(협회 서식 호환) 출력</td>
-                  <td className="py-2.5 px-4 text-center text-slate-400">-</td>
-                  <td className="py-2.5 px-4 text-center text-blue-600 font-bold bg-blue-50/30">● 지원</td>
+                  <td className="py-2.5 px-4 font-medium">KFSIA 감리원 배치신고서 및 법정 서식 PDF 출력</td>
                   <td className="py-2.5 px-4 text-center text-blue-600 font-bold">● 지원</td>
+                  <td className="py-2.5 px-4 text-center text-blue-600 font-bold bg-blue-50/30">● 지원</td>
                 </tr>
 
                 {/* Section 3 */}
                 <tr className="bg-slate-50/30">
-                  <td colSpan={4} className="py-2.5 px-4 font-bold text-slate-900 bg-slate-100/60">
-                    3. 수주 및 의사결정 시뮬레이터
+                  <td colSpan={3} className="py-2.5 px-4 font-bold text-slate-900 bg-slate-100/60">
+                    3. 수주·수익 의사결정 및 경영 관리
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 px-4 font-medium">신규 수주 시뮬레이터 (자격/일정 정밀 추천)</td>
+                  <td className="py-2.5 px-4 font-medium">신규 수주 시뮬레이터 (적격 감리원 추천·중복 검증)</td>
                   <td className="py-2.5 px-4 text-center text-slate-400">-</td>
                   <td className="py-2.5 px-4 text-center text-blue-600 font-bold bg-blue-50/30">● 지원</td>
-                  <td className="py-2.5 px-4 text-center text-blue-600 font-bold">● 지원</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 px-4 font-medium">퇴사/공기연장 가상 시나리오 분석</td>
+                  <td className="py-2.5 px-4 font-medium">퇴사·공기연장 가상 시나리오 비교 분석</td>
                   <td className="py-2.5 px-4 text-center text-slate-400">-</td>
                   <td className="py-2.5 px-4 text-center text-blue-600 font-bold bg-blue-50/30">● 지원</td>
-                  <td className="py-2.5 px-4 text-center text-blue-600 font-bold">● 지원</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 px-4 font-medium">수익성 및 원가 분석 (직접인건비·예상이익률)</td>
+                  <td className="py-2.5 px-4 font-medium">현장별 노임원가·예상 이익률 및 A4 경영 보고서</td>
                   <td className="py-2.5 px-4 text-center text-slate-400">-</td>
                   <td className="py-2.5 px-4 text-center text-blue-600 font-bold bg-blue-50/30">● 지원</td>
-                  <td className="py-2.5 px-4 text-center text-blue-600 font-bold">● 지원</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 px-4 font-medium">다중 면허 등록기준 점검</td>
+                  <td className="py-2.5 px-4 text-center text-slate-400">-</td>
+                  <td className="py-2.5 px-4 text-center text-blue-600 font-bold bg-blue-50/30">● 지원</td>
                 </tr>
 
                 {/* Section 4 */}
                 <tr className="bg-slate-50/30">
-                  <td colSpan={4} className="py-2.5 px-4 font-bold text-slate-900 bg-slate-100/60">
-                    4. 데이터 연동 및 시스템 통합
+                  <td colSpan={3} className="py-2.5 px-4 font-bold text-slate-900 bg-slate-100/60">
+                    4. 엑셀 연동·보안 및 지원
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 px-4 font-medium">표준 엑셀 서식 가져오기 / 내보내기</td>
+                  <td className="py-2.5 px-4 font-medium">엑셀 명부 가져오기 / 내보내기 &amp; 로컬 JSON 백업</td>
                   <td className="py-2.5 px-4 text-center text-blue-600 font-bold">● 지원</td>
                   <td className="py-2.5 px-4 text-center text-blue-600 font-bold bg-blue-50/30">● 지원</td>
-                  <td className="py-2.5 px-4 text-center text-blue-600 font-bold">● 지원</td>
-                </tr>
-                <tr>
-                  <td className="py-2.5 px-4 font-medium">스마트 엑셀 열 별칭 매핑 및 변경 이력 추적</td>
-                  <td className="py-2.5 px-4 text-center text-slate-400">-</td>
-                  <td className="py-2.5 px-4 text-center text-blue-600 font-bold bg-blue-50/30">● 지원</td>
-                  <td className="py-2.5 px-4 text-center text-blue-600 font-bold">● 지원</td>
-                </tr>
-                <tr>
-                  <td className="py-2.5 px-4 font-medium">로컬 JSON 전체 백업 및 복원</td>
-                  <td className="py-2.5 px-4 text-center text-blue-600 font-bold">● 지원</td>
-                  <td className="py-2.5 px-4 text-center text-blue-600 font-bold bg-blue-50/30">● 지원</td>
-                  <td className="py-2.5 px-4 text-center text-blue-600 font-bold">● 지원</td>
-                </tr>
-
-                {/* Section 5 */}
-                <tr className="bg-slate-50/30">
-                  <td colSpan={4} className="py-2.5 px-4 font-bold text-slate-900 bg-slate-100/60">
-                    5. 고객 지원 및 행정 정산
-                  </td>
                 </tr>
                 <tr>
                   <td className="py-2.5 px-4 font-medium">전자세금계산서 발행 (국세청 홈택스)</td>
                   <td className="py-2.5 px-4 text-center text-blue-600 font-bold">● 지원</td>
                   <td className="py-2.5 px-4 text-center text-blue-600 font-bold bg-blue-50/30">● 지원</td>
-                  <td className="py-2.5 px-4 text-center text-blue-600 font-bold">● 지원</td>
                 </tr>
                 <tr>
                   <td className="py-2.5 px-4 font-medium">기술 지원 채널</td>
                   <td className="py-2.5 px-4 text-center">이메일</td>
                   <td className="py-2.5 px-4 text-center font-semibold text-blue-700 bg-blue-50/30">
-                    유선 + 전담 메신저
+                    유선 + 메신저 + 초기 세팅
                   </td>
-                  <td className="py-2.5 px-4 text-center font-bold">전담 매니저(TAM) 지정</td>
                 </tr>
               </tbody>
             </table>

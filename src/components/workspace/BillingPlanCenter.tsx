@@ -106,32 +106,24 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
     {
       id: "starter",
       name: "스타터 플랜",
-      target: "1~10인 미만 소규모 전문감리 및 단일 공종 기업",
+      target: "1~10인 소규모 감리업체 · 일상 배치 및 법정 서식 관리",
       monthlyPrice: 49000,
       yearlyMonthlyPrice: 39000,
       discountPct: 20,
       maxEngineers: 10,
       maxProjects: 5,
       features: [
-        "기술인력 최대 10인 등록 및 경력 관리",
-        "프로젝트 동시 최대 5건 관리",
-        "소방감리 법정 배치기준(시행령 [별표 2]·[별표 3]) 자동 산출",
-        "비상주 5개소 / 연면적 10만㎡ 상한선 자동 검사",
-        "표준 엑셀 서식 1회 일괄 임포트",
-        "기본 간트 배치 타임라인",
-        "영업일 기준 이메일 기술지원",
-      ],
-      excludedFeatures: [
-        "신규 수주 시뮬레이터 (자격/일정 정밀 추천)",
-        "퇴사/공기연장 가상 시나리오 분석",
-        "프로젝트별 수익성 및 노임원가 산출",
-        "감리원 배치신고서 양식 출력",
+        "엑셀 명부 불러오기 및 인력·현장 통합 관리",
+        "법정 배치기준(별표 2·3) 및 비상주 5개소·10만㎡ 자동 진단",
+        "전체 인력 배치 타임라인(간트 차트) 기간 조회",
+        "KFSIA 감리원 배치신고서 및 법정 서식 PDF 출력",
+        "로컬 브라우저 보안 및 전자세금계산서 발행",
       ],
     },
     {
       id: "professional",
       name: "프로페셔널 플랜",
-      target: "10~50인 규모 중소·중견 감리전문회사 및 엔지니어링 법인",
+      target: "10~50인 중소·중견 감리전문회사 · 수주·수익 의사결정",
       monthlyPrice: 129000,
       yearlyMonthlyPrice: 99000,
       discountPct: 23,
@@ -140,35 +132,11 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
       maxEngineers: 50,
       maxProjects: 20,
       features: [
-        "기술인력 최대 50인 등록 및 다중 자격 관리",
-        "프로젝트 최대 20건 동시 관리",
-        "신규 수주 시뮬레이터 (적격 감리원 자동 추천 & 충돌 분석)",
-        "가상 시나리오 분석 (퇴사/공기연장 스냅샷 비교)",
-        "수익성 및 원가 분석 (노임단가 기반 직접인건비/이익률)",
-        "한국소방시설협회 감리원 배치신고서 서식 호환 출력",
-        "스마트 엑셀 양방향 실시간 동기화 & 유효성 검사",
-        "실시간 법령 개정 및 경과조치 자동 반영",
-        "유선 및 전담 메신저 우선 기술지원",
-      ],
-    },
-    {
-      id: "enterprise",
-      name: "엔터프라이즈",
-      target: "50인 이상 대형 종합건설·감리 법인 및 다수 면허 그룹사",
-      monthlyPrice: 390000,
-      yearlyMonthlyPrice: 290000,
-      discountPct: 26,
-      badge: "대기업·그룹사 맞춤",
-      maxEngineers: 9999,
-      maxProjects: 9999,
-      features: [
-        "기술인력 및 프로젝트 관리 한도 무제한",
-        "소방공사감리 전사 인력 풀 통합 점검 (별표 2·3 100% 집중 지원)",
-        "사내 기존 엑셀 대량 입출력 및 로컬 JSON 백업/복원 (ERP 교체 불필요)",
-        "KFSIA 감리원 배치신고서·경영 보고용 A4 공문 PDF 무제한 출력",
-        "100% 브라우저 로컬 보안 (민감 급여·계약금 외부 서버 미전송)",
-        "전담 기술지원 및 도입 온보딩 지원",
-        "국세청 홈택스 전자세금계산서 발행 및 분기별 정산 지원",
+        "신규 수주 시뮬레이터 (입찰 전 적격 감리원 추천 및 중복 검증)",
+        "퇴사·공기연장 가상 시나리오 비교 분석",
+        "현장별 노임원가 및 예상 이익률 분석",
+        "경영진용 A4 월간 보고서 출력 및 다중 면허 기준 점검",
+        "유선·메신저 우선 기술지원 및 초기 세팅 지원",
       ],
     },
   ];
@@ -216,7 +184,7 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
 
           <div className="flex items-center gap-2 shrink-0">
             <button
-              onClick={() => handleOpenCheckout(sub.plan || "professional")}
+              onClick={() => handleOpenCheckout(sub.plan === "starter" ? "starter" : "professional")}
               className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-blue-700 transition"
             >
               <Sparkles className="size-3.5" />
@@ -339,14 +307,14 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
             >
               <span>연간 결제</span>
               <span className="rounded bg-amber-400 px-1.5 py-0.2 text-[10px] font-black text-slate-950">
-                최대 26% 할인
+                최대 23% 할인
               </span>
             </button>
           </div>
         </div>
 
-        {/* 3-Tier Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        {/* 2-Tier Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {plans.map((plan) => {
             const isCurrent = sub.plan === plan.id;
             const price =
@@ -408,24 +376,15 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
 
                   {/* Feature Checklist */}
                   <div className="mt-5 space-y-2.5 text-xs text-slate-600">
-                    <div className="font-bold text-slate-800">주요 제공 기능:</div>
+                    <div className="font-bold text-slate-800">
+                      {plan.id === "professional" ? "스타터 전체 기능 포함 +" : "핵심 제공 기능:"}
+                    </div>
                     {plan.features.map((feat, i) => (
                       <div key={i} className="flex items-start gap-2">
                         <CheckCircle2 className="size-4 shrink-0 text-blue-600 mt-0.5" />
-                        <span className="leading-tight">{feat}</span>
+                        <span className="leading-snug">{feat}</span>
                       </div>
                     ))}
-
-                    {plan.excludedFeatures && (
-                      <div className="pt-2 border-t border-slate-100 space-y-1.5 opacity-60">
-                        {plan.excludedFeatures.map((feat, i) => (
-                          <div key={i} className="flex items-start gap-2 text-slate-400">
-                            <span className="size-4 text-center font-bold text-slate-300">-</span>
-                            <span className="line-through leading-tight">{feat}</span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
                   </div>
                 </div>
 
@@ -448,7 +407,7 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
                           : "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
                       }`}
                     >
-                      <span>{plan.id === "enterprise" ? "엔터프라이즈 결제/청구 신청" : "이 플랜 결제 / 세금계산서 청구"}</span>
+                      <span>이 플랜 결제 / 세금계산서 청구</span>
                       <ArrowRight className="size-3.5" />
                     </button>
                   )}
@@ -568,7 +527,7 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
                 <span>법인카드 외에 통장 무통장입금 및 세금계산서 발행이 가능한가요?</span>
               </div>
               <p className="mt-1 text-slate-600 pl-4">
-                프로페셔널 연간 결제 및 엔터프라이즈 플랜의 경우, 법인 세금계산서 역발행 및 가상계좌 무통장입금을 전폭 지원합니다.
+                스타터·프로페셔널 연간 결제 시 법인카드 외에 법인 세금계산서 역발행 및 가상계좌 무통장입금을 지원합니다.
               </p>
             </div>
           </div>
