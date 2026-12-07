@@ -21,7 +21,13 @@ import {
 import { useTechPlan } from "@/lib/store/techPlanStore";
 import { PlanTier, BillingCycle } from "@/types";
 import { PaymentCheckoutModal } from "@/components/common/PaymentCheckoutModal";
-import { ActivePlanTier, calculatePlanPrice, normalizePlanTier } from "@/lib/pricing";
+import {
+  ActivePlanTier,
+  calculatePlanPrice,
+  normalizePlanTier,
+  STARTER_PLAN_FEATURES,
+  PRO_PLAN_EXTRA_FEATURES,
+} from "@/lib/pricing";
 
 interface BillingPlanCenterProps {
   onNavigate?: (menu: any) => void;
@@ -129,19 +135,13 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = ({ initialDra
     target: string;
     badge?: string;
     isPopular?: boolean;
-    features: string[];
+    features: readonly string[];
   }[] = [
     {
       id: "starter",
       name: "스타터 플랜",
       target: "소규모 감리업체 · 일상 배치 진단 및 법정 서식 관리",
-      features: [
-        "엑셀 명부 불러오기 및 인력·현장 통합 관리",
-        "법정 배치기준(별표 2·3) 및 비상주 5개소·10만㎡ 자동 진단",
-        "전체 인력 배치 타임라인(간트 차트) 기간 조회",
-        "KFSIA 감리원 배치신고서 및 법정 서식 PDF 출력",
-        "로컬 브라우저 보안 및 전자세금계산서 발행",
-      ],
+      features: STARTER_PLAN_FEATURES,
     },
     {
       id: "professional",
@@ -149,13 +149,7 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = ({ initialDra
       target: "중소·중견 감리전문회사 · 입찰 수주 및 수익 의사결정",
       isPopular: true,
       badge: "가장 추천 (표준 B2B)",
-      features: [
-        "신규 수주 시뮬레이터 (입찰 전 적격 감리원 추천 및 중복 검증)",
-        "퇴사·공기연장 가상 시나리오 비교 분석",
-        "현장별 노임원가 및 예상 이익률 분석",
-        "경영진용 A4 월간 보고서 출력 및 다중 면허 기준 점검",
-        "유선·메신저 우선 기술지원 및 초기 세팅 지원",
-      ],
+      features: PRO_PLAN_EXTRA_FEATURES,
     },
   ];
 

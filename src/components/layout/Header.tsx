@@ -103,7 +103,7 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <>
       {currentView === "landing" ? (
-        <header className="sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-xs text-[#14283F]">
+        <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white text-[#14283F]">
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8 gap-4">
             <div className="flex items-center gap-8 shrink-0">
               <button
