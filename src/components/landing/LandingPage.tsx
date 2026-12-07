@@ -28,21 +28,27 @@ import {
 import { calculateFireSupervisionRequirements } from "@/lib/rules/fireSupervision";
 import { TECHPLAN_SEO_ARTICLES } from "@/data/seoArticles";
 import { SidebarMenuId } from "@/components/layout/Sidebar";
-import { calculatePlanPrice } from "@/lib/pricing";
+import { ActivePlanTier, calculatePlanPrice } from "@/lib/pricing";
+import { BillingCycle } from "@/types";
 
 interface LandingProps {
   onEnterWorkspace: (initialMenu?: SidebarMenuId) => void;
   path?: string;
   onOpenSignup?: () => void;
+  isAuthenticated?: boolean;
+  onSelectPlanCheckout?: (plan: ActivePlanTier, cycle: BillingCycle, seats: number) => void;
 }
 
 export const LandingPage: React.FC<LandingProps> = ({
   onEnterWorkspace,
   onOpenSignup,
+  isAuthenticated = false,
+  onSelectPlanCheckout,
   path = window.location.pathname.replace(/\/+$/, "") || "/",
 }) => {
   const [pricingCycle, setPricingCycle] = useState<"monthly" | "yearly">("yearly");
   const [pricingEngineers, setPricingEngineers] = useState<number>(15);
+  const [selectedLandingPlan, setSelectedLandingPlan] = useState<ActivePlanTier>("professional");
   const promoVideoRef = useRef<HTMLVideoElement | null>(null);
   const [isPromoMuted, setIsPromoMuted] = useState<boolean>(true);
   const [activePromoChapter, setActivePromoChapter] = useState<number>(0);
@@ -176,193 +182,175 @@ export const LandingPage: React.FC<LandingProps> = ({
 
   return (
     <div className="min-h-screen bg-[#F5F7FA] text-slate-800">
-      {/* 1. Hero Section — '1안 — 엑셀로 바로 시작' */}
-{(home) && (      <>
-      <section className="bg-white border-b border-slate-200 pt-10 pb-10 sm:pt-14 sm:pb-14 lg:pt-16 lg:pb-16 px-4 sm:px-6 lg:px-8">
+      {/* 1. Hero Section — Minimal Architectural Layout */}
+{(home) && (      <section className="bg-white border-b border-slate-200 pt-10 pb-12 sm:pt-14 sm:pb-16 lg:pt-20 lg:pb-16 px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-6xl">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            {/* Left: Title, Description, Primary CTA & Demo Link */}
-            <div className="lg:col-span-6 space-y-5 min-w-0">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#14283F]/15 bg-slate-50 px-3 py-1 text-xs font-semibold text-[#14283F]">
-                <ShieldCheck className="size-3.5 text-blue-600 shrink-0" />
-                <span>소방감리 배치 검토 · 시행령 별표 2·3 기준</span>
-              </div>
+          {/* Editorial Top Row: Mobile stacks Title -> Desc -> CTA -> Card -> Flow */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-4 lg:gap-x-12 items-start">
+            <h1 className="lg:col-span-7 lg:row-start-1 text-[1.85rem] sm:text-4xl lg:text-[2.85rem] font-bold tracking-[-0.025em] text-[#14283F] leading-[1.22] break-keep">
+              우리 회사 인력으로 이 현장, 맡을 수 있을까요?
+            </h1>
 
-              <h1 className="text-[1.75rem] sm:text-4xl lg:text-[2.6rem] font-extrabold tracking-tight text-[#14283F] leading-[1.26] break-keep">
-                우리 회사 인력으로 이 현장, 맡을 수 있을까요?
-              </h1>
-
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed break-keep">
+            <div className="lg:col-span-5 lg:row-start-1 lg:pt-1.5 space-y-2">
+              <p className="text-base sm:text-[17px] text-slate-600 leading-relaxed break-keep">
                 회사 엑셀을 불러와 배치 현황과 신규 수주 후보를 확인하세요.
               </p>
-
-              <div className="pt-2 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
-                <button
-                  type="button"
-                  onClick={() => onEnterWorkspace("excel")}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm sm:text-base font-bold text-white hover:bg-blue-500 active:bg-blue-700 transition shadow-md shadow-blue-600/20 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-                >
-                  <FileSpreadsheet className="size-4 shrink-0" />
-                  <span>엑셀로 배치 검토 시작</span>
-                  <ArrowRight className="size-4 shrink-0" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onEnterWorkspace("dashboard")}
-                  className="self-start sm:self-auto inline-flex items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-semibold text-[#14283F] underline decoration-slate-300 underline-offset-4 hover:text-blue-600 hover:decoration-blue-600 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14283F]"
-                >
-                  <span>데모 보기</span>
-                  <ArrowRight className="size-3.5 shrink-0" />
-                </button>
-              </div>
-
-              <div className="pt-1 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-500">
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
-                  <span>로그인 없이 바로 엑셀 점검</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
-                  <span>인력 파일 내 PC 브라우저 처리 (서버 저장 0)</span>
-                </span>
-              </div>
+              <p className="hidden lg:block text-sm text-slate-500 leading-relaxed break-keep">
+                소방시설공사업법 시행령 별표 2·3 배치기준과 비상주 5개소 한도를 내 PC 브라우저에서 바로 점검합니다.
+              </p>
             </div>
 
-            {/* Right (Desktop) / Bottom (Mobile): Placement Preview Card */}
-            <div className="lg:col-span-6 min-w-0">
-              <aside
-                aria-label="배치 진단 미리보기"
-                className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden"
+            <div className="lg:col-span-12 lg:row-start-2 pt-2 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
+              <button
+                type="button"
+                onClick={() => onEnterWorkspace("excel")}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
               >
-                <div className="bg-[#14283F] px-4 py-3 sm:px-5 flex items-center justify-between gap-2 text-white">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <Scale className="size-4 text-blue-300 shrink-0" />
-                    <h2 className="text-sm font-bold tracking-tight truncate">
-                      배치 진단 미리보기
-                    </h2>
-                  </div>
-                  <span className="inline-flex items-center rounded-full border border-amber-300/40 bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-100 whitespace-nowrap shrink-0">
-                    예시 데이터
-                  </span>
-                </div>
+                <span>엑셀로 배치 검토 시작</span>
+                <ArrowRight className="size-4 shrink-0" />
+              </button>
 
-                {/* 3 Key Diagnostic Summary Counters */}
-                <div className="grid grid-cols-3 gap-2 sm:gap-3 p-3 sm:p-4 bg-slate-50/90 border-b border-slate-200">
-                  <div className="rounded-xl border border-blue-200 bg-white px-2.5 py-2.5 sm:px-3">
-                    <div className="text-[11px] sm:text-xs font-medium text-slate-600 break-keep">
-                      신규 투입 후보
-                    </div>
-                    <div className="mt-0.5 text-base sm:text-lg font-extrabold text-blue-700">
-                      2명
-                    </div>
-                  </div>
-                  <div className="rounded-xl border border-rose-200 bg-white px-2.5 py-2.5 sm:px-3">
-                    <div className="text-[11px] sm:text-xs font-medium text-slate-600 break-keep">
-                      일정 중복
-                    </div>
-                    <div className="mt-0.5 text-base sm:text-lg font-extrabold text-rose-600">
-                      1건
-                    </div>
-                  </div>
-                  <div className="rounded-xl border border-amber-200 bg-white px-2.5 py-2.5 sm:px-3">
-                    <div className="text-[11px] sm:text-xs font-medium text-slate-600 break-keep">
-                      추가 확인
-                    </div>
-                    <div className="mt-0.5 text-base sm:text-lg font-extrabold text-amber-600">
-                      1건
-                    </div>
-                  </div>
-                </div>
+              <button
+                type="button"
+                onClick={() => onEnterWorkspace("dashboard")}
+                className="self-start sm:self-auto inline-flex items-center gap-1.5 px-1 py-2 text-sm font-medium text-[#14283F] hover:text-blue-600 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14283F]"
+              >
+                <span>데모 보기</span>
+                <ArrowRight className="size-3.5 shrink-0" />
+              </button>
 
-                {/* Accessible HTML Table */}
-                <div className="overflow-x-auto">
-                  <table className="w-full border-collapse text-left text-xs sm:text-sm">
-                    <caption className="sr-only">
-                      엑셀 명부 기반 배치 진단 미리보기 예시 표
-                    </caption>
-                    <thead>
-                      <tr className="border-b border-slate-200 bg-white text-[11px] sm:text-xs font-semibold text-slate-500">
-                        <th scope="col" className="py-2.5 pl-4 pr-2 font-semibold">
-                          인력 · 등급
-                        </th>
-                        <th scope="col" className="py-2.5 px-2 font-semibold">
-                          배치 현황
-                        </th>
-                        <th scope="col" className="py-2.5 pl-2 pr-4 text-right font-semibold">
-                          진단 결과
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 text-slate-700">
-                      <tr>
-                        <td className="py-2.5 pl-4 pr-2 font-semibold text-[#14283F] break-keep">
-                          박감리 (특급)
-                        </td>
-                        <td className="py-2.5 px-2 text-slate-600 break-keep">
-                          가용 인력 (상주 0건)
-                        </td>
-                        <td className="py-2.5 pl-2 pr-4 text-right">
-                          <span className="inline-flex items-center rounded-md bg-blue-50 px-2 py-0.5 text-[11px] sm:text-xs font-bold text-blue-700 whitespace-nowrap">
-                            신규 투입 후보
-                          </span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="py-2.5 pl-4 pr-2 font-semibold text-[#14283F] break-keep">
-                          김책임 (고급)
-                        </td>
-                        <td className="py-2.5 px-2 text-slate-600 break-keep">
-                          A현장 기간 중복
-                        </td>
-                        <td className="py-2.5 pl-2 pr-4 text-right">
-                          <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2 py-0.5 text-[11px] sm:text-xs font-bold text-rose-700 whitespace-nowrap">
-                            <AlertTriangle className="size-3 shrink-0" />
-                            <span>일정 중복</span>
-                          </span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="py-2.5 pl-4 pr-2 font-semibold text-[#14283F] break-keep">
-                          이보조 (중급)
-                        </td>
-                        <td className="py-2.5 px-2 text-slate-600 break-keep">
-                          현장 등급 확인
-                        </td>
-                        <td className="py-2.5 pl-2 pr-4 text-right">
-                          <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-[11px] sm:text-xs font-bold text-amber-700 whitespace-nowrap">
-                            <HelpCircle className="size-3 shrink-0" />
-                            <span>추가 확인</span>
-                          </span>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-
-                <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 text-[11px] sm:text-xs text-slate-500">
-                  예시 데이터로 구성된 미리보기입니다. 회사 엑셀을 올리면 실제 인력 기준으로 계산됩니다.
-                </div>
-              </aside>
+              <span className="text-xs text-slate-400">
+                로그인 없이 바로 확인 · 파일은 내 PC에서만 처리
+              </span>
             </div>
+          </div>
+
+          {/* Wide Minimal App-Frame Showcase */}
+          <div className="mt-10 lg:mt-12">
+            <aside
+              aria-label="배치 진단 미리보기"
+              className="rounded-2xl border border-slate-200 bg-white overflow-hidden"
+            >
+              <div className="bg-slate-50/80 border-b border-slate-200 px-4 py-3 sm:px-6 flex items-center justify-between gap-2">
+                <h2 className="text-xs sm:text-sm font-semibold text-[#14283F] truncate">
+                  배치 진단 미리보기
+                </h2>
+                <span className="inline-flex items-center rounded border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-500 whitespace-nowrap shrink-0">
+                  예시 데이터
+                </span>
+              </div>
+
+              {/* Clean Metric Summary Strip */}
+              <div className="grid grid-cols-3 divide-x divide-slate-200 border-b border-slate-200 bg-white">
+                <div className="px-3 py-3 sm:px-6 sm:py-4">
+                  <div className="text-[11px] sm:text-xs font-medium text-slate-500 break-keep">
+                    신규 투입 후보
+                  </div>
+                  <div className="mt-0.5 text-lg sm:text-xl font-bold text-[#14283F]">
+                    2명
+                  </div>
+                </div>
+                <div className="px-3 py-3 sm:px-6 sm:py-4">
+                  <div className="text-[11px] sm:text-xs font-medium text-slate-500 break-keep">
+                    일정 중복
+                  </div>
+                  <div className="mt-0.5 text-lg sm:text-xl font-bold text-rose-600">
+                    1건
+                  </div>
+                </div>
+                <div className="px-3 py-3 sm:px-6 sm:py-4">
+                  <div className="text-[11px] sm:text-xs font-medium text-slate-500 break-keep">
+                    추가 확인
+                  </div>
+                  <div className="mt-0.5 text-lg sm:text-xl font-bold text-amber-600">
+                    1건
+                  </div>
+                </div>
+              </div>
+
+              {/* Accessible HTML Table */}
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-left text-xs sm:text-sm">
+                  <caption className="sr-only">
+                    엑셀 명부 기반 배치 진단 미리보기 예시 표
+                  </caption>
+                  <thead>
+                    <tr className="border-b border-slate-200 bg-white text-[11px] sm:text-xs font-medium text-slate-400">
+                      <th scope="col" className="py-2.5 pl-4 sm:pl-6 pr-2 font-medium">
+                        인력 · 등급
+                      </th>
+                      <th scope="col" className="py-2.5 px-2 font-medium">
+                        배치 현황
+                      </th>
+                      <th scope="col" className="py-2.5 pl-2 pr-4 sm:pr-6 text-right font-medium">
+                        진단 결과
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-slate-700">
+                    <tr>
+                      <td className="py-3 pl-4 sm:pl-6 pr-2 font-semibold text-[#14283F] break-keep">
+                        박감리 (특급)
+                      </td>
+                      <td className="py-3 px-2 text-slate-600 break-keep">
+                        가용 인력 (상주 0건)
+                      </td>
+                      <td className="py-3 pl-2 pr-4 sm:pr-6 text-right">
+                        <span className="inline-flex items-center rounded bg-blue-50 px-2 py-0.5 text-[11px] sm:text-xs font-semibold text-blue-700 whitespace-nowrap">
+                          신규 투입 후보
+                        </span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="py-3 pl-4 sm:pl-6 pr-2 font-semibold text-[#14283F] break-keep">
+                        김책임 (고급)
+                      </td>
+                      <td className="py-3 px-2 text-slate-600 break-keep">
+                        A현장 기간 중복
+                      </td>
+                      <td className="py-3 pl-2 pr-4 sm:pr-6 text-right">
+                        <span className="inline-flex items-center rounded bg-rose-50 px-2 py-0.5 text-[11px] sm:text-xs font-semibold text-rose-700 whitespace-nowrap">
+                          일정 중복
+                        </span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="py-3 pl-4 sm:pl-6 pr-2 font-semibold text-[#14283F] break-keep">
+                        이보조 (중급)
+                      </td>
+                      <td className="py-3 px-2 text-slate-600 break-keep">
+                        현장 등급 확인
+                      </td>
+                      <td className="py-3 pl-2 pr-4 sm:pr-6 text-right">
+                        <span className="inline-flex items-center rounded bg-amber-50 px-2 py-0.5 text-[11px] sm:text-xs font-semibold text-amber-700 whitespace-nowrap">
+                          추가 확인
+                        </span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Integrated Single-line Flow Guide */}
+              <section
+                aria-label="이용 흐름"
+                className="border-t border-slate-200 bg-slate-50/70 px-4 sm:px-6 py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 text-xs text-slate-500"
+              >
+                <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-2 sm:gap-x-3 gap-y-1 font-semibold text-[#14283F]">
+                  <span className="whitespace-nowrap">엑셀 불러오기</span>
+                  <span aria-hidden="true" className="text-slate-400">→</span>
+                  <span className="whitespace-nowrap">배치 진단</span>
+                  <span aria-hidden="true" className="text-slate-400">→</span>
+                  <span className="whitespace-nowrap text-blue-600">신규 수주 후보 확인</span>
+                </div>
+                <span className="text-[11px] text-slate-400">
+                  회사 엑셀 업로드 시 실제 인력 기준으로 계산됩니다
+                </span>
+              </section>
+            </aside>
           </div>
         </div>
       </section>
-
-      {/* 1.2 Single-line Flow Guide */}
-      <section
-        aria-label="이용 흐름"
-        className="border-b border-slate-200 bg-slate-50 px-3 sm:px-6 py-3.5"
-      >
-        <div className="mx-auto max-w-6xl flex flex-wrap sm:flex-nowrap items-center justify-center gap-x-2 sm:gap-x-4 gap-y-1.5 text-xs sm:text-sm font-bold text-[#14283F]">
-          <span className="whitespace-nowrap">엑셀 불러오기</span>
-          <span aria-hidden="true" className="text-slate-400">→</span>
-          <span className="whitespace-nowrap">배치 진단</span>
-          <span aria-hidden="true" className="text-slate-400">→</span>
-          <span className="whitespace-nowrap text-blue-600">신규 수주 후보 확인</span>
-        </div>
-      </section>
-      </>
 )}
 
       {/* 1.5 Product Tour & Usage Guide Video (16:9 Showcase + VideoObject SEO) */}
@@ -928,10 +916,24 @@ export const LandingPage: React.FC<LandingProps> = ({
           return (
             <div className="grid grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto gap-6">
               {/* Starter Plan */}
-              <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-xs hover:border-slate-300 transition">
+              <div
+                onClick={() => setSelectedLandingPlan("starter")}
+                className={`flex flex-col justify-between rounded-2xl border bg-white p-6 sm:p-7 transition cursor-pointer ${
+                  selectedLandingPlan === "starter"
+                    ? "border-2 border-blue-600 shadow-md ring-2 ring-blue-600/15"
+                    : "border-slate-200 shadow-xs hover:border-slate-300"
+                }`}
+              >
                 <div>
-                  <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    스타터 플랜
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                      스타터 플랜
+                    </span>
+                    {selectedLandingPlan === "starter" && (
+                      <span className="rounded-full bg-blue-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                        선택됨
+                      </span>
+                    )}
                   </div>
                   <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
                     <div className="flex items-baseline gap-1">
@@ -988,24 +990,56 @@ export const LandingPage: React.FC<LandingProps> = ({
                 <div className="mt-6 pt-5 border-t border-slate-100">
                   <button
                     type="button"
-                    onClick={() => (onOpenSignup ? onOpenSignup() : onEnterWorkspace("excel"))}
-                    className="w-full rounded-xl border border-slate-300 bg-white py-3 text-xs font-bold text-slate-800 hover:bg-slate-50 transition shadow-2xs flex items-center justify-center gap-1.5"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedLandingPlan("starter");
+                      if (isAuthenticated && onSelectPlanCheckout) {
+                        onSelectPlanCheckout("starter", pricingCycle, pricingEngineers);
+                      } else if (onOpenSignup) {
+                        onOpenSignup();
+                      } else {
+                        onEnterWorkspace("billing");
+                      }
+                    }}
+                    className={`w-full rounded-xl py-3 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
+                      selectedLandingPlan === "starter"
+                        ? "bg-blue-600 text-white hover:bg-blue-500"
+                        : "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
+                    }`}
                   >
-                    <span>30일 무료 체험 시작</span>
+                    <span>
+                      {isAuthenticated
+                        ? `스타터 (${pricingEngineers}인 기준) 청구 신청`
+                        : "스타터로 30일 무료 체험 시작"}
+                    </span>
                     <ArrowRight className="size-3.5" />
                   </button>
                 </div>
               </div>
 
               {/* Professional Plan (Most Popular) */}
-              <div className="relative flex flex-col justify-between rounded-2xl border-2 border-blue-600 bg-white p-6 sm:p-7 shadow-md ring-2 ring-blue-600/10">
+              <div
+                onClick={() => setSelectedLandingPlan("professional")}
+                className={`relative flex flex-col justify-between rounded-2xl border bg-white p-6 sm:p-7 transition cursor-pointer ${
+                  selectedLandingPlan === "professional"
+                    ? "border-2 border-blue-600 shadow-md ring-2 ring-blue-600/15"
+                    : "border-slate-200 shadow-xs hover:border-slate-300"
+                }`}
+              >
                 <span className="absolute -top-3.5 right-6 rounded-full bg-blue-600 px-3.5 py-1 text-xs font-bold text-white uppercase shadow-sm">
                   가장 추천 (표준 B2B)
                 </span>
 
                 <div>
-                  <div className="text-xs font-bold text-blue-600 uppercase tracking-wider">
-                    프로페셔널 플랜
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">
+                      프로페셔널 플랜
+                    </span>
+                    {selectedLandingPlan === "professional" && (
+                      <span className="rounded-full bg-blue-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                        선택됨
+                      </span>
+                    )}
                   </div>
                   <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
                     <div className="flex items-baseline gap-1">
@@ -1062,10 +1096,28 @@ export const LandingPage: React.FC<LandingProps> = ({
                 <div className="mt-6 pt-5 border-t border-slate-100">
                   <button
                     type="button"
-                    onClick={() => (onOpenSignup ? onOpenSignup() : onEnterWorkspace("excel"))}
-                    className="w-full rounded-xl bg-blue-600 py-3 text-xs font-bold text-white hover:bg-blue-500 transition shadow-md shadow-blue-600/20 flex items-center justify-center gap-1.5"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedLandingPlan("professional");
+                      if (isAuthenticated && onSelectPlanCheckout) {
+                        onSelectPlanCheckout("professional", pricingCycle, pricingEngineers);
+                      } else if (onOpenSignup) {
+                        onOpenSignup();
+                      } else {
+                        onEnterWorkspace("billing");
+                      }
+                    }}
+                    className={`w-full rounded-xl py-3 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
+                      selectedLandingPlan === "professional"
+                        ? "bg-blue-600 text-white hover:bg-blue-500"
+                        : "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
+                    }`}
                   >
-                    <span>30일 무료 체험으로 시작</span>
+                    <span>
+                      {isAuthenticated
+                        ? `프로페셔널 (${pricingEngineers}인 기준) 청구 신청`
+                        : "프로페셔널로 30일 무료 체험 시작"}
+                    </span>
                     <ArrowRight className="size-3.5" />
                   </button>
                 </div>

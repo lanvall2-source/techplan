@@ -21,6 +21,8 @@ import { LegalCenter } from "@/components/workspace/LegalCenter";
 import { SettingsCenter } from "@/components/workspace/SettingsCenter";
 import { BillingPlanCenter } from "@/components/workspace/BillingPlanCenter";
 import { LicenseManager } from "@/components/workspace/LicenseManager";
+import { ActivePlanTier } from "@/lib/pricing";
+import { BillingCycle } from "@/types";
 
 // Landing View
 import { LandingPage } from "@/components/landing/LandingPage";
@@ -33,6 +35,13 @@ const WorkspaceContent: React.FC<{
   const [activeMenu, setActiveMenu] = useState<SidebarMenuId>("dashboard");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [billingDraft, setBillingDraft] = useState<{
+    plan: ActivePlanTier;
+    cycle: BillingCycle;
+    seats: number;
+    openCheckout: boolean;
+    nonce: number;
+  } | null>(null);
 
   useEffect(() => {
     initGA4();
@@ -52,6 +61,7 @@ const WorkspaceContent: React.FC<{
           setActiveMenu={(m) => setActiveMenu(m as SidebarMenuId)}
         />
         <LandingPage
+          isAuthenticated={isAuthenticated}
           onEnterWorkspace={(initialMenu?: SidebarMenuId) => {
             if (initialMenu) {
               setActiveMenu(initialMenu);
@@ -62,6 +72,17 @@ const WorkspaceContent: React.FC<{
               loginAsDemo();
               setCurrentView("workspace");
             }
+          }}
+          onSelectPlanCheckout={(plan, cycle, seats) => {
+            setBillingDraft({
+              plan,
+              cycle,
+              seats,
+              openCheckout: true,
+              nonce: Date.now(),
+            });
+            setActiveMenu("billing");
+            setCurrentView("workspace");
           }}
           onOpenSignup={() => openAuthModal("signup")}
         />
@@ -145,7 +166,12 @@ const WorkspaceContent: React.FC<{
       case "licenses":
         return <LicenseManager />;
       case "billing":
-        return <BillingPlanCenter onNavigate={(m) => setActiveMenu(m)} />;
+        return (
+          <BillingPlanCenter
+            onNavigate={(m) => setActiveMenu(m)}
+            initialDraft={billingDraft}
+          />
+        );
       case "settings":
         return <SettingsCenter onNavigate={(m) => setActiveMenu(m as SidebarMenuId)} />;
       default:

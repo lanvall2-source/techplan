@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   CreditCard,
   Building2,
@@ -21,13 +21,20 @@ import {
 import { useTechPlan } from "@/lib/store/techPlanStore";
 import { PlanTier, BillingCycle } from "@/types";
 import { PaymentCheckoutModal } from "@/components/common/PaymentCheckoutModal";
-import { calculatePlanPrice, normalizePlanTier } from "@/lib/pricing";
+import { ActivePlanTier, calculatePlanPrice, normalizePlanTier } from "@/lib/pricing";
 
 interface BillingPlanCenterProps {
   onNavigate?: (menu: any) => void;
+  initialDraft?: {
+    plan: ActivePlanTier;
+    cycle: BillingCycle;
+    seats: number;
+    openCheckout: boolean;
+    nonce: number;
+  } | null;
 }
 
-export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
+export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = ({ initialDraft }) => {
   const {
     currentUser,
     company,
@@ -53,8 +60,19 @@ export const BillingPlanCenter: React.FC<BillingPlanCenterProps> = () => {
   const activeEmployeesCount = effectiveEmployees.filter((e) => e.status === "재직").length;
   const retiredOrHoldCount = Math.max(0, effectiveEmployees.length - activeEmployeesCount);
   const [calcEngineers, setCalcEngineers] = useState<number>(() =>
-    Math.max(5, activeEmployeesCount || 10)
+    Math.max(5, initialDraft?.seats ?? (activeEmployeesCount || 10))
   );
+
+  useEffect(() => {
+    if (initialDraft) {
+      setTargetPlanTier(initialDraft.plan);
+      setBillingCycle(initialDraft.cycle);
+      setCalcEngineers(Math.max(5, initialDraft.seats));
+      if (initialDraft.openCheckout) {
+        setIsCheckoutOpen(true);
+      }
+    }
+  }, [initialDraft]);
 
   const sub = currentUser?.subscription || {
     plan: "professional",

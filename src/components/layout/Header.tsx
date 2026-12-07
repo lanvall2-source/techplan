@@ -91,8 +91,106 @@ export const Header: React.FC<HeaderProps> = ({
     }
   };
 
+  const scrollToLandingSection = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+    } else {
+      window.location.href = `/#${id}`;
+    }
+  };
+
   return (
     <>
+      {currentView === "landing" ? (
+        <header className="sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-xs text-[#14283F]">
+          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8 gap-4">
+            <div className="flex items-center gap-8 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setCurrentView("landing");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className="flex items-center gap-2 text-left transition hover:opacity-80 cursor-pointer shrink-0"
+              >
+                <span className="text-lg sm:text-xl font-black tracking-tight text-[#14283F]">
+                  TECHPLAN
+                </span>
+              </button>
+
+              <nav aria-label="주요 메뉴" className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+                <button
+                  type="button"
+                  onClick={() => scrollToLandingSection("free-calculator")}
+                  className="hover:text-[#14283F] transition cursor-pointer whitespace-nowrap"
+                >
+                  배치 계산기
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollToLandingSection("pricing")}
+                  className="hover:text-[#14283F] transition cursor-pointer whitespace-nowrap"
+                >
+                  요금제
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollToLandingSection("knowledge-hub")}
+                  className="hover:text-[#14283F] transition cursor-pointer whitespace-nowrap"
+                >
+                  실무 가이드
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNavigateWorkspace}
+                  className="hover:text-[#14283F] transition cursor-pointer whitespace-nowrap"
+                >
+                  워크스페이스
+                </button>
+              </nav>
+            </div>
+
+            <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+              {isAuthenticated && currentUser ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="text-xs sm:text-sm font-medium text-slate-500 hover:text-[#14283F] transition cursor-pointer whitespace-nowrap"
+                  >
+                    로그아웃
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCurrentView("workspace")}
+                    className="rounded-full bg-[#14283F] px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#1e3a5f] transition cursor-pointer whitespace-nowrap"
+                  >
+                    워크스페이스 열기
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => openAuthModal("login")}
+                    className="text-xs sm:text-sm font-medium text-slate-600 hover:text-[#14283F] transition cursor-pointer whitespace-nowrap"
+                  >
+                    로그인
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openAuthModal("signup")}
+                    className="rounded-full bg-[#14283F] px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#1e3a5f] transition cursor-pointer whitespace-nowrap"
+                  >
+                    무료 체험 시작
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </header>
+      ) : (
       <header className="sticky top-0 z-40 w-full border-b border-slate-700 bg-[#14283F] text-white shadow-md">
         <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between px-3 sm:px-6 gap-2 sm:gap-3">
           {/* Brand & Mode Switch */}
@@ -117,22 +215,11 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
               <div>
                 <div className="flex items-center gap-1.5 font-bold tracking-tight text-white">
-                  <span className={`text-sm sm:text-lg whitespace-nowrap ${currentView === "workspace" ? "hidden sm:inline" : ""}`}>TECHPLAN</span>
-                  <span
-                    className={`${
-                      currentView === "workspace" ? "hidden 2xl:inline" : "hidden sm:inline"
-                    } rounded bg-blue-500/25 px-1.5 py-0.5 text-xs font-bold text-blue-300`}
-                  >
+                  <span className="text-sm sm:text-lg whitespace-nowrap hidden sm:inline">TECHPLAN</span>
+                  <span className="hidden 2xl:inline rounded bg-blue-500/25 px-1.5 py-0.5 text-xs font-bold text-blue-300">
                     SaaS
                   </span>
                 </div>
-                <p
-                  className={`text-xs text-slate-300 whitespace-nowrap ${
-                    currentView === "landing" ? "hidden xl:block" : "hidden"
-                  }`}
-                >
-                  기술인력 배치 최적화 & 수주 의사결정
-                </p>
               </div>
             </button>
 
@@ -140,22 +227,14 @@ export const Header: React.FC<HeaderProps> = ({
             <div className="flex items-center rounded-lg bg-slate-900/70 p-0.5 sm:p-1 text-[11px] sm:text-xs shrink-0">
               <button
                 onClick={() => setCurrentView("landing")}
-                className={`rounded-md px-2 md:px-3 py-1 md:py-1.5 font-medium transition whitespace-nowrap ${
-                  currentView === "landing"
-                    ? "bg-blue-600 text-white shadow"
-                    : "text-slate-300 hover:text-white"
-                }`}
+                className="rounded-md px-2 md:px-3 py-1 md:py-1.5 font-medium transition whitespace-nowrap text-slate-300 hover:text-white"
               >
                 <span className="md:hidden">소개</span>
                 <span className="hidden md:inline">서비스 소개</span>
               </button>
               <button
                 onClick={handleNavigateWorkspace}
-                className={`flex items-center gap-1 md:gap-1.5 rounded-md px-2 md:px-3 py-1 md:py-1.5 font-medium transition whitespace-nowrap ${
-                  currentView === "workspace"
-                    ? "bg-blue-600 text-white shadow"
-                    : "text-slate-300 hover:text-white"
-                }`}
+                className="flex items-center gap-1 md:gap-1.5 rounded-md px-2 md:px-3 py-1 md:py-1.5 font-medium transition whitespace-nowrap bg-blue-600 text-white shadow"
               >
                 <Laptop className="size-3 md:size-3.5 shrink-0" />
                 <span className="md:hidden">워크스페이스</span>
@@ -243,20 +322,9 @@ export const Header: React.FC<HeaderProps> = ({
                   </button>
                 )}
 
-                <div
-                  className={`${
-                    currentView === "landing" ? "hidden sm:flex" : "flex"
-                  } items-center gap-1.5 rounded-full border border-slate-700 bg-slate-800/90 px-2 sm:px-2.5 py-1 text-xs text-slate-200 shrink-0 whitespace-nowrap`}
-                >
+                <div className="flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-800/90 px-2 sm:px-2.5 py-1 text-xs text-slate-200 shrink-0 whitespace-nowrap">
                   <User className="size-3.5 text-blue-400 shrink-0" />
                   <span className="font-semibold text-white truncate max-w-[64px] sm:max-w-[90px]">{currentUser.name}</span>
-                  <span
-                    className={`text-slate-400 truncate max-w-[120px] ${
-                      currentView === "workspace" ? "hidden" : "hidden md:inline"
-                    }`}
-                  >
-                    ({currentUser.companyName})
-                  </span>
                 </div>
                 <button
                   onClick={handleLogout}
@@ -307,6 +375,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         )}
       </header>
+      )}
 
       {/* Interactive Help Guide Modal */}
       <HelpGuideModal
