@@ -1,7 +1,11 @@
+import { readFileSync } from "node:fs";
+import * as XLSX from "xlsx";
 import { describe, it, expect } from "vitest";
 import {
+  parseExcelWorkbook,
   mapSheetToEmployees,
   mapSheetToProjects,
+  transformRowsToProjects,
   compareEmployeesDiff,
   normalizeExcelDate,
   ParsedSheetInfo,
@@ -9,6 +13,56 @@ import {
 import { Employee } from "@/types";
 
 describe("스마트 엑셀 임포트 & 매핑 유효성 검사 테스트", () => {
+
+  it("공식 다운로드 양식의 인력과 프로젝트 열을 실제 파일에서 매핑한다", async () => {
+    const template = XLSX.read(readFileSync("public/TechPlan_Import_Template.xlsx"));
+    const book = XLSX.utils.book_new();
+    const fixtures = [
+      ["직원_기술등급", ["QA-001", "검증용 인력", "특급", "소방기술사", "팀장", "검증팀", 6100000, "2025-03-07"]],
+      ["프로젝트_현황", ["QA-P01", "검증용 현장", 12500, 8, 1, "아파트", "1,200세대", 98000000, "2026-03-01", "2026-09-30", "가상 발주처"]],
+    ] as const;
+    for (const [name, row] of fixtures) {
+      const [headers] = XLSX.utils.sheet_to_json<string[]>(template.Sheets[name], { header: 1 });
+      XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet([headers, [...row]]), name);
+    }
+    const bytes: ArrayBuffer = XLSX.write(book, { type: "array", bookType: "xlsx" });
+    const { sheets } = await parseExcelWorkbook({
+      name: "anonymous-template.xlsx",
+      arrayBuffer: async () => bytes,
+    } as File);
+    expect(sheets.map(sheet => sheet.detectedType)).toEqual(["employee", "project"]);
+
+    const employees = mapSheetToEmployees(sheets[0]);
+    expect(employees.invalid).toEqual([]);
+    expect(employees.valid).toMatchObject([{
+      empNo: "QA-001", name: "검증용 인력", department: "검증팀", monthlySalary: 6100000,
+      hireDate: "2025-03-07", grades: [{ grade: "특급" }], qualifications: [{ name: "소방기술사" }],
+    }]);
+    const projects = mapSheetToProjects(sheets[1]);
+    expect(projects.invalid).toEqual([]);
+    expect(projects.valid).toMatchObject([{
+      code: "QA-P01", name: "검증용 현장", grossFloorArea: 12500, contractAmount: 98000000,
+      buildingType: "아파트", householdCount: 1200,
+      startDate: "2026-03-01", expectedEndDate: "2026-09-30", clientName: "가상 발주처",
+    }]);
+  });
+
+  it("수동 열 매핑은 명시한 용도와 세대수를 반영하고 기존 빈 값 처리를 유지한다", () => {
+    const projects = transformRowsToProjects([
+      { 명칭: "아파트 단지 공사", 용도: "창고", 가구수: 0 },
+      { 명칭: "검증 현장", 용도: "특수시설", 가구수: "1.5세대" },
+      { 명칭: "검증 아파트", 가구수: "1,000세대" },
+      { 명칭: "다른 현장", 용도: "알 수 없음", 가구수: "-3" },
+    ], { name: "명칭", buildingType: "용도", householdCount: "가구수" });
+
+    expect(projects.map(({ buildingType, householdCount }) => ({ buildingType, householdCount }))).toEqual([
+      { buildingType: "공장및창고", householdCount: 0 },
+      { buildingType: "특수시설", householdCount: undefined },
+      { buildingType: "아파트", householdCount: 1000 },
+      { buildingType: "일반건축물", householdCount: undefined },
+    ]);
+  });
+
   it("비표준 열 이름(성명 대신 '이름', 직급 대신 '직책')도 별칭 사전을 통해 정상 매핑되어야 한다", () => {
     const mockSheet: ParsedSheetInfo = {
       sheetName: "직원명부",
