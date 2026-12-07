@@ -216,7 +216,7 @@ export const Header: React.FC<HeaderProps> = ({
 
             {/* Auth Section */}
             {isAuthenticated && currentUser ? (
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 {/* 30-Day Free Trial Badge */}
                 {currentUser.subscription?.status === "trial" && (
                   <button
@@ -235,7 +235,11 @@ export const Header: React.FC<HeaderProps> = ({
                   </button>
                 )}
 
-                <div className="flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-800/90 px-2 sm:px-3 py-1 text-xs text-slate-200">
+                <div
+                  className={`${
+                    currentView === "landing" ? "hidden sm:flex" : "flex"
+                  } items-center gap-1.5 rounded-full border border-slate-700 bg-slate-800/90 px-2 sm:px-3 py-1 text-xs text-slate-200`}
+                >
                   <User className="size-3.5 text-blue-400 shrink-0" />
                   <span className="font-semibold text-white truncate max-w-[60px] sm:max-w-none">{currentUser.name}</span>
                   <span className="text-slate-400 hidden sm:inline">({currentUser.companyName})</span>

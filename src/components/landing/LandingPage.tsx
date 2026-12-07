@@ -10,6 +10,7 @@ import {
   Briefcase,
   TrendingUp,
   Scale,
+  AlertTriangle,
   Calendar,
   ChevronDown,
   ChevronUp,
@@ -173,61 +174,194 @@ export const LandingPage: React.FC<LandingProps> = ({
 
   return (
     <div className="min-h-screen bg-[#F5F7FA] text-slate-800">
-      {/* 1. Hero Section */}
-{(home) && (      <section className="relative overflow-hidden bg-[#14283F] py-20 px-4 sm:px-6 lg:px-8 text-white">
-        <div className="absolute inset-0 bg-[radial-gradient(#2563EB_1px,transparent_1px)] [background-size:24px_24px] opacity-15" />
-        
-        <div className="relative mx-auto max-w-5xl text-center space-y-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/30 bg-blue-500/10 px-3.5 py-1 text-xs font-semibold text-blue-300">
-            <ShieldCheck className="size-3.5" />
-            <span>소방공사감리 전문 · 소방시설공사업법 시행령 별표 2·3 현행 기준</span>
-          </div>
+      {/* 1. Hero Section — '1안 — 엑셀로 바로 시작' */}
+{(home) && (      <>
+      <section className="bg-white border-b border-slate-200 pt-10 pb-10 sm:pt-14 sm:pb-14 lg:pt-16 lg:pb-16 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Left: Title, Description, Primary CTA & Demo Link */}
+            <div className="lg:col-span-6 space-y-5 min-w-0">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#14283F]/15 bg-slate-50 px-3 py-1 text-xs font-semibold text-[#14283F]">
+                <ShieldCheck className="size-3.5 text-blue-600 shrink-0" />
+                <span>소방감리 배치 검토 · 시행령 별표 2·3 기준</span>
+              </div>
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-            새 용역에 배치할 수 있는 감리원을 확인하세요
-          </h1>
+              <h1 className="text-[1.75rem] sm:text-4xl lg:text-[2.6rem] font-extrabold tracking-tight text-[#14283F] leading-[1.26] break-keep">
+                우리 회사 인력으로 이 현장, 맡을 수 있을까요?
+              </h1>
 
-          <p className="mx-auto max-w-2xl text-base sm:text-lg text-slate-300 leading-relaxed font-normal">
-            현장 조건과 기간을 입력하고, 후보별 자격등급과 기존 배치 일정을 비교하세요.
-          </p>
+              <p className="text-base sm:text-lg text-slate-600 leading-relaxed break-keep">
+                회사 엑셀을 불러와 배치 현황과 신규 수주 후보를 확인하세요.
+              </p>
 
-          <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3.5">
-            <button
-              type="button"
-              onClick={() => onEnterWorkspace("simulator")}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-7 py-3.5 text-sm font-bold text-white hover:bg-blue-500 transition shadow-lg shadow-blue-600/30 cursor-pointer"
-            >
-              <FileSpreadsheet className="size-4" />
-              <span>샘플로 배치 검토하기</span>
-              <ArrowRight className="size-4" />
-            </button>
+              <div className="pt-2 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
+                <button
+                  type="button"
+                  onClick={() => onEnterWorkspace("excel")}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm sm:text-base font-bold text-white hover:bg-blue-500 active:bg-blue-700 transition shadow-md shadow-blue-600/20 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                >
+                  <FileSpreadsheet className="size-4 shrink-0" />
+                  <span>엑셀로 배치 검토 시작</span>
+                  <ArrowRight className="size-4 shrink-0" />
+                </button>
 
-            <button
-              type="button"
-              onClick={() => onEnterWorkspace("excel")}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/40 px-5 py-3.5 text-sm font-medium text-slate-300 hover:text-white transition cursor-pointer"
-            >
-              <Sparkles className="size-4 text-amber-400" />
-              <span>회사 엑셀 불러오기</span>
-            </button>
-          </div>
+                <button
+                  type="button"
+                  onClick={() => onEnterWorkspace("dashboard")}
+                  className="self-start sm:self-auto inline-flex items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-semibold text-[#14283F] underline decoration-slate-300 underline-offset-4 hover:text-blue-600 hover:decoration-blue-600 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14283F]"
+                >
+                  <span>데모 보기</span>
+                  <ArrowRight className="size-3.5 shrink-0" />
+                </button>
+              </div>
 
-          <div className="pt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-300 font-medium">
-            <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="size-4 text-emerald-400" />
-              시행령 별표 2·3 조문 원문 기준 판정
-            </span>
-            <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="size-4 text-emerald-400" />
-              인력·급여 엑셀 서버 전송 0바이트 (내 PC 브라우저 내 처리)
-            </span>
-            <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="size-4 text-emerald-400" />
-              운영·공급: 트리니티 (사업자 412-11-52425 · support@techplan.kr)
-            </span>
+              <div className="pt-1 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-500">
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
+                  <span>로그인 없이 바로 엑셀 점검</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
+                  <span>인력 파일 내 PC 브라우저 처리 (서버 저장 0)</span>
+                </span>
+              </div>
+            </div>
+
+            {/* Right (Desktop) / Bottom (Mobile): Placement Preview Card */}
+            <div className="lg:col-span-6 min-w-0">
+              <aside
+                aria-label="배치 진단 미리보기"
+                className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden"
+              >
+                <div className="bg-[#14283F] px-4 py-3 sm:px-5 flex items-center justify-between gap-2 text-white">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Scale className="size-4 text-blue-300 shrink-0" />
+                    <h2 className="text-sm font-bold tracking-tight truncate">
+                      배치 진단 미리보기
+                    </h2>
+                  </div>
+                  <span className="inline-flex items-center rounded-full border border-amber-300/40 bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-100 whitespace-nowrap shrink-0">
+                    예시 데이터
+                  </span>
+                </div>
+
+                {/* 3 Key Diagnostic Summary Counters */}
+                <div className="grid grid-cols-3 gap-2 sm:gap-3 p-3 sm:p-4 bg-slate-50/90 border-b border-slate-200">
+                  <div className="rounded-xl border border-blue-200 bg-white px-2.5 py-2.5 sm:px-3">
+                    <div className="text-[11px] sm:text-xs font-medium text-slate-600 break-keep">
+                      신규 투입 후보
+                    </div>
+                    <div className="mt-0.5 text-base sm:text-lg font-extrabold text-blue-700">
+                      2명
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-rose-200 bg-white px-2.5 py-2.5 sm:px-3">
+                    <div className="text-[11px] sm:text-xs font-medium text-slate-600 break-keep">
+                      일정 중복
+                    </div>
+                    <div className="mt-0.5 text-base sm:text-lg font-extrabold text-rose-600">
+                      1건
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-amber-200 bg-white px-2.5 py-2.5 sm:px-3">
+                    <div className="text-[11px] sm:text-xs font-medium text-slate-600 break-keep">
+                      추가 확인
+                    </div>
+                    <div className="mt-0.5 text-base sm:text-lg font-extrabold text-amber-600">
+                      1건
+                    </div>
+                  </div>
+                </div>
+
+                {/* Accessible HTML Table */}
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-left text-xs sm:text-sm">
+                    <caption className="sr-only">
+                      엑셀 명부 기반 배치 진단 미리보기 예시 표
+                    </caption>
+                    <thead>
+                      <tr className="border-b border-slate-200 bg-white text-[11px] sm:text-xs font-semibold text-slate-500">
+                        <th scope="col" className="py-2.5 pl-4 pr-2 font-semibold">
+                          인력 · 등급
+                        </th>
+                        <th scope="col" className="py-2.5 px-2 font-semibold">
+                          배치 현황
+                        </th>
+                        <th scope="col" className="py-2.5 pl-2 pr-4 text-right font-semibold">
+                          진단 결과
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 text-slate-700">
+                      <tr>
+                        <td className="py-2.5 pl-4 pr-2 font-semibold text-[#14283F] break-keep">
+                          박감리 (특급)
+                        </td>
+                        <td className="py-2.5 px-2 text-slate-600 break-keep">
+                          가용 인력 (상주 0건)
+                        </td>
+                        <td className="py-2.5 pl-2 pr-4 text-right">
+                          <span className="inline-flex items-center rounded-md bg-blue-50 px-2 py-0.5 text-[11px] sm:text-xs font-bold text-blue-700 whitespace-nowrap">
+                            신규 투입 후보
+                          </span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="py-2.5 pl-4 pr-2 font-semibold text-[#14283F] break-keep">
+                          김책임 (고급)
+                        </td>
+                        <td className="py-2.5 px-2 text-slate-600 break-keep">
+                          A현장 기간 중복
+                        </td>
+                        <td className="py-2.5 pl-2 pr-4 text-right">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2 py-0.5 text-[11px] sm:text-xs font-bold text-rose-700 whitespace-nowrap">
+                            <AlertTriangle className="size-3 shrink-0" />
+                            <span>일정 중복</span>
+                          </span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="py-2.5 pl-4 pr-2 font-semibold text-[#14283F] break-keep">
+                          이보조 (중급)
+                        </td>
+                        <td className="py-2.5 px-2 text-slate-600 break-keep">
+                          현장 등급 확인
+                        </td>
+                        <td className="py-2.5 pl-2 pr-4 text-right">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-[11px] sm:text-xs font-bold text-amber-700 whitespace-nowrap">
+                            <HelpCircle className="size-3 shrink-0" />
+                            <span>추가 확인</span>
+                          </span>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 text-[11px] sm:text-xs text-slate-500">
+                  예시 데이터로 구성된 미리보기입니다. 회사 엑셀을 올리면 실제 인력 기준으로 계산됩니다.
+                </div>
+              </aside>
+            </div>
           </div>
         </div>
-      </section>)}
+      </section>
+
+      {/* 1.2 Single-line Flow Guide */}
+      <section
+        aria-label="이용 흐름"
+        className="border-b border-slate-200 bg-slate-50 px-3 sm:px-6 py-3.5"
+      >
+        <div className="mx-auto max-w-6xl flex flex-wrap sm:flex-nowrap items-center justify-center gap-x-2 sm:gap-x-4 gap-y-1.5 text-xs sm:text-sm font-bold text-[#14283F]">
+          <span className="whitespace-nowrap">엑셀 불러오기</span>
+          <span aria-hidden="true" className="text-slate-400">→</span>
+          <span className="whitespace-nowrap">배치 진단</span>
+          <span aria-hidden="true" className="text-slate-400">→</span>
+          <span className="whitespace-nowrap text-blue-600">신규 수주 후보 확인</span>
+        </div>
+      </section>
+      </>
+)}
 
       {/* 1.5 Product Tour & Usage Guide Video (16:9 Showcase + VideoObject SEO) */}
 {(home) && (      <section id="product-tour" className="pt-14 pb-4 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
