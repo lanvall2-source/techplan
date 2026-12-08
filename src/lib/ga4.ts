@@ -12,7 +12,7 @@ export function initGA4(measurementId?: string) {
   const id =
     measurementId ??
     ((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_GA_MEASUREMENT_ID ||
-      "G-TECHPLAN01");
+      "G-DERBHK2RFT");
   if (!id || typeof window === "undefined" || initializedId === id) return;
 
   try {
