@@ -16,6 +16,7 @@ try {
     ...TECHPLAN_SEO_ARTICLES.map(a => [`/guide/${a.slug}`, a.title, a.summary])
   ];
   const template = await readFile("dist/index.html", "utf8");
+  const breadcrumbHome = { "@type": "ListItem", position: 1, name: "홈", item: "https://techplan.kr/" };
   for (const [path, name, description] of pages) {
     const dom = new JSDOM(template);
     const doc = dom.window.document;
@@ -25,6 +26,110 @@ try {
       doc.title = name + " | TECHPLAN";
       for (const key of ["title","og:title","twitter:title","description","og:description","twitter:description"]) {
         doc.querySelector(`meta[name="${key}"],meta[property="${key}"]`)?.setAttribute("content", key.endsWith("title") ? doc.title : description);
+      }
+      const article = TECHPLAN_SEO_ARTICLES.find(a => `/guide/${a.slug}` === path);
+      let pageSchema;
+      if (article) {
+        pageSchema = {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Article",
+              "@id": `${url}#article`,
+              headline: article.title,
+              description: article.summary,
+              datePublished: article.date,
+              dateModified: article.date,
+              keywords: article.tags.join(", "),
+              mainEntityOfPage: url,
+              image: "https://techplan.kr/og-image.jpg",
+              inLanguage: "ko-KR",
+              author: { "@type": "Organization", name: article.author },
+              publisher: {
+                "@type": "Organization",
+                name: "트리니티 (TECHPLAN)",
+                url: "https://techplan.kr/",
+                logo: { "@type": "ImageObject", url: "https://techplan.kr/favicon.svg" },
+              },
+            },
+            ...(article.faqs?.length
+              ? [
+                  {
+                    "@type": "FAQPage",
+                    "@id": `${url}#faq`,
+                    mainEntity: article.faqs.map(f => ({
+                      "@type": "Question",
+                      name: f.q,
+                      acceptedAnswer: { "@type": "Answer", text: f.a },
+                    })),
+                  },
+                ]
+              : []),
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                breadcrumbHome,
+                { "@type": "ListItem", position: 2, name: "소방감리 실무 가이드", item: "https://techplan.kr/guide" },
+                { "@type": "ListItem", position: 3, name: article.title, item: url },
+              ],
+            },
+          ],
+        };
+      } else if (path === "/guide") {
+        pageSchema = {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "CollectionPage",
+              "@id": url,
+              name: doc.title,
+              description,
+              url,
+              inLanguage: "ko-KR",
+              mainEntity: {
+                "@type": "ItemList",
+                itemListElement: TECHPLAN_SEO_ARTICLES.map((a, idx) => ({
+                  "@type": "ListItem",
+                  position: idx + 1,
+                  url: `https://techplan.kr/guide/${a.slug}`,
+                  name: a.title,
+                })),
+              },
+            },
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                breadcrumbHome,
+                { "@type": "ListItem", position: 2, name, item: url },
+              ],
+            },
+          ],
+        };
+      } else {
+        pageSchema = {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "WebPage",
+              "@id": url,
+              name: doc.title,
+              description,
+              url,
+              inLanguage: "ko-KR",
+            },
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                breadcrumbHome,
+                { "@type": "ListItem", position: 2, name, item: url },
+              ],
+            },
+          ],
+        };
+      }
+      const jsonLdEl = doc.querySelector('script[type="application/ld+json"]');
+      if (jsonLdEl) {
+        jsonLdEl.textContent = JSON.stringify(pageSchema).replaceAll("<", "\\u003c");
       }
     }
     doc.querySelector("link[rel=canonical]").href = url;

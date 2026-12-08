@@ -1431,7 +1431,7 @@ export const LandingPage: React.FC<LandingProps> = ({
                   <ExternalLink className="size-3" />
                 </a>
                 <a
-                  href="https://gongsu-note.vercel.app/"
+                  href="https://gongsu-note-326s.vercel.app/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-amber-600 flex items-center gap-1 font-semibold text-amber-600"

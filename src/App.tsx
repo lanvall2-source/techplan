@@ -48,7 +48,11 @@ const WorkspaceContent: React.FC<{
   }, []);
 
   useEffect(() => {
-    trackPageView(`/${currentView}${currentView === "workspace" ? "/" + activeMenu : ""}`);
+    const path =
+      currentView === "landing"
+        ? window.location.pathname || "/"
+        : `/workspace/${activeMenu}`;
+    trackPageView(path);
   }, [currentView, activeMenu]);
 
   if (currentView === "landing") {
