@@ -26,6 +26,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import { calculateFireSupervisionRequirements } from "@/lib/rules/fireSupervision";
+import { trackEvent } from "@/lib/ga4";
 import { TECHPLAN_SEO_ARTICLES } from "@/data/seoArticles";
 import { SidebarMenuId } from "@/components/layout/Sidebar";
 import {
@@ -161,6 +162,7 @@ export const LandingPage: React.FC<LandingProps> = ({
         return;
       }
       setConciergeStatus("sent");
+      trackEvent("concierge_submit", { has_email: isEmail });
       setConciergeMsg("접수되었습니다! 영업일 기준 2시간 내로 support@techplan.kr 또는 남겨주신 연락처로 회신드리겠습니다.");
       setConciergeCompany("");
       setConciergeContact("");
@@ -497,6 +499,7 @@ export const LandingPage: React.FC<LandingProps> = ({
                   onChange={(e) => {
                     const nextVal = e.target.value as any;
                     setCalcBuilding(nextVal);
+                    trackEvent("legal_calc_interact", { building_type: nextVal });
                     if (nextVal === "아파트" && calcHouseholds === 0) {
                       setCalcHouseholds(600);
                     }

@@ -50,3 +50,15 @@ export function trackPageView(pathname: string) {
     // Tracking must never interrupt navigation.
   }
 }
+
+export function trackEvent(
+  eventName: string,
+  params?: Record<string, string | number | boolean>
+) {
+  if (typeof window === "undefined" || !initializedId) return;
+  try {
+    window.gtag?.("event", eventName, params ?? {});
+  } catch {
+    // Tracking must never interrupt user actions.
+  }
+}

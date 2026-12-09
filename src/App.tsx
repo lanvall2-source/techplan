@@ -2,7 +2,7 @@ import React, { Suspense, lazy, useState, useEffect } from "react";
 import { TechPlanProvider, useTechPlan } from "@/lib/store/techPlanStore";
 import { Header } from "@/components/layout/Header";
 import type { SidebarMenuId } from "@/components/layout/Sidebar";
-import { initGA4, trackPageView } from "@/lib/ga4";
+import { initGA4, trackEvent, trackPageView } from "@/lib/ga4";
 import { Building2, Sparkles, ArrowRight } from "lucide-react";
 
 // Landing View (eagerly bundled for instant first paint & SSR prerender)
@@ -105,6 +105,7 @@ const WorkspaceContent: React.FC<{
         <LandingPage
           isAuthenticated={isAuthenticated}
           onEnterWorkspace={(initialMenu?: SidebarMenuId) => {
+            trackEvent("enter_workspace", { target_menu: initialMenu ?? "dashboard" });
             if (initialMenu) {
               setActiveMenu(initialMenu);
             }
@@ -116,6 +117,7 @@ const WorkspaceContent: React.FC<{
             }
           }}
           onSelectPlanCheckout={(plan, cycle, seats) => {
+            trackEvent("plan_checkout_click", { plan, cycle, seats });
             setBillingDraft({
               plan,
               cycle,
