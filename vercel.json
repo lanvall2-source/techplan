@@ -1,1 +1,17 @@
-{"trailingSlash":false,"cleanUrls":true}
+{
+  "trailingSlash": false,
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "techplan-hazel.vercel.app"
+        }
+      ],
+      "destination": "https://techplan.kr/:path*",
+      "permanent": true
+    }
+  ]
+}

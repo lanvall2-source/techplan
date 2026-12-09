@@ -1,31 +1,69 @@
-import React, { useState, useEffect } from "react";
+import React, { Suspense, lazy, useState, useEffect } from "react";
 import { TechPlanProvider, useTechPlan } from "@/lib/store/techPlanStore";
 import { Header } from "@/components/layout/Header";
-import { Sidebar, SidebarMenuId } from "@/components/layout/Sidebar";
-import { InspectorPanel } from "@/components/layout/InspectorPanel";
+import type { SidebarMenuId } from "@/components/layout/Sidebar";
 import { initGA4, trackPageView } from "@/lib/ga4";
 import { Building2, Sparkles, ArrowRight } from "lucide-react";
 
-// Workspace Views
-import { DashboardOverview } from "@/components/workspace/DashboardOverview";
-import { PersonnelGrid } from "@/components/workspace/PersonnelGrid";
-import { ProjectList } from "@/components/workspace/ProjectList";
-import { AssignmentTimeline } from "@/components/workspace/AssignmentTimeline";
-import { NewProjectSimulator } from "@/components/workspace/NewProjectSimulator";
-import { ScenarioSimulator } from "@/components/workspace/ScenarioSimulator";
-import { FinancialAnalytics } from "@/components/workspace/FinancialAnalytics";
-import { ReportsCenter } from "@/components/workspace/ReportsCenter";
-import { ExcelCenter } from "@/components/workspace/ExcelCenter";
-import { GristSyncCenter } from "@/components/workspace/GristSyncCenter";
-import { LegalCenter } from "@/components/workspace/LegalCenter";
-import { SettingsCenter } from "@/components/workspace/SettingsCenter";
-import { BillingPlanCenter } from "@/components/workspace/BillingPlanCenter";
-import { LicenseManager } from "@/components/workspace/LicenseManager";
+// Landing View (eagerly bundled for instant first paint & SSR prerender)
+import { LandingPage } from "@/components/landing/LandingPage";
+
+// Authenticated Workspace Chrome & Views (lazy-loaded on workspace entry)
+const Sidebar = lazy(() =>
+  import("@/components/layout/Sidebar").then((m) => ({ default: m.Sidebar }))
+);
+const InspectorPanel = lazy(() =>
+  import("@/components/layout/InspectorPanel").then((m) => ({ default: m.InspectorPanel }))
+);
+const DashboardOverview = lazy(() =>
+  import("@/components/workspace/DashboardOverview").then((m) => ({ default: m.DashboardOverview }))
+);
+const PersonnelGrid = lazy(() =>
+  import("@/components/workspace/PersonnelGrid").then((m) => ({ default: m.PersonnelGrid }))
+);
+const ProjectList = lazy(() =>
+  import("@/components/workspace/ProjectList").then((m) => ({ default: m.ProjectList }))
+);
+const AssignmentTimeline = lazy(() =>
+  import("@/components/workspace/AssignmentTimeline").then((m) => ({ default: m.AssignmentTimeline }))
+);
+const NewProjectSimulator = lazy(() =>
+  import("@/components/workspace/NewProjectSimulator").then((m) => ({ default: m.NewProjectSimulator }))
+);
+const ScenarioSimulator = lazy(() =>
+  import("@/components/workspace/ScenarioSimulator").then((m) => ({ default: m.ScenarioSimulator }))
+);
+const FinancialAnalytics = lazy(() =>
+  import("@/components/workspace/FinancialAnalytics").then((m) => ({ default: m.FinancialAnalytics }))
+);
+const ReportsCenter = lazy(() =>
+  import("@/components/workspace/ReportsCenter").then((m) => ({ default: m.ReportsCenter }))
+);
+const ExcelCenter = lazy(() =>
+  import("@/components/workspace/ExcelCenter").then((m) => ({ default: m.ExcelCenter }))
+);
+const GristSyncCenter = lazy(() =>
+  import("@/components/workspace/GristSyncCenter").then((m) => ({ default: m.GristSyncCenter }))
+);
+const LegalCenter = lazy(() =>
+  import("@/components/workspace/LegalCenter").then((m) => ({ default: m.LegalCenter }))
+);
+const SettingsCenter = lazy(() =>
+  import("@/components/workspace/SettingsCenter").then((m) => ({ default: m.SettingsCenter }))
+);
+const BillingPlanCenter = lazy(() =>
+  import("@/components/workspace/BillingPlanCenter").then((m) => ({ default: m.BillingPlanCenter }))
+);
+const LicenseManager = lazy(() =>
+  import("@/components/workspace/LicenseManager").then((m) => ({ default: m.LicenseManager }))
+);
+
 import { ActivePlanTier } from "@/lib/pricing";
 import { BillingCycle } from "@/types";
 
-// Landing View
-import { LandingPage } from "@/components/landing/LandingPage";
+const WorkspaceFallback = (
+  <div className="p-8 text-sm text-slate-500">워크스페이스 불러오는 중...</div>
+);
 
 const WorkspaceContent: React.FC<{
   currentView: "landing" | "workspace";
@@ -196,22 +234,28 @@ const WorkspaceContent: React.FC<{
 
       <div className="flex flex-1 overflow-hidden">
         {/* Left Sidebar */}
-        <Sidebar
-          activeMenu={activeMenu}
-          setActiveMenu={setActiveMenu}
-          collapsed={sidebarCollapsed}
-          setCollapsed={setSidebarCollapsed}
-          mobileOpen={mobileMenuOpen}
-          onCloseMobile={() => setMobileMenuOpen(false)}
-        />
+        <Suspense fallback={null}>
+          <Sidebar
+            activeMenu={activeMenu}
+            setActiveMenu={setActiveMenu}
+            collapsed={sidebarCollapsed}
+            setCollapsed={setSidebarCollapsed}
+            mobileOpen={mobileMenuOpen}
+            onCloseMobile={() => setMobileMenuOpen(false)}
+          />
+        </Suspense>
 
         {/* Center Main Workspace Canvas */}
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          <div className="mx-auto max-w-[1500px]">{renderActiveView()}</div>
+          <div className="mx-auto max-w-[1500px]">
+            <Suspense fallback={WorkspaceFallback}>{renderActiveView()}</Suspense>
+          </div>
         </main>
 
         {/* Right Details Inspector Panel */}
-        <InspectorPanel />
+        <Suspense fallback={null}>
+          <InspectorPanel />
+        </Suspense>
       </div>
     </div>
   );

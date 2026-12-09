@@ -53,8 +53,10 @@
     <meta name="apple-mobile-web-app-title" content="TECHPLAN" />
     <meta name="format-detection" content="telephone=no" />
 
-    <!-- Pretendard Variable CDN -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <!-- Pretendard Variable CDN (non-blocking) -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'" />
 
     <!-- JSON-LD Structured Data for Google / Naver Search Engine Rich Snippets -->
     <script type="application/ld+json">
@@ -109,9 +111,6 @@
       ]
     }
     </script>
-
-    <!-- PortOne (구 아임포트) Payment Gateway SDK -->
-    <script src="https://cdn.iamport.kr/v1/iamport.js"></script>
   </head>
   <body class="h-full font-sans text-slate-900 antialiased selection:bg-blue-600 selection:text-white">
     <div id="root" class="h-full"></div>

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   Building2,
   Sparkles,
@@ -57,6 +57,25 @@ export const LandingPage: React.FC<LandingProps> = ({
   const promoVideoRef = useRef<HTMLVideoElement | null>(null);
   const [isPromoMuted, setIsPromoMuted] = useState<boolean>(true);
   const [activePromoChapter, setActivePromoChapter] = useState<number>(0);
+
+  useEffect(() => {
+    const el = promoVideoRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            void el.play().catch(() => {});
+          } else {
+            el.pause();
+          }
+        }
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const promoChapters = [
     { label: "01. 감리 배치 고민", time: 0 },
@@ -387,11 +406,10 @@ export const LandingPage: React.FC<LandingProps> = ({
               src="/videos/techplan-promo.mp4"
               poster="/videos/techplan-poster.jpg"
               className="h-full w-full object-cover"
-              preload="metadata"
+              preload="none"
               playsInline
               muted={isPromoMuted}
               loop
-              autoPlay
               controls
             />
           </div>
