@@ -56,16 +56,31 @@ export const LandingPage: React.FC<LandingProps> = ({
   const [pricingEngineers, setPricingEngineers] = useState<number>(15);
   const [selectedLandingPlan, setSelectedLandingPlan] = useState<ActivePlanTier>("professional");
   const promoVideoRef = useRef<HTMLVideoElement | null>(null);
+  const [showPromoPoster, setShowPromoPoster] = useState<boolean>(false);
   const [isPromoMuted, setIsPromoMuted] = useState<boolean>(true);
   const [activePromoChapter, setActivePromoChapter] = useState<number>(0);
 
   useEffect(() => {
     const el = promoVideoRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(
+    const posterObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
+            setShowPromoPoster(true);
+            posterObserver.disconnect();
+            break;
+          }
+        }
+      },
+      { rootMargin: "300px" }
+    );
+    posterObserver.observe(el);
+    const playObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setShowPromoPoster(true);
             void el.play().catch(() => {});
           } else {
             el.pause();
@@ -74,8 +89,11 @@ export const LandingPage: React.FC<LandingProps> = ({
       },
       { threshold: 0.25 }
     );
-    observer.observe(el);
-    return () => observer.disconnect();
+    playObserver.observe(el);
+    return () => {
+      posterObserver.disconnect();
+      playObserver.disconnect();
+    };
   }, []);
 
   const promoChapters = [
@@ -406,7 +424,7 @@ export const LandingPage: React.FC<LandingProps> = ({
             <video
               ref={promoVideoRef}
               src="/videos/techplan-promo.mp4"
-              poster="/videos/techplan-poster.jpg"
+              poster={showPromoPoster ? "/videos/techplan-poster.jpg" : undefined}
               className="h-full w-full object-cover"
               preload="none"
               playsInline
