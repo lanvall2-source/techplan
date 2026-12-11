@@ -24,6 +24,9 @@ import {
   Play,
   Volume2,
   VolumeX,
+  Copy,
+  Printer,
+  Check,
 } from "lucide-react";
 import { calculateFireSupervisionRequirements } from "@/lib/rules/fireSupervision";
 import { trackEvent } from "@/lib/ga4";
@@ -190,6 +193,17 @@ export const LandingPage: React.FC<LandingProps> = ({
     }
   };
 
+  const [calcCopied, setCalcCopied] = useState(false);
+  const calcCopyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (calcCopyTimerRef.current !== null) {
+        window.clearTimeout(calcCopyTimerRef.current);
+      }
+    };
+  }, []);
+
   // Compute free calc result
   const freeCalcResult = React.useMemo(() => {
     return calculateFireSupervisionRequirements({
@@ -204,6 +218,154 @@ export const LandingPage: React.FC<LandingProps> = ({
       hasUndergroundConduit: false,
     });
   }, [calcBuilding, calcArea, calcFloors, calcHouseholds, calcSmoke, calcWater]);
+
+  const buildCalcReportText = () => {
+    const assistantText =
+      freeCalcResult.assistantCount > 0
+        ? `${freeCalcResult.assistantMinGrade} ${freeCalcResult.assistantCount}명`
+        : "해당없음";
+    const facilityList = [
+      calcSmoke ? "제연설비 설치" : null,
+      calcWater ? "물분무등소화설비 설치" : null,
+    ].filter(Boolean);
+    const lines = [
+      "[수주 전 소방감리 법정 배치 사전 검토]",
+      `- 건축물 용도: ${calcBuilding}`,
+      `- 연면적 / 지상층수: ${calcArea.toLocaleString()}㎡ / ${calcFloors}층${
+        calcBuilding === "아파트" ? ` (${calcHouseholds.toLocaleString()}세대)` : ""
+      }`,
+      `- 특수 설비: ${facilityList.length > 0 ? facilityList.join(", ") : "해당 없음"}`,
+      `- 감리 구분: ${freeCalcResult.supervisionType}`,
+      `- 책임감리원 최소 등급: ${freeCalcResult.chiefMinGrade} 이상`,
+      `- 보조감리원 필수 인원: ${assistantText}`,
+      `- 판정 근거 (${freeCalcResult.appliedRuleId}): ${freeCalcResult.statutoryBasis}`,
+      "",
+      "※ 사전 검토 도구: TECHPLAN (https://techplan.kr/calculator)",
+    ];
+    return lines.join("\n");
+  };
+
+  const handleCopyCalcReport = async () => {
+    const text = buildCalcReportText();
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        throw new Error("Clipboard API unavailable");
+      }
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    setCalcCopied(true);
+    if (calcCopyTimerRef.current !== null) {
+      window.clearTimeout(calcCopyTimerRef.current);
+    }
+    calcCopyTimerRef.current = window.setTimeout(() => setCalcCopied(false), 2000);
+    trackEvent("calc_copy_report", {
+      supervision_type: freeCalcResult.supervisionType,
+      chief_grade: freeCalcResult.chiefMinGrade,
+      building_type: calcBuilding,
+    });
+  };
+
+  const handlePrintCalcReport = () => {
+    const esc = (v: unknown) =>
+      String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+    const win = window.open("", "_blank", "width=820,height=960");
+    if (!win) {
+      void handleCopyCalcReport();
+      return;
+    }
+
+    const assistantText =
+      freeCalcResult.assistantCount > 0
+        ? `${freeCalcResult.assistantMinGrade} ${freeCalcResult.assistantCount}명`
+        : "해당없음";
+    const facilityText =
+      [
+        calcSmoke ? "제연설비 설치" : null,
+        calcWater ? "물분무등소화설비 설치" : null,
+      ]
+        .filter(Boolean)
+        .join(", ") || "해당 없음";
+    const nowText = new Date().toLocaleString("ko-KR");
+
+    const html = `<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>수주 전 소방감리 법정 배치 사전 검토서 | TECHPLAN</title>
+  <style>
+    @page { size: A4 portrait; margin: 16mm; }
+    body { font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; color: #0f172a; margin: 0; line-height: 1.55; }
+    .header { border-bottom: 2px solid #14283f; padding-bottom: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-end; }
+    .title { font-size: 20px; font-weight: 800; color: #14283f; margin: 0; }
+    .meta { font-size: 11px; color: #475569; text-align: right; }
+    .section-title { font-size: 13px; font-weight: 700; color: #14283f; margin: 18px 0 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+    th { background: #f8fafc; width: 28%; color: #334155; font-weight: 700; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
+    .card { border: 1px solid #c7d2fe; background: #f5f3ff; border-radius: 8px; padding: 12px; }
+    .card-label { font-size: 11px; color: #475569; }
+    .card-val { font-size: 17px; font-weight: 800; color: #1e1b4b; margin-top: 4px; }
+    .basis { margin-top: 12px; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 8px; padding: 12px; font-size: 12px; }
+    .footer { margin-top: 24px; border-top: 1px solid #e2e8f0; padding-top: 10px; font-size: 11px; color: #64748b; display: flex; justify-content: space-between; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1 class="title">수주 전 소방감리 법정 배치 사전 검토서</h1>
+    <div class="meta">검토 일시: ${esc(nowText)}<br/>출처: TECHPLAN</div>
+  </div>
+  <div class="section-title">1. 입력 현장 조건</div>
+  <table>
+    <tr><th>건축물 용도</th><td>${esc(calcBuilding)}</td></tr>
+    <tr><th>연면적 / 지상층수</th><td>${esc(calcArea.toLocaleString())}㎡ / 지상 ${esc(calcFloors)}층${calcBuilding === "아파트" ? ` (${esc(calcHouseholds.toLocaleString())}세대)` : ""}</td></tr>
+    <tr><th>특수 소방설비</th><td>${esc(facilityText)}</td></tr>
+  </table>
+  <div class="section-title">2. 법정 감리원 요구기준 판정 결과</div>
+  <div class="cards">
+    <div class="card"><div class="card-label">감리 구분</div><div class="card-val">${esc(freeCalcResult.supervisionType)}</div></div>
+    <div class="card"><div class="card-label">책임감리원 최소 등급</div><div class="card-val">${esc(freeCalcResult.chiefMinGrade)} 이상</div></div>
+    <div class="card"><div class="card-label">보조감리원 필수 인원</div><div class="card-val">${esc(assistantText)}</div></div>
+  </div>
+  <div class="basis">
+    <strong>판정 근거 법령 (${esc(freeCalcResult.appliedRuleId)}):</strong><br/>
+    ${esc(freeCalcResult.statutoryBasis)}
+  </div>
+  <div class="footer">
+    <span>※ 본 문서는 사전 검토용 참고 자료이며, 최종 배치신고 시 관할 소방서 기준을 확인하시기 바랍니다.</span>
+    <span>TECHPLAN · https://techplan.kr/calculator</span>
+  </div>
+</body>
+</html>`;
+
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+    win.focus();
+    win.print();
+
+    trackEvent("calc_print_report", {
+      supervision_type: freeCalcResult.supervisionType,
+      chief_grade: freeCalcResult.chiefMinGrade,
+      building_type: calcBuilding,
+    });
+  };
 
   const faqs = [
     {
@@ -635,6 +797,33 @@ export const LandingPage: React.FC<LandingProps> = ({
               </div>
 
               <div className="space-y-2">
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={handleCopyCalcReport}
+                    className="flex items-center justify-center gap-1.5 rounded-lg border border-purple-200 bg-white py-2 text-xs font-semibold text-purple-900 hover:bg-purple-50 transition cursor-pointer"
+                  >
+                    {calcCopied ? (
+                      <>
+                        <Check className="size-3.5 text-emerald-600" />
+                        <span className="text-emerald-700">복사 완료!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="size-3.5" />
+                        <span>보고용 결과 복사</span>
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handlePrintCalcReport}
+                    className="flex items-center justify-center gap-1.5 rounded-lg border border-purple-200 bg-white py-2 text-xs font-semibold text-purple-900 hover:bg-purple-50 transition cursor-pointer"
+                  >
+                    <Printer className="size-3.5" />
+                    <span>A4 검토서 인쇄/PDF</span>
+                  </button>
+                </div>
                 <button
                   type="button"
                   onClick={() => onEnterWorkspace("excel")}
@@ -651,6 +840,12 @@ export const LandingPage: React.FC<LandingProps> = ({
                 >
                   <span>가상 인력으로 신규 수주 손익까지 시뮬레이션 →</span>
                 </button>
+                <a
+                  href="#free-concierge"
+                  className="block text-center pt-1 text-[11px] font-medium text-purple-800 hover:text-purple-950 underline underline-offset-2"
+                >
+                  바쁘시다면 기존 엑셀만 보내주세요 · 10개사 한정 무료 세팅 신청 ↓
+                </a>
               </div>
             </div>
           </div>
@@ -712,7 +907,7 @@ export const LandingPage: React.FC<LandingProps> = ({
       </section>)}
 
       {/* 3.5 Trust & Industry Reality + Initial 10-Company Concierge Onboarding */}
-{(home) && (      <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto space-y-8">
+{(home || path === "/calculator" || path === "/pricing") && (      <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto space-y-8">
         <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-6">
           <div className="text-center space-y-1.5">
             <span className="text-xs font-bold text-emerald-700 uppercase tracking-wider">
