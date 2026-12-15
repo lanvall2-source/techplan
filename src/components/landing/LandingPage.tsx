@@ -142,6 +142,7 @@ export const LandingPage: React.FC<LandingProps> = ({
   const [conciergeCompany, setConciergeCompany] = useState("");
   const [conciergeContact, setConciergeContact] = useState("");
   const [conciergeSize, setConciergeSize] = useState("10~30인");
+  const [conciergeCalcContext, setConciergeCalcContext] = useState<string | null>(null);
   const [conciergeStatus, setConciergeStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [conciergeMsg, setConciergeMsg] = useState<string | null>(null);
 
@@ -171,7 +172,9 @@ export const LandingPage: React.FC<LandingProps> = ({
           phone: isEmail ? "" : contactVal,
           industry: "소방감리",
           teamSize: conciergeSize,
-          plan: "초기 10개사 무료 엑셀 세팅 대행",
+          plan: conciergeCalcContext
+            ? `초기 10개사 무료 세팅 | ${conciergeCalcContext}`
+            : "초기 10개사 무료 엑셀 세팅 대행",
           amount: 0,
           status: "무료세팅대행요청",
           createdAt: new Date().toISOString(),
@@ -193,6 +196,7 @@ export const LandingPage: React.FC<LandingProps> = ({
       setConciergeMsg("접수되었습니다! 영업일 기준 2시간 내로 support@techplan.kr 또는 남겨주신 연락처로 회신드리겠습니다.");
       setConciergeCompany("");
       setConciergeContact("");
+      setConciergeCalcContext(null);
     } catch {
       setConciergeStatus("error");
       trackEvent("concierge_submit", { has_email: isEmail, success: false });
@@ -210,6 +214,21 @@ export const LandingPage: React.FC<LandingProps> = ({
       }
     };
   }, []);
+
+  const handleGoToConciergeFromCalc = (source: "hero" | "calculator") => {
+    const summary = `${calcBuilding} · 연면적 ${calcArea.toLocaleString()}㎡ · 지상 ${calcFloors}층 → ${freeCalcResult.supervisionType} (책임 ${freeCalcResult.chiefMinGrade} 이상${
+      freeCalcResult.assistantCount > 0
+        ? `, 보조 ${freeCalcResult.assistantMinGrade} ${freeCalcResult.assistantCount}명`
+        : ""
+    })`;
+    setConciergeCalcContext(summary);
+    trackEvent("calc_to_concierge_click", {
+      source,
+      building_type: calcBuilding,
+      area: calcArea,
+    });
+    document.getElementById("free-concierge")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
 
   // Compute free calc result
   const freeCalcResult = React.useMemo(() => {
@@ -438,136 +457,222 @@ export const LandingPage: React.FC<LandingProps> = ({
             </div>
           </div>
 
-          {/* Wide Minimal App-Frame Showcase */}
-          <div className="mt-10 lg:mt-12">
+          {/* Above-the-Fold Interactive Legal Calculator Showcase */}
+          <div id="free-calculator" className="mt-10 lg:mt-12">
             <aside
-              aria-label="배치 진단 미리보기"
-              className="rounded-2xl border border-slate-200 bg-white overflow-hidden"
+              aria-label="소방감리 법정 배치기준 퀵 산출기"
+              className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs"
             >
-              <div className="bg-slate-50/80 border-b border-slate-200 px-4 py-3 sm:px-6 flex items-center justify-between gap-2">
-                <h2 className="text-xs sm:text-sm font-semibold text-[#14283F] truncate">
-                  배치 진단 미리보기
-                </h2>
-                <span className="inline-flex items-center rounded border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-500 whitespace-nowrap shrink-0">
-                  예시 데이터
+              <div className="bg-slate-50/80 border-b border-slate-200 px-4 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Scale className="size-4 text-[#14283F] shrink-0" />
+                  <h2 className="text-xs sm:text-sm font-bold text-[#14283F] truncate">
+                    소방감리 법정 배치기준 1초 퀵 산출기
+                  </h2>
+                </div>
+                <span className="inline-flex items-center rounded border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700 whitespace-nowrap shrink-0">
+                  로그인 없이 즉시 판정 · 시행령 별표 2·3
                 </span>
               </div>
 
-              {/* Clean Metric Summary Strip */}
-              <div className="grid grid-cols-3 divide-x divide-slate-200 border-b border-slate-200 bg-white">
-                <div className="px-3 py-3 sm:px-6 sm:py-4">
-                  <div className="text-[11px] sm:text-xs font-medium text-slate-500 break-keep">
-                    신규 투입 후보
+              <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+                {/* Left: Interactive Inputs */}
+                <div className="lg:col-span-5 p-4 sm:p-6 space-y-3.5 text-xs bg-slate-50/40">
+                  <div>
+                    <label className="block font-semibold text-[#14283F] mb-1">건축물 용도</label>
+                    <select
+                      value={calcBuilding}
+                      onChange={(e) => {
+                        const nextVal = e.target.value as any;
+                        setCalcBuilding(nextVal);
+                        trackEvent("legal_calc_interact", { building_type: nextVal, source: "hero" });
+                        if (nextVal === "아파트" && calcHouseholds === 0) {
+                          setCalcHouseholds(600);
+                        }
+                      }}
+                      className="w-full rounded-lg border border-slate-300 bg-white p-2 text-xs text-slate-800"
+                    >
+                      <option value="일반건축물">일반건축물 (오피스, 상가 등)</option>
+                      <option value="아파트">아파트 (공동주택)</option>
+                      <option value="공장및창고">공장 및 물류창고</option>
+                      <option value="특수시설">지하구 / 위험물저장소</option>
+                    </select>
                   </div>
-                  <div className="mt-0.5 text-lg sm:text-xl font-bold text-[#14283F]">
-                    2명
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block font-semibold text-[#14283F] mb-1">연면적 (㎡)</label>
+                      <input
+                        type="number"
+                        value={calcArea}
+                        onChange={(e) => {
+                          const nextArea = Number(e.target.value);
+                          setCalcArea(nextArea);
+                          trackEvent("legal_calc_interact", { building_type: calcBuilding, area: nextArea, source: "hero" });
+                        }}
+                        className="w-full rounded-lg border border-slate-300 bg-white p-2 text-xs font-mono text-slate-900"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-semibold text-[#14283F] mb-1">지상 층수</label>
+                      <input
+                        type="number"
+                        value={calcFloors}
+                        onChange={(e) => {
+                          setCalcFloors(Number(e.target.value));
+                          trackEvent("legal_calc_interact", { building_type: calcBuilding, area: calcArea, source: "hero" });
+                        }}
+                        className="w-full rounded-lg border border-slate-300 bg-white p-2 text-xs font-mono text-slate-900"
+                      />
+                    </div>
+                  </div>
+
+                  {calcBuilding === "아파트" && (
+                    <div>
+                      <label className="block font-semibold text-[#14283F] mb-1">세대수</label>
+                      <input
+                        type="number"
+                        value={calcHouseholds}
+                        onChange={(e) => {
+                          setCalcHouseholds(Number(e.target.value));
+                          trackEvent("legal_calc_interact", { building_type: calcBuilding, area: calcArea, source: "hero" });
+                        }}
+                        className="w-full rounded-lg border border-slate-300 bg-white p-2 text-xs font-mono text-slate-900"
+                        placeholder="예: 600"
+                      />
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap gap-4 pt-1">
+                    <label className="flex items-center gap-1.5 cursor-pointer font-medium text-slate-700">
+                      <input
+                        type="checkbox"
+                        checked={calcSmoke}
+                        onChange={(e) => {
+                          setCalcSmoke(e.target.checked);
+                          trackEvent("legal_calc_interact", { building_type: calcBuilding, area: calcArea, source: "hero" });
+                        }}
+                        className="rounded border-slate-300 text-blue-600"
+                      />
+                      <span>제연설비 설치</span>
+                    </label>
+                    <label className="flex items-center gap-1.5 cursor-pointer font-medium text-slate-700">
+                      <input
+                        type="checkbox"
+                        checked={calcWater}
+                        onChange={(e) => {
+                          setCalcWater(e.target.checked);
+                          trackEvent("legal_calc_interact", { building_type: calcBuilding, area: calcArea, source: "hero" });
+                        }}
+                        className="rounded border-slate-300 text-blue-600"
+                      />
+                      <span>물분무등소화설비</span>
+                    </label>
                   </div>
                 </div>
-                <div className="px-3 py-3 sm:px-6 sm:py-4">
-                  <div className="text-[11px] sm:text-xs font-medium text-slate-500 break-keep">
-                    일정 중복
+
+                {/* Right: Live Result & B2B Lead CTA */}
+                <div className="lg:col-span-7 p-4 sm:p-6 flex flex-col justify-between space-y-4">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[#14283F]">법정 감리원 요구기준 판정 결과</span>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                          freeCalcResult.supervisionType === "상주감리"
+                            ? "bg-blue-100 text-[#14283F]"
+                            : "bg-slate-100 text-slate-800"
+                        }`}
+                      >
+                        {freeCalcResult.supervisionType}
+                      </span>
+                    </div>
+
+                    <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
+                      <div className="rounded-xl bg-slate-50 p-3 border border-slate-200">
+                        <div className="text-[11px] text-slate-500 font-medium">책임감리원 최소 등급</div>
+                        <div className="text-base sm:text-lg font-bold text-[#14283F] mt-0.5">
+                          {freeCalcResult.chiefMinGrade} 이상
+                        </div>
+                      </div>
+                      <div className="rounded-xl bg-slate-50 p-3 border border-slate-200">
+                        <div className="text-[11px] text-slate-500 font-medium">보조감리원 필수 인원</div>
+                        <div className="text-base sm:text-lg font-bold text-[#14283F] mt-0.5">
+                          {freeCalcResult.assistantCount > 0
+                            ? `${freeCalcResult.assistantMinGrade} ${freeCalcResult.assistantCount}명`
+                            : "해당없음"}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 rounded-xl bg-slate-50/80 p-3 text-xs text-slate-700 leading-relaxed border border-slate-200 space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-[#14283F]">판정 근거 법령</span>
+                        <span className="rounded bg-white border border-slate-200 px-2 py-0.5 text-[11px] font-mono font-bold text-[#14283F]">
+                          {freeCalcResult.appliedRuleId}
+                        </span>
+                      </div>
+                      <div>{freeCalcResult.statutoryBasis}</div>
+                    </div>
                   </div>
-                  <div className="mt-0.5 text-lg sm:text-xl font-bold text-rose-600">
-                    1건
-                  </div>
-                </div>
-                <div className="px-3 py-3 sm:px-6 sm:py-4">
-                  <div className="text-[11px] sm:text-xs font-medium text-slate-500 break-keep">
-                    추가 확인
-                  </div>
-                  <div className="mt-0.5 text-lg sm:text-xl font-bold text-amber-600">
-                    1건
+
+                  <div className="space-y-2">
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={handleCopyCalcReport}
+                        className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                      >
+                        {calcCopied ? (
+                          <>
+                            <Check className="size-3.5 text-emerald-600" />
+                            <span className="text-emerald-700">복사 완료!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="size-3.5" />
+                            <span>보고용 결과 복사</span>
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handlePrintCalcReport}
+                        className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                      >
+                        <Printer className="size-3.5" />
+                        <span>A4 검토서 인쇄/PDF</span>
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleGoToConciergeFromCalc("hero")}
+                        className="w-full flex items-center justify-center gap-1.5 rounded-lg bg-[#14283F] py-2.5 px-3 text-xs font-bold text-white hover:bg-[#1B3554] transition cursor-pointer"
+                      >
+                        <Sparkles className="size-3.5 text-amber-300 shrink-0" />
+                        <span>우리 회사 배치표 무료 세팅 신청 →</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onEnterWorkspace("excel")}
+                        className="w-full flex items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 py-2.5 px-3 text-xs font-bold text-blue-700 hover:bg-blue-100 transition cursor-pointer"
+                      >
+                        <FileSpreadsheet className="size-3.5 shrink-0" />
+                        <span>내 엑셀로 적격 감리원 30초 찾기</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
-
-              {/* Accessible HTML Table */}
-              <div className="overflow-x-auto">
-                <table className="w-full border-collapse text-left text-xs sm:text-sm">
-                  <caption className="sr-only">
-                    엑셀 명부 기반 배치 진단 미리보기 예시 표
-                  </caption>
-                  <thead>
-                    <tr className="border-b border-slate-200 bg-white text-[11px] sm:text-xs font-medium text-slate-400">
-                      <th scope="col" className="py-2.5 pl-4 sm:pl-6 pr-2 font-medium">
-                        인력 · 등급
-                      </th>
-                      <th scope="col" className="py-2.5 px-2 font-medium">
-                        배치 현황
-                      </th>
-                      <th scope="col" className="py-2.5 pl-2 pr-4 sm:pr-6 text-right font-medium">
-                        진단 결과
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 text-slate-700">
-                    <tr>
-                      <td className="py-3 pl-4 sm:pl-6 pr-2 font-semibold text-[#14283F] break-keep">
-                        박감리 (특급)
-                      </td>
-                      <td className="py-3 px-2 text-slate-600 break-keep">
-                        가용 인력 (상주 0건)
-                      </td>
-                      <td className="py-3 pl-2 pr-4 sm:pr-6 text-right">
-                        <span className="inline-flex items-center rounded bg-blue-50 px-2 py-0.5 text-[11px] sm:text-xs font-semibold text-blue-700 whitespace-nowrap">
-                          신규 투입 후보
-                        </span>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="py-3 pl-4 sm:pl-6 pr-2 font-semibold text-[#14283F] break-keep">
-                        김책임 (고급)
-                      </td>
-                      <td className="py-3 px-2 text-slate-600 break-keep">
-                        A현장 기간 중복
-                      </td>
-                      <td className="py-3 pl-2 pr-4 sm:pr-6 text-right">
-                        <span className="inline-flex items-center rounded bg-rose-50 px-2 py-0.5 text-[11px] sm:text-xs font-semibold text-rose-700 whitespace-nowrap">
-                          일정 중복
-                        </span>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="py-3 pl-4 sm:pl-6 pr-2 font-semibold text-[#14283F] break-keep">
-                        이보조 (중급)
-                      </td>
-                      <td className="py-3 px-2 text-slate-600 break-keep">
-                        현장 등급 확인
-                      </td>
-                      <td className="py-3 pl-2 pr-4 sm:pr-6 text-right">
-                        <span className="inline-flex items-center rounded bg-amber-50 px-2 py-0.5 text-[11px] sm:text-xs font-semibold text-amber-700 whitespace-nowrap">
-                          추가 확인
-                        </span>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Integrated Single-line Flow Guide */}
-              <section
-                aria-label="이용 흐름"
-                className="border-t border-slate-200 bg-slate-50/70 px-4 sm:px-6 py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 text-xs text-slate-500"
-              >
-                <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-2 sm:gap-x-3 gap-y-1 font-semibold text-[#14283F]">
-                  <span className="whitespace-nowrap">엑셀 불러오기</span>
-                  <span aria-hidden="true" className="text-slate-400">→</span>
-                  <span className="whitespace-nowrap">배치 진단</span>
-                  <span aria-hidden="true" className="text-slate-400">→</span>
-                  <span className="whitespace-nowrap text-blue-600">신규 수주 후보 확인</span>
-                </div>
-                <span className="text-[11px] text-slate-400">
-                  회사 엑셀 업로드 시 실제 인력 기준으로 계산됩니다
-                </span>
-              </section>
             </aside>
           </div>
         </div>
       </section>
 )}
 
-      {/* 2. Free Quick Legal Calculator (Interactive Tool - placed directly below Hero for immediate engagement) */}
-{(home || path === "/calculator") && (      <section id="free-calculator" className="pt-14 pb-8 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+      {/* 2. Standalone Calculator View (/calculator route) */}
+{(path === "/calculator") && (      <section id="free-calculator" className="pt-14 pb-8 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
         <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
           <div className="text-center space-y-1.5">
             <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">
@@ -754,13 +859,7 @@ export const LandingPage: React.FC<LandingProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    trackEvent("calc_to_concierge_click", {
-                      building_type: calcBuilding,
-                      area: calcArea,
-                    });
-                    document.getElementById("free-concierge")?.scrollIntoView({ behavior: "smooth", block: "center" });
-                  }}
+                  onClick={() => handleGoToConciergeFromCalc("calculator")}
                   className="w-full flex items-center justify-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 py-2 text-xs font-bold text-amber-950 hover:bg-amber-100 transition cursor-pointer"
                 >
                   <Sparkles className="size-3.5 text-amber-600" />
@@ -985,6 +1084,21 @@ export const LandingPage: React.FC<LandingProps> = ({
             onSubmit={handleConciergeSubmit}
             className="lg:col-span-5 rounded-xl bg-white/10 border border-white/15 p-4 sm:p-5 space-y-3 text-xs backdrop-blur-xs"
           >
+            {conciergeCalcContext && (
+              <div className="rounded-lg border border-amber-300/40 bg-amber-400/15 px-3 py-2 text-[11px] text-amber-100 flex items-start justify-between gap-2">
+                <span className="leading-relaxed">
+                  <strong className="text-amber-300">검토 현장 자동 첨부:</strong> {conciergeCalcContext}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setConciergeCalcContext(null)}
+                  className="text-amber-200 hover:text-white font-bold px-1 cursor-pointer shrink-0"
+                  title="첨부 해제"
+                >
+                  ×
+                </button>
+              </div>
+            )}
             <div>
               <label className="block font-semibold text-slate-200 mb-1">업체명</label>
               <input
