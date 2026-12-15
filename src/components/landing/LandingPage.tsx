@@ -177,18 +177,25 @@ export const LandingPage: React.FC<LandingProps> = ({
           createdAt: new Date().toISOString(),
         }),
       });
-      if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data?.simulated === true) {
         setConciergeStatus("error");
-        setConciergeMsg(`접수 서버 오류(HTTP ${res.status})가 발생했습니다. support@techplan.kr 로 엑셀 또는 연락처를 보내주시면 바로 연락드리겠습니다.`);
+        trackEvent("concierge_submit", { has_email: isEmail, success: false });
+        setConciergeMsg(
+          !res.ok
+            ? `접수 서버 오류(HTTP ${res.status})가 발생했습니다. support@techplan.kr 로 엑셀 또는 연락처를 보내주시면 바로 연락드리겠습니다.`
+            : "CRM 연동 설정이 완료되지 않았습니다. support@techplan.kr 로 연락처를 보내주시면 바로 세팅 도와드리겠습니다."
+        );
         return;
       }
       setConciergeStatus("sent");
-      trackEvent("concierge_submit", { has_email: isEmail });
+      trackEvent("concierge_submit", { has_email: isEmail, success: true });
       setConciergeMsg("접수되었습니다! 영업일 기준 2시간 내로 support@techplan.kr 또는 남겨주신 연락처로 회신드리겠습니다.");
       setConciergeCompany("");
       setConciergeContact("");
     } catch {
       setConciergeStatus("error");
+      trackEvent("concierge_submit", { has_email: isEmail, success: false });
       setConciergeMsg("네트워크 연결에 실패했습니다. support@techplan.kr 로 직접 문의해주시면 즉시 세팅 도와드리겠습니다.");
     }
   };
@@ -559,103 +566,8 @@ export const LandingPage: React.FC<LandingProps> = ({
       </section>
 )}
 
-      {/* 1.5 Product Tour & Usage Guide Video (16:9 Showcase + VideoObject SEO) */}
-{(home) && (      <section id="product-tour" className="pt-14 pb-4 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
-        <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-            <div className="space-y-1">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
-                <Play className="size-3.5" />
-                <span>30초로 보는 테크플랜 도입 &amp; 사용 가이드</span>
-              </span>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
-                법정 배치기준 산출부터 KFSIA 일지·수주 의사결정까지
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={handleTogglePromoMute}
-              className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-            >
-              {isPromoMuted ? <VolumeX className="size-4 text-slate-500" /> : <Volume2 className="size-4 text-blue-600" />}
-              <span>{isPromoMuted ? "나레이션/효과음 켜기" : "음소거"}</span>
-            </button>
-          </div>
-
-          <div className="relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 aspect-video shadow-lg">
-            <video
-              ref={promoVideoRef}
-              src="/videos/techplan-promo.mp4"
-              poster={showPromoPoster ? "/videos/techplan-poster.jpg" : undefined}
-              className="h-full w-full object-cover"
-              preload="none"
-              playsInline
-              muted={isPromoMuted}
-              loop
-              controls
-            />
-          </div>
-
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-            {promoChapters.map((ch, idx) => (
-              <button
-                key={ch.label}
-                type="button"
-                onClick={() => handleSeekPromo(idx, ch.time)}
-                className={`rounded-xl border px-3 py-2.5 text-left text-xs font-bold transition cursor-pointer ${
-                  activePromoChapter === idx
-                    ? "border-blue-500 bg-blue-50 text-blue-900"
-                    : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                }`}
-              >
-                {ch.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1 border-t border-slate-100">
-            <p className="text-xs text-slate-500">
-              지금 바로 아래 무료 계산기로 우리 현장 법정 배치 등급을 확인하거나, 가상 회사 데모를 체험해 보세요.
-            </p>
-            <div className="flex flex-wrap gap-2 shrink-0">
-              <a
-                href="#free-calculator"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
-              >
-                <span>무료 배치 계산기</span>
-              </a>
-              <button
-                type="button"
-                onClick={() => (onOpenSignup ? onOpenSignup() : onEnterWorkspace("excel"))}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-500 transition cursor-pointer"
-              >
-                <span>30일 무료체험 시작</span>
-                <ArrowRight className="size-3.5" />
-              </button>
-            </div>
-          </div>
-
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "VideoObject",
-                name: "TECHPLAN(테크플랜) 소방감리원 법정 배치기준 & 수주 의사결정 솔루션 사용가이드",
-                description:
-                  "건축물 용도와 연면적 입력만으로 소방감리 상주/일반감리 법정 배치기준을 1초 만에 산출하고, KFSIA 표준 일지와 비상주 5개소 중복배치를 관리하는 테크플랜 공식 가이드 영상.",
-                thumbnailUrl: "https://techplan.kr/videos/techplan-poster.jpg",
-                contentUrl: "https://techplan.kr/videos/techplan-promo.mp4",
-                uploadDate: "2026-12-02T06:00:00+09:00",
-                duration: "PT32S",
-              }),
-            }}
-          />
-        </div>
-      </section>)}
-
-      {/* 2. Free Quick Legal Calculator (Interactive Tool) */}
-{(home || path === "/calculator") && (      <section id="free-calculator" className="py-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+      {/* 2. Free Quick Legal Calculator (Interactive Tool - placed directly below Hero for immediate engagement) */}
+{(home || path === "/calculator") && (      <section id="free-calculator" className="pt-14 pb-8 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
         <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
           <div className="text-center space-y-1.5">
             <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">
@@ -840,15 +752,118 @@ export const LandingPage: React.FC<LandingProps> = ({
                 >
                   <span>가상 인력으로 신규 수주 손익까지 시뮬레이션 →</span>
                 </button>
-                <a
-                  href="#free-concierge"
-                  className="block text-center pt-1 text-[11px] font-medium text-purple-800 hover:text-purple-950 underline underline-offset-2"
+                <button
+                  type="button"
+                  onClick={() => {
+                    trackEvent("calc_to_concierge_click", {
+                      building_type: calcBuilding,
+                      area: calcArea,
+                    });
+                    document.getElementById("free-concierge")?.scrollIntoView({ behavior: "smooth", block: "center" });
+                  }}
+                  className="w-full flex items-center justify-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 py-2 text-xs font-bold text-amber-950 hover:bg-amber-100 transition cursor-pointer"
                 >
-                  바쁘시다면 기존 엑셀만 보내주세요 · 10개사 한정 무료 세팅 신청 ↓
-                </a>
+                  <Sparkles className="size-3.5 text-amber-600" />
+                  <span>이 조건 포함 우리 회사 배치표 무료 세팅 신청 →</span>
+                </button>
               </div>
             </div>
           </div>
+        </div>
+      </section>)}
+
+      {/* 2.5 Product Tour & Usage Guide Video (16:9 Showcase + VideoObject SEO) */}
+{(home) && (      <section id="product-tour" className="pt-8 pb-8 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+        <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div className="space-y-1">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
+                <Play className="size-3.5" />
+                <span>30초로 보는 테크플랜 도입 &amp; 사용 가이드</span>
+              </span>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+                법정 배치기준 산출부터 KFSIA 일지·수주 의사결정까지
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={handleTogglePromoMute}
+              className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+            >
+              {isPromoMuted ? <VolumeX className="size-4 text-slate-500" /> : <Volume2 className="size-4 text-blue-600" />}
+              <span>{isPromoMuted ? "나레이션/효과음 켜기" : "음소거"}</span>
+            </button>
+          </div>
+
+          <div className="relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 aspect-video shadow-lg">
+            <video
+              ref={promoVideoRef}
+              src="/videos/techplan-promo.mp4"
+              poster={showPromoPoster ? "/videos/techplan-poster.jpg" : undefined}
+              className="h-full w-full object-cover"
+              preload="none"
+              playsInline
+              muted={isPromoMuted}
+              loop
+              controls
+            />
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+            {promoChapters.map((ch, idx) => (
+              <button
+                key={ch.label}
+                type="button"
+                onClick={() => handleSeekPromo(idx, ch.time)}
+                className={`rounded-xl border px-3 py-2.5 text-left text-xs font-bold transition cursor-pointer ${
+                  activePromoChapter === idx
+                    ? "border-blue-500 bg-blue-50 text-blue-900"
+                    : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                }`}
+              >
+                {ch.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1 border-t border-slate-100">
+            <p className="text-xs text-slate-500">
+              위 무료 배치 계산기로 우리 현장 법정 배치 등급을 바로 확인하거나, 가상 회사 데모를 체험해 보세요.
+            </p>
+            <div className="flex flex-wrap gap-2 shrink-0">
+              <a
+                href="#free-calculator"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+              >
+                <span>무료 배치 계산기</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => (onOpenSignup ? onOpenSignup() : onEnterWorkspace("excel"))}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-500 transition cursor-pointer"
+              >
+                <span>30일 무료체험 시작</span>
+                <ArrowRight className="size-3.5" />
+              </button>
+            </div>
+          </div>
+
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "VideoObject",
+                name: "TECHPLAN(테크플랜) 소방감리원 법정 배치기준 & 수주 의사결정 솔루션 사용가이드",
+                description:
+                  "건축물 용도와 연면적 입력만으로 소방감리 상주/일반감리 법정 배치기준을 1초 만에 산출하고, KFSIA 표준 일지와 비상주 5개소 중복배치를 관리하는 테크플랜 공식 가이드 영상.",
+                thumbnailUrl: "https://techplan.kr/videos/techplan-poster.jpg",
+                contentUrl: "https://techplan.kr/videos/techplan-promo.mp4",
+                uploadDate: "2026-12-02T06:00:00+09:00",
+                duration: "PT32S",
+              }),
+            }}
+          />
         </div>
       </section>)}
 

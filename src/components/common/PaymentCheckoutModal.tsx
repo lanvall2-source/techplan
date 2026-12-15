@@ -14,6 +14,7 @@ import {
 import { useTechPlan } from "@/lib/store/techPlanStore";
 import { PlanTier, BillingCycle } from "@/types";
 import { ActivePlanTier, calculatePlanPrice, normalizePlanTier } from "@/lib/pricing";
+import { trackEvent } from "@/lib/ga4";
 
 interface PaymentCheckoutModalProps {
   isOpen: boolean;
@@ -162,10 +163,13 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
           createdAt: details.appliedAt,
         }),
       });
-      if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data?.simulated === true) {
         return {
           synced: false,
-          error: `CRM 접수 서버 응답 오류 (HTTP ${res.status})`,
+          error: !res.ok
+            ? `CRM 접수 서버 응답 오류 (HTTP ${res.status})`
+            : "CRM 연동 설정이 완료되지 않아 서버에 저장되지 않았습니다.",
         };
       }
       return { synced: true };
@@ -204,6 +208,13 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
     };
 
     const crmResult = await submitTaxInvoiceToCrm(details);
+    trackEvent("b2b_tax_invoice_submit", {
+      service: "techplan",
+      plan: selectedPlan,
+      billing_cycle: selectedCycle,
+      seats: effectiveSeats,
+      synced: crmResult.synced,
+    });
     const fullDetails = {
       ...details,
       crmSynced: crmResult.synced,
