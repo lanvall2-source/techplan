@@ -20,6 +20,7 @@ import {
   CreditCard,
   Menu,
   X,
+  Mail,
 } from "lucide-react";
 import { useTechPlan } from "@/lib/store/techPlanStore";
 import { HelpGuideModal } from "@/components/common/HelpGuideModal";
@@ -32,6 +33,7 @@ interface HeaderProps {
   setActiveMenu: (menu: string) => void;
   mobileMenuOpen?: boolean;
   onToggleMobileMenu?: () => void;
+  onOpenContact?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -41,6 +43,7 @@ export const Header: React.FC<HeaderProps> = ({
   setActiveMenu,
   mobileMenuOpen = false,
   onToggleMobileMenu,
+  onOpenContact,
 }) => {
   const {
     isDemoMode,
@@ -148,10 +151,30 @@ export const Header: React.FC<HeaderProps> = ({
                 >
                   워크스페이스
                 </button>
+                {onOpenContact && (
+                  <button
+                    type="button"
+                    onClick={onOpenContact}
+                    className="inline-flex items-center gap-1 hover:text-blue-600 transition cursor-pointer whitespace-nowrap"
+                  >
+                    <Mail className="size-3.5 text-blue-600" />
+                    <span>문의하기</span>
+                  </button>
+                )}
               </nav>
             </div>
 
             <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+              {onOpenContact && (
+                <button
+                  type="button"
+                  onClick={onOpenContact}
+                  className="inline-flex md:hidden items-center gap-1 rounded-full border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition cursor-pointer whitespace-nowrap"
+                >
+                  <Mail className="size-3.5 text-blue-600" />
+                  <span>문의</span>
+                </button>
+              )}
               {isAuthenticated && currentUser ? (
                 <>
                   <button
@@ -288,6 +311,19 @@ export const Header: React.FC<HeaderProps> = ({
               <HelpCircle className="size-3.5 text-blue-400" />
               <span>사용 가이드</span>
             </button>
+
+            {/* Contact Inquiry Button */}
+            {onOpenContact && (
+              <button
+                type="button"
+                onClick={onOpenContact}
+                title="담당자 문의하기 (lanvall2@gmail.com)"
+                className="flex items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-800/90 px-2 sm:px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700 hover:text-white transition shadow-sm shrink-0 whitespace-nowrap cursor-pointer"
+              >
+                <Mail className="size-3.5 text-emerald-400" />
+                <span className="hidden sm:inline">문의하기</span>
+              </button>
+            )}
 
             {/* Reset Demo Button (only in demo mode & workspace) */}
             {isDemoMode && currentView === "workspace" && (

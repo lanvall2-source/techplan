@@ -46,6 +46,7 @@ interface LandingProps {
   onOpenSignup?: () => void;
   isAuthenticated?: boolean;
   onSelectPlanCheckout?: (plan: ActivePlanTier, cycle: BillingCycle, seats: number) => void;
+  onOpenContact?: () => void;
 }
 
 export const LandingPage: React.FC<LandingProps> = ({
@@ -53,6 +54,7 @@ export const LandingPage: React.FC<LandingProps> = ({
   onOpenSignup,
   isAuthenticated = false,
   onSelectPlanCheckout,
+  onOpenContact,
   path = window.location.pathname.replace(/\/+$/, "") || "/",
 }) => {
   const [pricingCycle, setPricingCycle] = useState<"monthly" | "yearly">("yearly");
@@ -1826,6 +1828,15 @@ export const LandingPage: React.FC<LandingProps> = ({
                 >
                   전자세금계산서 발행안내
                 </button>
+                {onOpenContact && (
+                  <button
+                    type="button"
+                    onClick={onOpenContact}
+                    className="hover:text-blue-600 cursor-pointer font-semibold text-blue-600"
+                  >
+                    문의하기
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -1842,7 +1853,22 @@ export const LandingPage: React.FC<LandingProps> = ({
                 <span className="font-semibold text-slate-700">업태/종목:</span> 도매 및 소매업 / 전자상거래 소매업
               </div>
               <div>
-                <span className="font-semibold text-slate-700">고객지원 & B2B 세금계산서 문의:</span> support@techplan.kr
+                <span className="font-semibold text-slate-700">고객지원 & B2B 세금계산서 문의:</span>{" "}
+                <a href="mailto:lanvall2@gmail.com" className="hover:text-blue-600 underline">
+                  lanvall2@gmail.com
+                </a>
+                {onOpenContact && (
+                  <>
+                    <span className="mx-1.5 text-slate-300">|</span>
+                    <button
+                      type="button"
+                      onClick={onOpenContact}
+                      className="font-semibold text-blue-600 hover:underline cursor-pointer"
+                    >
+                      온라인 문의하기
+                    </button>
+                  </>
+                )}
               </div>
             </div>
             <div className="text-left sm:text-right text-slate-600 shrink-0">
@@ -1890,7 +1916,7 @@ export const LandingPage: React.FC<LandingProps> = ({
               <div className="space-y-2 leading-relaxed">
                 <p>1. TECHPLAN 워크스페이스에 입력한 인력·급여·현장 데이터 및 Grist API 키는 외부 서버 DB에 무단 저장되지 않고 사용자 브라우저(LocalStorage)에 보관됩니다.</p>
                 <p>2. Grist DB 연동 기능 사용 시, 인증 헤더는 CORS 회피 프록시(`/api/grist`)를 통해 Grist API 서버로만 암호화 전달되며 별도 저장하지 않습니다.</p>
-                <p>3. 문의: support@techplan.kr (개인정보보호책임자: 김성우)</p>
+                <p>3. 문의: lanvall2@gmail.com (개인정보보호책임자: 김성우)</p>
               </div>
             )}
             {policyModal === "tax" && (

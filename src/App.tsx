@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useState, useEffect } from "react";
 import { TechPlanProvider, useTechPlan } from "@/lib/store/techPlanStore";
 import { Header } from "@/components/layout/Header";
 import type { SidebarMenuId } from "@/components/layout/Sidebar";
+import { ContactInquiryModal } from "@/components/common/ContactInquiryModal";
 import { initGA4, trackEvent, trackPageView } from "@/lib/ga4";
 import { Building2, Sparkles, ArrowRight } from "lucide-react";
 
@@ -73,6 +74,12 @@ const WorkspaceContent: React.FC<{
   const [activeMenu, setActiveMenu] = useState<SidebarMenuId>("dashboard");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [contactModalOpen, setContactModalOpen] = useState(false);
+
+  const handleOpenContact = () => {
+    trackEvent("contact_modal_open", { source: currentView });
+    setContactModalOpen(true);
+  };
   const [billingDraft, setBillingDraft] = useState<{
     plan: ActivePlanTier;
     cycle: BillingCycle;
@@ -101,6 +108,7 @@ const WorkspaceContent: React.FC<{
           setCurrentView={setCurrentView}
           activeMenu={activeMenu}
           setActiveMenu={(m) => setActiveMenu(m as SidebarMenuId)}
+          onOpenContact={handleOpenContact}
         />
         <LandingPage
           isAuthenticated={isAuthenticated}
@@ -129,6 +137,11 @@ const WorkspaceContent: React.FC<{
             setCurrentView("workspace");
           }}
           onOpenSignup={() => openAuthModal("signup")}
+          onOpenContact={handleOpenContact}
+        />
+        <ContactInquiryModal
+          isOpen={contactModalOpen}
+          onClose={() => setContactModalOpen(false)}
         />
       </div>
     );
@@ -143,6 +156,7 @@ const WorkspaceContent: React.FC<{
           setCurrentView={setCurrentView}
           activeMenu={activeMenu}
           setActiveMenu={(m) => setActiveMenu(m as SidebarMenuId)}
+          onOpenContact={handleOpenContact}
         />
         <div className="flex-1 flex items-center justify-center p-6">
           <div className="max-w-md w-full rounded-2xl bg-white border border-slate-200 p-8 text-center shadow-lg space-y-5 animate-in fade-in zoom-in-95 duration-200">
@@ -179,6 +193,10 @@ const WorkspaceContent: React.FC<{
             </div>
           </div>
         </div>
+        <ContactInquiryModal
+          isOpen={contactModalOpen}
+          onClose={() => setContactModalOpen(false)}
+        />
       </div>
     );
   }
@@ -232,6 +250,7 @@ const WorkspaceContent: React.FC<{
         setActiveMenu={(m) => setActiveMenu(m as SidebarMenuId)}
         mobileMenuOpen={mobileMenuOpen}
         onToggleMobileMenu={() => setMobileMenuOpen((v) => !v)}
+        onOpenContact={handleOpenContact}
       />
 
       <div className="flex flex-1 overflow-hidden">
@@ -259,6 +278,10 @@ const WorkspaceContent: React.FC<{
           <InspectorPanel />
         </Suspense>
       </div>
+      <ContactInquiryModal
+        isOpen={contactModalOpen}
+        onClose={() => setContactModalOpen(false)}
+      />
     </div>
   );
 };
