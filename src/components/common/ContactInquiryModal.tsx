@@ -60,6 +60,19 @@ export const ContactInquiryModal: React.FC<ContactInquiryModalProps> = ({
     }
   }, [isOpen, defaultCategory, initialCompany, initialMessage]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setErrorMsg(null);
+        setSubmitted(null);
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const buildMailtoHref = (opts: {
@@ -204,15 +217,15 @@ export const ContactInquiryModal: React.FC<ContactInquiryModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/60 p-3 sm:p-4 backdrop-blur-xs"
       onClick={handleResetAndClose}
     >
       <div
-        className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden"
+        className="my-auto w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="bg-[#14283F] px-6 py-4 text-white flex items-center justify-between">
+        <div className="sticky top-0 z-10 bg-[#14283F] px-6 py-4 text-white flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="flex size-9 items-center justify-center rounded-xl bg-blue-600/30 text-blue-200">
               <Mail className="size-4.5" />
