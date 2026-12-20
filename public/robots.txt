@@ -3,8 +3,9 @@
 
 User-agent: *
 Allow: /
+Disallow: /api/
 
-# Googlebot, Yeti (Naver), Daumoa (Daum/Kakao), Bingbot allowed
+# Search engines
 User-agent: Googlebot
 Allow: /
 
@@ -17,5 +18,25 @@ Allow: /
 User-agent: Bingbot
 Allow: /
 
+# AI search & assistant crawlers
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+# LLMs context: https://techplan.kr/llms.txt
 # Sitemaps
 Sitemap: https://techplan.kr/sitemap.xml
