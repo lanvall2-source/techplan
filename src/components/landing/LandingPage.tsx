@@ -38,6 +38,7 @@ import {
   STARTER_PLAN_FEATURES,
   PRO_PLAN_EXTRA_FEATURES,
 } from "@/lib/pricing";
+import { openTechPlanQuotePrintWindow } from "@/lib/quotePrint";
 import { BillingCycle } from "@/types";
 
 interface LandingProps {
@@ -46,7 +47,7 @@ interface LandingProps {
   onOpenSignup?: () => void;
   isAuthenticated?: boolean;
   onSelectPlanCheckout?: (plan: ActivePlanTier, cycle: BillingCycle, seats: number) => void;
-  onOpenContact?: () => void;
+  onOpenContact?: (opts?: { category?: string; message?: string }) => void;
 }
 
 export const LandingPage: React.FC<LandingProps> = ({
@@ -188,21 +189,21 @@ export const LandingPage: React.FC<LandingProps> = ({
         trackEvent("concierge_submit", { has_email: isEmail, success: false });
         setConciergeMsg(
           !res.ok
-            ? `접수 서버 오류(HTTP ${res.status})가 발생했습니다. support@techplan.kr 로 엑셀 또는 연락처를 보내주시면 바로 연락드리겠습니다.`
-            : "CRM 연동 설정이 완료되지 않았습니다. support@techplan.kr 로 연락처를 보내주시면 바로 세팅 도와드리겠습니다."
+            ? `접수 서버 오류(HTTP ${res.status})가 발생했습니다. lanvall2@gmail.com 로 엑셀 또는 연락처를 보내주시면 바로 연락드리겠습니다.`
+            : "CRM 연동 설정이 완료되지 않았습니다. lanvall2@gmail.com 로 연락처를 보내주시면 바로 세팅 도와드리겠습니다."
         );
         return;
       }
       setConciergeStatus("sent");
       trackEvent("concierge_submit", { has_email: isEmail, success: true });
-      setConciergeMsg("접수되었습니다! 영업일 기준 2시간 내로 support@techplan.kr 또는 남겨주신 연락처로 회신드리겠습니다.");
+      setConciergeMsg("접수되었습니다! 영업일 기준 2시간 내로 lanvall2@gmail.com 또는 남겨주신 연락처로 회신드리겠습니다.");
       setConciergeCompany("");
       setConciergeContact("");
       setConciergeCalcContext(null);
     } catch {
       setConciergeStatus("error");
       trackEvent("concierge_submit", { has_email: isEmail, success: false });
-      setConciergeMsg("네트워크 연결에 실패했습니다. support@techplan.kr 로 직접 문의해주시면 즉시 세팅 도와드리겠습니다.");
+      setConciergeMsg("네트워크 연결에 실패했습니다. lanvall2@gmail.com 로 직접 문의해주시면 즉시 세팅 도와드리겠습니다.");
     }
   };
 
@@ -1078,7 +1079,7 @@ export const LandingPage: React.FC<LandingProps> = ({
             </h3>
             <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
               사내 인력/현장 엑셀 양식이 제각각이라 바로 올리기 부담스러우신가요? 연락처를 남겨주시거나{" "}
-              <strong className="text-white">support@techplan.kr</strong>로 회신해 주시면, 운영사 트리니티(412-11-52425)가 무료로 초기 세팅과 비상주 5개소·10만㎡ 리스크 검수 리포트를 정리해 드립니다.
+              <strong className="text-white">lanvall2@gmail.com</strong>로 회신해 주시면, 운영사 트리니티(412-11-52425)가 무료로 초기 세팅과 비상주 5개소·10만㎡ 리스크 검수 리포트를 정리해 드립니다.
             </p>
           </div>
 
@@ -1370,6 +1371,21 @@ export const LandingPage: React.FC<LandingProps> = ({
                     </span>
                     <ArrowRight className="size-3.5" />
                   </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openTechPlanQuotePrintWindow({
+                        planTier: "starter",
+                        billingCycle: pricingCycle,
+                        seats: pricingEngineers,
+                      });
+                    }}
+                    className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 py-2 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <Printer className="size-3.5 text-slate-500" />
+                    <span>품의용 공식 견적서 A4 출력 (무로그인)</span>
+                  </button>
                 </div>
               </div>
 
@@ -1461,6 +1477,21 @@ export const LandingPage: React.FC<LandingProps> = ({
                         : "프로페셔널로 30일 무료 체험 시작"}
                     </span>
                     <ArrowRight className="size-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openTechPlanQuotePrintWindow({
+                        planTier: "professional",
+                        billingCycle: pricingCycle,
+                        seats: pricingEngineers,
+                      });
+                    }}
+                    className="mt-2 w-full rounded-xl border border-blue-200 bg-blue-50/50 py-2 text-[11px] font-semibold text-blue-700 hover:bg-blue-100/70 transition flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <Printer className="size-3.5 text-blue-600" />
+                    <span>품의용 공식 견적서 A4 출력 (무로그인)</span>
                   </button>
                 </div>
               </div>
@@ -1588,7 +1619,7 @@ export const LandingPage: React.FC<LandingProps> = ({
 
           <div className="mt-5 border-t border-slate-100 pt-4 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
             <span>※ 모든 요금은 부가세(VAT 10%) 별도이며, 연간 약정 시 1년 단위 일괄 청구됩니다.</span>
-            <span className="font-semibold text-slate-700">도입·세금계산서 문의: support@techplan.kr</span>
+            <span className="font-semibold text-slate-700">도입·세금계산서 문의: lanvall2@gmail.com</span>
           </div>
         </div>
           );
@@ -1831,7 +1862,7 @@ export const LandingPage: React.FC<LandingProps> = ({
                 {onOpenContact && (
                   <button
                     type="button"
-                    onClick={onOpenContact}
+                    onClick={() => onOpenContact()}
                     className="hover:text-blue-600 cursor-pointer font-semibold text-blue-600"
                   >
                     문의하기
@@ -1862,7 +1893,7 @@ export const LandingPage: React.FC<LandingProps> = ({
                     <span className="mx-1.5 text-slate-300">|</span>
                     <button
                       type="button"
-                      onClick={onOpenContact}
+                      onClick={() => onOpenContact()}
                       className="font-semibold text-blue-600 hover:underline cursor-pointer"
                     >
                       온라인 문의하기

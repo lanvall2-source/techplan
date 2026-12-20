@@ -14,6 +14,7 @@ import {
 import { useTechPlan } from "@/lib/store/techPlanStore";
 import { PlanTier, BillingCycle } from "@/types";
 import { ActivePlanTier, calculatePlanPrice, normalizePlanTier } from "@/lib/pricing";
+import { openTechPlanQuotePrintWindow } from "@/lib/quotePrint";
 import { trackEvent } from "@/lib/ga4";
 
 interface PaymentCheckoutModalProps {
@@ -573,14 +574,29 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
                   </div>
                 </div>
 
-                <div className="pt-2">
+                <div className="pt-2 space-y-2">
                   <button
                     type="submit"
                     disabled={isProcessing}
-                    className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-sm font-bold text-white hover:bg-emerald-700 shadow-md transition disabled:opacity-50"
+                    className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-sm font-bold text-white hover:bg-emerald-700 shadow-md transition disabled:opacity-50 cursor-pointer"
                   >
                     <span>전자세금계산서 청구 및 즉시 이용 시작</span>
                     <ArrowRight className="size-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openTechPlanQuotePrintWindow({
+                        planTier: selectedPlan,
+                        billingCycle: selectedCycle,
+                        seats: effectiveSeats,
+                        customerCompany: companyName.trim() || undefined,
+                      })
+                    }
+                    className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                  >
+                    <Printer className="size-3.5 text-slate-500" />
+                    <span>품의용 공식 견적서 A4 출력 / PDF 저장</span>
                   </button>
                 </div>
               </form>
@@ -597,7 +613,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
                 전자세금계산서 청구 신청이 접수되었습니다!
               </h3>
               <p className="text-xs text-slate-500 max-w-md mx-auto">
-                입금 전이라도 7일간 선지급 유예로 {pricing.spec.name} ({effectiveSeats}인 기준)이 즉시 활성화되었습니다. 기한 내에 입금해주시면 홈택스 세금계산서가 발행됩니다.
+                입금 전이라도 7일간 선지급 유예로 {pricing.spec.name} ({effectiveSeats}인 기준)이 즉시 활성화되었습니다. 신청 내역은 운영팀(lanvall2@gmail.com)으로도 자동 전달되었으며, 입금 확인 후 홈택스 세금계산서가 발행됩니다.
               </p>
             </div>
 
@@ -611,7 +627,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
                   <span>CRM 자동 접수 전송이 완료되지 않았습니다</span>
                 </div>
                 <p className="text-[11px] leading-relaxed text-amber-800">
-                  {completedDetails.crmError || "서버 전송이 지연되었습니다."} 로컬 플랜은 즉시 사용 가능하며, 아래 '다시 전송'을 누르시거나 청구 번호({completedDetails.invoiceNo})를 support@techplan.kr 로 전달해주세요.
+                  {completedDetails.crmError || "서버 전송이 지연되었습니다."} 로컬 플랜은 즉시 사용 가능하며, 아래 '다시 전송'을 누르시거나 청구 번호({completedDetails.invoiceNo})를 lanvall2@gmail.com 로 전달해주세요.
                 </p>
                 <button
                   type="button"

@@ -6,6 +6,8 @@ interface ContactInquiryModalProps {
   isOpen: boolean;
   onClose: () => void;
   defaultCategory?: string;
+  initialCompany?: string;
+  initialMessage?: string;
 }
 
 const CONTACT_EMAIL = "lanvall2@gmail.com";
@@ -30,6 +32,8 @@ export const ContactInquiryModal: React.FC<ContactInquiryModalProps> = ({
   isOpen,
   onClose,
   defaultCategory,
+  initialCompany,
+  initialMessage,
 }) => {
   const [category, setCategory] = useState(defaultCategory || CATEGORIES[0]);
   const [name, setName] = useState("");
@@ -44,10 +48,17 @@ export const ContactInquiryModal: React.FC<ContactInquiryModalProps> = ({
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   useEffect(() => {
+    if (!isOpen) return;
     if (defaultCategory) {
       setCategory(defaultCategory);
     }
-  }, [defaultCategory]);
+    if (initialCompany !== undefined) {
+      setCompany(initialCompany);
+    }
+    if (initialMessage !== undefined) {
+      setMessage(initialMessage);
+    }
+  }, [isOpen, defaultCategory, initialCompany, initialMessage]);
 
   if (!isOpen) return null;
 

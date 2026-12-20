@@ -75,8 +75,13 @@ const WorkspaceContent: React.FC<{
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [contactModalOpen, setContactModalOpen] = useState(false);
+  const [contactPrefill, setContactPrefill] = useState<{
+    category?: string;
+    message?: string;
+  } | null>(null);
 
-  const handleOpenContact = () => {
+  const handleOpenContact = (opts?: { category?: string; message?: string }) => {
+    setContactPrefill(opts || null);
     trackEvent("contact_modal_open", { source: currentView });
     setContactModalOpen(true);
   };
@@ -142,6 +147,8 @@ const WorkspaceContent: React.FC<{
         <ContactInquiryModal
           isOpen={contactModalOpen}
           onClose={() => setContactModalOpen(false)}
+          defaultCategory={contactPrefill?.category}
+          initialMessage={contactPrefill?.message}
         />
       </div>
     );
@@ -196,6 +203,8 @@ const WorkspaceContent: React.FC<{
         <ContactInquiryModal
           isOpen={contactModalOpen}
           onClose={() => setContactModalOpen(false)}
+          defaultCategory={contactPrefill?.category}
+          initialMessage={contactPrefill?.message}
         />
       </div>
     );
