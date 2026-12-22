@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo, useState } from "react";
 import {
   Users,
   Briefcase,
@@ -10,13 +10,21 @@ import {
   Building,
   ArrowRight,
   ShieldAlert,
+  ShieldCheck,
   Clock,
   Layers,
   FileText,
   Award,
+  Copy,
+  Check,
+  RotateCcw,
 } from "lucide-react";
 import { useTechPlan } from "@/lib/store/techPlanStore";
 import { calculateFireSupervisionRequirements } from "@/lib/rules/fireSupervision";
+import {
+  evaluateCompanyRiskRadar,
+  formatExecutiveBriefForKakao,
+} from "@/lib/rules/riskRadar";
 
 interface DashboardProps {
   onNavigate: (menu: any) => void;
@@ -26,14 +34,19 @@ export const DashboardOverview: React.FC<DashboardProps> = ({ onNavigate }) => {
   const {
     company,
     currentUser,
+    isDemoMode,
     effectiveEmployees,
     effectiveProjects,
     effectiveAssignments,
+    licenses,
     scenarios,
     activeScenarioId,
     setInspector,
     loadSampleData,
+    startCleanWorkspace,
   } = useTechPlan();
+
+  const [briefCopied, setBriefCopied] = useState(false);
 
   const totalEmployees = effectiveEmployees.length;
   const activeEmployeesCount = effectiveEmployees.filter((e) => e.status === "재직").length;
@@ -57,6 +70,44 @@ export const DashboardOverview: React.FC<DashboardProps> = ({ onNavigate }) => {
   const expiringAssignments = effectiveAssignments.filter(
     (a) => a.endDate >= today && a.endDate <= in60Days
   );
+
+  const riskRadar = useMemo(
+    () =>
+      evaluateCompanyRiskRadar({
+        employees: effectiveEmployees,
+        projects: effectiveProjects,
+        assignments: effectiveAssignments,
+        licenses,
+        referenceDate: today,
+      }),
+    [effectiveEmployees, effectiveProjects, effectiveAssignments, licenses, today]
+  );
+
+  const handleCopyExecutiveBrief = async () => {
+    const text = formatExecutiveBriefForKakao(riskRadar, company.name, today);
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+    }
+    setBriefCopied(true);
+    window.setTimeout(() => setBriefCopied(false), 3000);
+  };
+
+  const handleStartClean = () => {
+    if (
+      window.confirm(
+        "체험용 샘플 인력·현장 데이터를 비우고 우리 회사 워크스페이스로 새로 시작하시겠습니까?\n(기존 면허 기준 틀은 유지됩니다)"
+      )
+    ) {
+      startCleanWorkspace();
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -107,6 +158,35 @@ export const DashboardOverview: React.FC<DashboardProps> = ({ onNavigate }) => {
           </button>
         </div>
       </div>
+
+      {/* Demo-to-Real Clean Onboarding Banner */}
+      {isDemoMode && totalEmployees > 0 && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50/90 px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs text-amber-950 shadow-2xs">
+          <div className="flex items-center gap-2">
+            <Sparkles className="size-4 text-amber-600 shrink-0" />
+            <span>
+              현재 <strong>{company.name} 체험용 샘플 데이터</strong>로 둘러보는 중입니다. 우리 회사 실제 엑셀을 올리거나 빈 화면으로 시작하세요.
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => onNavigate("excel")}
+              className="rounded-lg bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 font-bold transition shadow-2xs cursor-pointer"
+            >
+              우리 회사 엑셀 30초 세팅
+            </button>
+            <button
+              type="button"
+              onClick={handleStartClean}
+              className="inline-flex items-center gap-1 rounded-lg bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 px-3 py-1.5 font-bold transition cursor-pointer"
+            >
+              <RotateCcw className="size-3.5" />
+              <span>샘플 비우고 우리 회사 시작</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Onboarding Welcome Card for Fresh Accounts */}
       {totalEmployees === 0 && effectiveProjects.length === 0 && (
@@ -223,6 +303,126 @@ export const DashboardOverview: React.FC<DashboardProps> = ({ onNavigate }) => {
         </div>
       </div>
 
+      {/* Real-time Legal Compliance & License Expiry Risk Radar */}
+      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start sm:items-center gap-2.5">
+            {riskRadar.criticalCount > 0 ? (
+              <div className="rounded-lg bg-rose-100 p-2 text-rose-600 shrink-0">
+                <ShieldAlert className="size-5" />
+              </div>
+            ) : riskRadar.warningCount > 0 ? (
+              <div className="rounded-lg bg-amber-100 p-2 text-amber-600 shrink-0">
+                <AlertTriangle className="size-5" />
+              </div>
+            ) : (
+              <div className="rounded-lg bg-emerald-100 p-2 text-emerald-600 shrink-0">
+                <ShieldCheck className="size-5" />
+              </div>
+            )}
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-sm font-bold text-slate-900">
+                  실시간 법정 배치·면허 리스크 레이더
+                </h2>
+                {riskRadar.criticalCount === 0 && riskRadar.warningCount === 0 ? (
+                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+                    전체 법정 기준 안전
+                  </span>
+                ) : (
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                      riskRadar.criticalCount > 0
+                        ? "bg-rose-100 text-rose-800"
+                        : "bg-amber-100 text-amber-800"
+                    }`}
+                  >
+                    긴급 위반 {riskRadar.criticalCount}건 · 주의 {riskRadar.warningCount}건
+                    {riskRadar.infoCount > 0 ? ` · 30일 내 종료 ${riskRadar.infoCount}건` : ""}
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-slate-500 mt-0.5">
+                상주 중복 배치 · 면허 등록기준/만료일 · 현장 정원 미달 · 30일 내 배치 종료 자동 점검
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleCopyExecutiveBrief}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition shadow-2xs shrink-0 cursor-pointer ${
+              briefCopied
+                ? "bg-emerald-600 text-white"
+                : "bg-slate-900 hover:bg-slate-800 text-white"
+            }`}
+          >
+            {briefCopied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+            <span>{briefCopied ? "브리핑 복사됨!" : "임원·공무팀 카톡 브리핑 복사"}</span>
+          </button>
+        </div>
+
+        {riskRadar.alerts.length === 0 ? (
+          <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 px-4 py-3 text-xs text-emerald-800 font-medium">
+            ✓ 현재 등록된 인력·현장·면허 기준으로 상주 중복 위반, 등록기준 미달, 만료 임박 항목이 없습니다.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            {riskRadar.alerts.slice(0, 6).map((alert) => {
+              const style =
+                alert.severity === "CRITICAL"
+                  ? "border-rose-200 bg-rose-50/60 hover:border-rose-300"
+                  : alert.severity === "WARNING"
+                  ? "border-amber-200 bg-amber-50/60 hover:border-amber-300"
+                  : "border-sky-200 bg-sky-50/50 hover:border-sky-300";
+              const pill =
+                alert.severity === "CRITICAL"
+                  ? "bg-rose-600 text-white"
+                  : alert.severity === "WARNING"
+                  ? "bg-amber-500 text-white"
+                  : "bg-sky-600 text-white";
+              const label =
+                alert.severity === "CRITICAL"
+                  ? "긴급"
+                  : alert.severity === "WARNING"
+                  ? "주의"
+                  : "예정";
+              return (
+                <button
+                  key={alert.id}
+                  type="button"
+                  onClick={() => {
+                    if (alert.targetType && alert.targetId) {
+                      setInspector({ type: alert.targetType, id: alert.targetId });
+                    } else {
+                      onNavigate(alert.targetMenu);
+                    }
+                  }}
+                  className={`text-left rounded-lg border p-3 transition cursor-pointer flex items-start justify-between gap-2 ${style}`}
+                >
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${pill}`}>
+                        {label}
+                      </span>
+                      <span className="text-xs font-bold text-slate-900 truncate">
+                        {alert.title}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-600 line-clamp-2">{alert.detail}</p>
+                  </div>
+                  {alert.dDayLabel && (
+                    <span className="shrink-0 rounded bg-white/90 border border-slate-300 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 font-mono">
+                      {alert.dDayLabel}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
       {/* 3 Core Enterprise Action Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div
@@ -325,7 +525,11 @@ export const DashboardOverview: React.FC<DashboardProps> = ({ onNavigate }) => {
               <tbody className="divide-y divide-slate-100">
                 {effectiveProjects.slice(0, 6).map((proj) => {
                   const req = calculateFireSupervisionRequirements(proj);
+                  const requiredTotal = req.chiefCount + req.assistantCount;
                   const asns = effectiveAssignments.filter((a) => a.projectId === proj.id);
+                  const isUnderstaffed =
+                    (proj.status === "실제수행중" || proj.status === "계약예정") &&
+                    asns.length < requiredTotal;
 
                   return (
                     <tr
@@ -355,8 +559,16 @@ export const DashboardOverview: React.FC<DashboardProps> = ({ onNavigate }) => {
                           {req.chiefMinGrade} 이상
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-slate-700">
-                        {asns.length}명 투입
+                      <td className="py-2.5 px-3">
+                        <span
+                          className={`rounded px-2 py-0.5 text-xs font-semibold ${
+                            isUnderstaffed
+                              ? "bg-amber-100 text-amber-800 border border-amber-200"
+                              : "text-slate-700"
+                          }`}
+                        >
+                          {asns.length}/{requiredTotal}명{isUnderstaffed ? " (미달)" : ""}
+                        </span>
                       </td>
                       <td className="py-2.5 px-3 text-right">
                         <span

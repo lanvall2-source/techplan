@@ -59,6 +59,7 @@ interface TechPlanContextType {
   setIsDemoMode: (val: boolean) => void;
   resetToDemo: () => void;
   loadSampleData: () => void;
+  startCleanWorkspace: () => void;
   restoreFromBackup: (backup: {
     company?: Company;
     employees?: Employee[];
@@ -493,6 +494,21 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
     } catch {}
   };
 
+  const startCleanWorkspace = () => {
+    setIsDemoMode(false);
+    setEmployees([]);
+    setProjects([]);
+    setAssignments([]);
+    setScenarios([]);
+    setActiveScenarioId(null);
+    setInspector(null);
+    setCompany((prev) => ({
+      ...prev,
+      name: prev.name === DEMO_COMPANY.name ? "우리 회사" : prev.name,
+      isDemo: false,
+    }));
+  };
+
   const restoreFromBackup = (backup: {
     company?: Company;
     employees?: Employee[];
@@ -879,6 +895,7 @@ export const TechPlanProvider: React.FC<{ children: React.ReactNode }> = ({
         setIsDemoMode,
         resetToDemo,
         loadSampleData,
+        startCleanWorkspace,
         restoreFromBackup,
         company,
         updateCompany,
