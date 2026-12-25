@@ -1812,6 +1812,7 @@ export const LandingPage: React.FC<LandingProps> = ({
                   href="https://construction-manager-ochre.vercel.app/"
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackEvent("cross_service_click", { target: "construction_manager" })}
                   className="hover:text-blue-600 flex items-center gap-1 font-semibold text-blue-600"
                 >
                   <span>현장노트</span>
@@ -1821,6 +1822,7 @@ export const LandingPage: React.FC<LandingProps> = ({
                   href="https://seumnote.vercel.app/"
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackEvent("cross_service_click", { target: "seumnote" })}
                   className="hover:text-blue-600 flex items-center gap-1 font-semibold text-blue-600"
                 >
                   <span>세움노트</span>
@@ -1830,9 +1832,20 @@ export const LandingPage: React.FC<LandingProps> = ({
                   href="https://gongsu-note-326s.vercel.app/"
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackEvent("cross_service_click", { target: "gongsu_note" })}
                   className="hover:text-amber-600 flex items-center gap-1 font-semibold text-amber-600"
                 >
                   <span>공수노트</span>
+                  <ExternalLink className="size-3" />
+                </a>
+                <a
+                  href="https://checkreport.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackEvent("cross_service_click", { target: "checkreport" })}
+                  className="hover:text-emerald-600 flex items-center gap-1 font-semibold text-emerald-600"
+                >
+                  <span>체크리포트</span>
                   <ExternalLink className="size-3" />
                 </a>
               </div>
